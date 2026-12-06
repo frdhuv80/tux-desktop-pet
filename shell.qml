@@ -91,7 +91,7 @@ ShellRoot {
  }
  function surface(){for(var i=0;i<platforms.length;i++){var p=platforms[i];if(p.id===platformId&&px+64>=p.x&&px+64<=p.x+p.w)return p.y-100}return floorY}
  property bool huntFlight: false
- // Only elevated handoffs and fish use this jump. The other toy paths are v38.
+ // Only elevated handoffs and fish use this jump.
  function startReach(targetX,targetY) {
      if(Math.abs(targetX-px-64)>22)leftward=targetX<px+64
      reach=carrying ? "give" : "fish"

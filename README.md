@@ -19,7 +19,7 @@ bash ~/.local/share/tux-desktop-pet/start.sh
 
 ## Русский
 
-Tux — пингвин для рабочего стола Hyprland с оригинальными анимациями v38. Он гуляет, лазает по стенам, приносит мяч и ловит рыбу. Когда игра показывает победу, Tux подпрыгивает и машет крыльями. При поражении он падает на спину от смеха.
+Tux — пингвин для рабочего стола Hyprland. Он гуляет, лазает по стенам, приносит мяч и ловит рыбу. Когда игра показывает победу, Tux подпрыгивает и машет крыльями. При поражении он падает на спину от смеха.
 
 Для запуска нужны Quickshell (`qs`), Python 3, `grim`, `hyprctl` и Tesseract со словарём языка игры. Для русского и английского установи `rus` и `eng`. В NixOS скрипт может загрузить зависимости через `nix-shell`.
 
@@ -27,7 +27,7 @@ Tesseract читает надписи на экране локально. Спи
 
 ## English
 
-Tux is a desktop penguin for Hyprland with the original v38 animations. He walks, climbs walls, fetches a ball and catches fish. When a game displays a victory banner, Tux jumps and flaps his wings. When you lose, he falls over laughing.
+Tux is a desktop penguin for Hyprland. He walks, climbs walls, fetches a ball and catches fish. When a game displays a victory banner, Tux jumps and flaps his wings. When you lose, he falls over laughing.
 
 You need Quickshell (`qs`), Python 3, `grim`, `hyprctl` and Tesseract with a language pack for your game. Install `eng` and `rus` for English and Russian. On NixOS the launcher can load dependencies through `nix-shell`.
 
