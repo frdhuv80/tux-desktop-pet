@@ -4,7 +4,7 @@ cd -- "$(dirname -- "$0")"
 action=${1:-play}
 case "$action" in
   play|--demo|--check) ;;
-  *) echo "Запуск: bash start.sh [--demo | --check]" >&2; exit 2 ;;
+  *) echo "Запуск / Usage: bash start.sh [--demo | --check]" >&2; exit 2 ;;
 esac
 tools=(python3 qs)
 if [[ "$action" != --demo ]]; then tools+=(grim hyprctl tesseract); fi
@@ -22,7 +22,7 @@ if [[ -z "${TUX_IN_SHELL:-}" ]] && command -v nix-shell >/dev/null && (( ${#miss
   exec nix-shell ./shell.nix --run 'exec bash ./start.sh "$TUX_ACTION"'
 fi
 if (( ${#missing[@]} )); then
-  printf 'Для запуска нужны: %s\n' "${missing[*]}" >&2
+  printf 'Для запуска нужны / Missing dependencies: %s\n' "${missing[*]}" >&2
   exit 1
 fi
 case "$action" in

@@ -11,7 +11,7 @@ ShellRoot {
  WlrLayershell.layer: WlrLayer.Overlay
  color: "transparent"
  mask: Region { item: pet; Region { item: toyHit } }
- Component.onCompleted: console.log("TUX v0.38 loaded")
+ Component.onCompleted: console.log("Tux Desktop Pet 1.0 запущен / started")
 
  property string reaction: ""
  property real reactionTime: 0
@@ -321,7 +321,7 @@ ShellRoot {
  Image {visible:win.carrying;source:"frames/v29_ball.png";width:23;height:23;smooth:true;x:win.leftward?35:78;y:49+.6*Math.sin(win.clock*6);rotation:1.5*Math.sin(win.clock*6)}
  Image {visible:win.eat>0;source:"frames/v29_fish.png";width:26;height:26;smooth:true;x:win.leftward?35:78;y:49;opacity:Math.min(1,win.eat*2);scale:Math.min(1,Math.ceil(win.eat/.8)/4)*(1+.025*Math.sin(win.clock*7));rotation:3*Math.sin(win.clock*7)}
  Repeater {model:3;Text {required property int index;visible:win.mode==="sleep"&&win.happy<=0&&win.age>2;text:"Z";color:"#d9e7ff";font.pixelSize:14+index*4;property real drift:(win.clock*.4+index/3)%1;x:80+drift*25;y:25-drift*45;opacity:Math.sin(drift*Math.PI)}}
- Text {visible:win.bite>0;text:"SNAP!";color:"#ff5040";font.bold:true;font.pixelSize:17;x:win.leftward?5:83;y:22;rotation:Math.sin(win.clock*35)*12}
+ Text {visible:win.bite>0;text:Qt.locale().name.startsWith("ru")?"КУСЬ!":"SNAP!";color:"#ff5040";font.bold:true;font.pixelSize:17;x:win.leftward?5:83;y:22;rotation:Math.sin(win.clock*35)*12}
  Text {visible:win.happy>0&&win.petPhase>.65;text:"♥";color:"#ff75a8";font.pixelSize:24;x:75+8*Math.sin(win.clock*4);y:5-15*((win.clock*0.7)%1);opacity:0.8}
  Item {id:hitbox;x:0;y:20;width:128;height:108
  MouseArea {anchors.fill:parent;acceptedButtons:Qt.LeftButton|Qt.RightButton

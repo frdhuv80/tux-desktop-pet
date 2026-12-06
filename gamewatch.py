@@ -115,7 +115,7 @@ def languages():
     if not chosen and 'TUX_OCR_LANGS' not in os.environ:
         chosen = [lang for lang in EXTRA if lang in installed][:2]
     if not chosen:
-        raise RuntimeError('Нет подходящих языков Tesseract: ' + '+'.join(requested))
+        raise RuntimeError('Нет подходящих языков Tesseract / No matching Tesseract languages: ' + '+'.join(requested))
     primary = '+'.join(chosen)
     if 'TUX_OCR_LANGS' in os.environ:
         return [primary]
@@ -221,8 +221,8 @@ def watch(langs):
 def main():
     cli = argparse.ArgumentParser()
     group = cli.add_mutually_exclusive_group()
-    group.add_argument('--image', type=Path, help='classify a screenshot')
-    group.add_argument('--check', action='store_true', help='check live capture and OCR')
+    group.add_argument('--image', type=Path, help='Определить результат по снимку / Classify a screenshot')
+    group.add_argument('--check', action='store_true', help='Проверить захват и OCR / Check live capture and OCR')
     cli.add_argument('text', nargs='*')
     args = cli.parse_args()
     if args.text:
@@ -240,14 +240,14 @@ def main():
         print(next((event for group in langs if (event := classify(ocr(image, group)))), 'none'))
     elif args.check:
         if not shutil.which('grim'):
-            raise RuntimeError('grim не найден')
+            raise RuntimeError('grim не найден / grim not found')
         monitors = outputs()
         if not monitors:
-            raise RuntimeError('Нет включённых мониторов Hyprland')
+            raise RuntimeError('Нет включённых мониторов Hyprland / No active Hyprland monitors')
         print('OCR:', ', '.join(langs))
         for monitor in monitors:
             result = MonitorReader(langs).scan(monitor)
-            print(monitor['name'], '— захват и OCR работают;', result or 'нет события')
+            print(monitor['name'], '— захват и OCR работают / capture and OCR OK;', result or 'нет события / no event')
     else:
         watch(langs)
 
