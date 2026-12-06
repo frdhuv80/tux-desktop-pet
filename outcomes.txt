@@ -1,0 +1,2011 @@
+[win]
+раунд за тобой
+раунд за вами
+раунд за нами
+решающий раунд наш
+вы забрали решающий раунд
+ваша команда взяла серию
+ваша команда выиграла в финале
+вы победили в дополнительное время
+вы выиграли на тай-брейке
+вы выиграли по тайм-ауту
+вы реализовали матчпоинт
+вы забрали чемпионский титул
+титул чемпиона ваш
+дуэль осталась за вами
+эта катка наша
+мы забрали решающую карту
+вы выиграли в упорной борьбе
+ваша команда забрала матчпоинт
+round goes to you
+round goes to your team
+your team takes the match
+your team took the decider
+your team won the tiebreak
+you won on match point
+you won on timeout
+your team wins in sudden death
+you clinched the title
+your team clinched the series
+you sealed the victory
+you won the championship final
+you took the deciding map
+series goes to your team
+мы вывезли
+камбэк удался
+камбэк состоялся
+вы совершили камбэк
+вы вырвали победу
+мы вырвали победу
+мы взяли раунд
+мы взяли матч
+победа в клатче
+вы выиграли клатч
+клатч выигран
+катку затащили
+затащил катку
+затащила катку
+we pulled it off
+clutch secured
+comeback victory
+you won in overtime
+you won the clutch
+match point converted
+победили
+победил
+победила
+победитель
+победительница
+победители
+чемпион
+чемпионка
+чемпионы
+вы чемпионка
+ты чемпионка
+ты чемпион
+мы чемпионы
+чемпионский титул ваш
+кубок ваш
+кубок завоёван
+титул завоёван
+триумф
+триумфальная победа
+чистая победа
+уверенная победа
+славная победа
+победа всухую
+победа по очкам
+победа по времени
+победа в овертайме
+досрочная победа
+победа за вами
+победа за тобой
+наша взяла
+мы победили
+победу одержали вы
+вы вышли победителем
+вы вышли победителями
+топ 1
+топ-1 твой
+топ-1 ваш
+ты топ 1
+вы топ 1
+место 1 из 100
+вы заняли 1 место
+вы заняли 1-е место
+ты финишировал первым
+ты финишировала первой
+вы пришли первыми
+мы пришли первыми
+финиш первым
+золото завоёвано
+золотая медаль ваша
+вы выиграли гонку
+финишная черта пройдена
+прошли дальше
+вы прошли в финал
+вы прошли квалификацию
+квалификация пройдена
+вы прошли отбор
+вы квалифицировались
+дверь пройдена
+обби пройдено
+паркур пройден
+башня пройдена
+побег удался
+вы сбежали
+ты сбежал
+ты сбежала
+вы выжили
+ты выжил
+ты выжила
+ночь пережита
+рейд пройден
+вы успешно эвакуировались
+эвакуация прошла успешно
+босс повержен
+босс побеждён
+волна отбита
+все волны пройдены
+вы защитили базу
+вражеская база уничтожена
+вражеское ядро уничтожено
+контракт выполнен
+заказ выполнен
+изи вин
+изичный вин
+это вин
+это победа
+затащили
+вы затащили
+ты затащил
+ты затащила
+мы затащили
+катка наша
+победка
+победочка
+вин
+виктория за нами
+win
+won
+victorious
+triumph
+you prevailed
+you are victorious
+we won
+we win
+we are the champions
+you did it
+a winner is you
+the win is yours
+victory is yours
+victory achieved
+victory secured
+total victory
+decisive victory
+perfect victory
+major victory
+heroic victory
+narrow victory
+team victory
+squad victory
+overtime victory
+domination victory
+victory by knockout
+victory by forfeit
+victory on points
+a win by default
+walkover victory
+you placed first
+you placed 1st
+you finished first
+you finished 1st
+you came in first
+you took first place
+first place finish
+1st overall
+rank 1 of 100
+top 1
+you took the crown
+crown secured
+you earned gold
+gold medal earned
+tournament champion
+grand champion
+tournament winners
+last one standing
+last squad standing
+you are the last one standing
+obby complete
+obby cleared
+tower cleared
+tower conquered
+dungeon cleared
+dungeon conquered
+wave cleared
+all waves cleared
+horde survived
+night survived
+you survived the night
+you survived
+survived the disaster
+victims escaped
+you escaped
+escape successful
+extraction successful
+exfil successful
+boss defeated
+boss slain
+enemy base destroyed
+enemy core destroyed
+enemy nexus destroyed
+enemy team eliminated
+enemies eliminated
+all impostors ejected
+all tasks completed
+all objectives complete
+all objectives cleared
+payload delivered
+bomb defused successfully
+qualified
+you qualified
+race won
+race complete
+new champion
+course clear
+course cleared
+level passed
+level beaten
+you beat the game
+perfect clear
+full combo achieved
+song cleared
+map cleared
+superstar earned
+contract fulfilled
+challenge beaten
+you nailed it
+you clutched it
+clutch victory
+we clutched it
+we take the win
+that's a dub
+big dub
+easy win
+ez win
+gg we won
+you won the round
+you won the match
+you won the game
+you won the battle
+you won the fight
+you won the duel
+you won the race
+you won the tournament
+you won the final
+you won the series
+you won the decider
+you won the skirmish
+you won the showdown
+you won the tiebreaker
+you won the championship
+you won the playoff
+you won the heat
+you won the bout
+you have won the round
+you have won the match
+you have won the game
+you have won the battle
+you have won the fight
+you have won the duel
+you have won the race
+you have won the tournament
+you have won the final
+you have won the series
+you have won the decider
+you have won the skirmish
+you have won the showdown
+you have won the tiebreaker
+you have won the championship
+you have won the playoff
+you have won the heat
+you have won the bout
+we won the round
+we won the match
+we won the game
+we won the battle
+we won the fight
+we won the duel
+we won the race
+we won the tournament
+we won the final
+we won the series
+we won the decider
+we won the skirmish
+we won the showdown
+we won the tiebreaker
+we won the championship
+we won the playoff
+we won the heat
+we won the bout
+we have won the round
+we have won the match
+we have won the game
+we have won the battle
+we have won the fight
+we have won the duel
+we have won the race
+we have won the tournament
+we have won the final
+we have won the series
+we have won the decider
+we have won the skirmish
+we have won the showdown
+we have won the tiebreaker
+we have won the championship
+we have won the playoff
+we have won the heat
+we have won the bout
+your team won the round
+your team won the match
+your team won the game
+your team won the battle
+your team won the fight
+your team won the duel
+your team won the race
+your team won the tournament
+your team won the final
+your team won the series
+your team won the decider
+your team won the skirmish
+your team won the showdown
+your team won the tiebreaker
+your team won the championship
+your team won the playoff
+your team won the heat
+your team won the bout
+your squad won the round
+your squad won the match
+your squad won the game
+your squad won the battle
+your squad won the fight
+your squad won the duel
+your squad won the race
+your squad won the tournament
+your squad won the final
+your squad won the series
+your squad won the decider
+your squad won the skirmish
+your squad won the showdown
+your squad won the tiebreaker
+your squad won the championship
+your squad won the playoff
+your squad won the heat
+your squad won the bout
+your side won the round
+your side won the match
+your side won the game
+your side won the battle
+your side won the fight
+your side won the duel
+your side won the race
+your side won the tournament
+your side won the final
+your side won the series
+your side won the decider
+your side won the skirmish
+your side won the showdown
+your side won the tiebreaker
+your side won the championship
+your side won the playoff
+your side won the heat
+your side won the bout
+your duo won the round
+your duo won the match
+your duo won the game
+your duo won the battle
+your duo won the fight
+your duo won the duel
+your duo won the race
+your duo won the tournament
+your duo won the final
+your duo won the series
+your duo won the decider
+your duo won the skirmish
+your duo won the showdown
+your duo won the tiebreaker
+your duo won the championship
+your duo won the playoff
+your duo won the heat
+your duo won the bout
+your crew won the round
+your crew won the match
+your crew won the game
+your crew won the battle
+your crew won the fight
+your crew won the duel
+your crew won the race
+your crew won the tournament
+your crew won the final
+your crew won the series
+your crew won the decider
+your crew won the skirmish
+your crew won the showdown
+your crew won the tiebreaker
+your crew won the championship
+your crew won the playoff
+your crew won the heat
+your crew won the bout
+your party won the round
+your party won the match
+your party won the game
+your party won the battle
+your party won the fight
+your party won the duel
+your party won the race
+your party won the tournament
+your party won the final
+your party won the series
+your party won the decider
+your party won the skirmish
+your party won the showdown
+your party won the tiebreaker
+your party won the championship
+your party won the playoff
+your party won the heat
+your party won the bout
+round won
+round victory
+match won
+match victory
+game won
+game victory
+battle won
+battle victory
+fight won
+fight victory
+duel won
+duel victory
+race victory
+tournament won
+tournament victory
+final won
+final victory
+series won
+series victory
+decider won
+decider victory
+skirmish won
+skirmish victory
+showdown won
+showdown victory
+tiebreaker won
+tiebreaker victory
+championship won
+championship victory
+playoff won
+playoff victory
+heat won
+heat victory
+bout won
+bout victory
+mission complete
+mission completed
+mission cleared
+quest complete
+quest completed
+quest cleared
+objective complete
+objective completed
+objective cleared
+level complete
+level completed
+level cleared
+stage complete
+stage completed
+stage cleared
+challenge complete
+challenge completed
+challenge cleared
+raid complete
+raid completed
+raid cleared
+dungeon complete
+dungeon completed
+trial complete
+trial completed
+trial cleared
+course complete
+course completed
+campaign complete
+campaign completed
+campaign cleared
+operation complete
+operation completed
+operation cleared
+contract complete
+contract completed
+contract cleared
+training course complete
+training course completed
+training course cleared
+arena challenge complete
+arena challenge completed
+arena challenge cleared
+bonus stage complete
+bonus stage completed
+bonus stage cleared
+final stage complete
+final stage completed
+final stage cleared
+you completed the mission
+you completed the quest
+you completed the objective
+you completed the level
+you completed the stage
+you completed the challenge
+you completed the raid
+you completed the dungeon
+you completed the trial
+you completed the course
+you completed the campaign
+you completed the operation
+you completed the contract
+you completed the training course
+you completed the arena challenge
+you completed the bonus stage
+you completed the final stage
+you cleared the mission
+you cleared the quest
+you cleared the objective
+you cleared the level
+you cleared the stage
+you cleared the challenge
+you cleared the raid
+you cleared the dungeon
+you cleared the trial
+you cleared the course
+you cleared the campaign
+you cleared the operation
+you cleared the contract
+you cleared the training course
+you cleared the arena challenge
+you cleared the bonus stage
+you cleared the final stage
+ты выиграл раунд
+ты выиграл матч
+ты выиграл бой
+ты выиграл поединок
+ты выиграл турнир
+ты выиграл финал
+ты выиграл решающий раунд
+ты выиграл сет
+ты выиграл тай-брейк
+ты выиграл заезд
+ты выиграл забег
+ты выиграл чемпионат
+ты выиграл полуфинал
+ты выиграл дуэль
+ты выиграл битву
+ты выиграл гонку
+ты выиграл игру
+ты выиграл катку
+ты выиграл серию
+ты выиграл схватку
+ты выиграл партию
+ты выиграл сражение
+ты выиграл противостояние
+ты выиграла раунд
+ты выиграла матч
+ты выиграла бой
+ты выиграла поединок
+ты выиграла турнир
+ты выиграла финал
+ты выиграла решающий раунд
+ты выиграла сет
+ты выиграла тай-брейк
+ты выиграла заезд
+ты выиграла забег
+ты выиграла чемпионат
+ты выиграла полуфинал
+ты выиграла дуэль
+ты выиграла битву
+ты выиграла гонку
+ты выиграла игру
+ты выиграла катку
+ты выиграла серию
+ты выиграла схватку
+ты выиграла партию
+ты выиграла сражение
+ты выиграла противостояние
+вы выиграли раунд
+вы выиграли матч
+вы выиграли бой
+вы выиграли поединок
+вы выиграли турнир
+вы выиграли финал
+вы выиграли решающий раунд
+вы выиграли сет
+вы выиграли тай-брейк
+вы выиграли заезд
+вы выиграли забег
+вы выиграли чемпионат
+вы выиграли полуфинал
+вы выиграли дуэль
+вы выиграли битву
+вы выиграли игру
+вы выиграли катку
+вы выиграли серию
+вы выиграли схватку
+вы выиграли партию
+вы выиграли сражение
+вы выиграли противостояние
+мы выиграли раунд
+мы выиграли матч
+мы выиграли бой
+мы выиграли поединок
+мы выиграли турнир
+мы выиграли финал
+мы выиграли решающий раунд
+мы выиграли сет
+мы выиграли тай-брейк
+мы выиграли заезд
+мы выиграли забег
+мы выиграли чемпионат
+мы выиграли полуфинал
+мы выиграли дуэль
+мы выиграли битву
+мы выиграли гонку
+мы выиграли игру
+мы выиграли катку
+мы выиграли серию
+мы выиграли схватку
+мы выиграли партию
+мы выиграли сражение
+мы выиграли противостояние
+ваша команда выиграла раунд
+ваша команда выиграла матч
+ваша команда выиграла бой
+ваша команда выиграла поединок
+ваша команда выиграла турнир
+ваша команда выиграла финал
+ваша команда выиграла решающий раунд
+ваша команда выиграла сет
+ваша команда выиграла тай-брейк
+ваша команда выиграла заезд
+ваша команда выиграла забег
+ваша команда выиграла чемпионат
+ваша команда выиграла полуфинал
+ваша команда выиграла дуэль
+ваша команда выиграла битву
+ваша команда выиграла гонку
+ваша команда выиграла игру
+ваша команда выиграла катку
+ваша команда выиграла серию
+ваша команда выиграла схватку
+ваша команда выиграла партию
+ваша команда выиграла сражение
+ваша команда выиграла противостояние
+наша команда выиграла раунд
+наша команда выиграла матч
+наша команда выиграла бой
+наша команда выиграла поединок
+наша команда выиграла турнир
+наша команда выиграла финал
+наша команда выиграла решающий раунд
+наша команда выиграла сет
+наша команда выиграла тай-брейк
+наша команда выиграла заезд
+наша команда выиграла забег
+наша команда выиграла чемпионат
+наша команда выиграла полуфинал
+наша команда выиграла дуэль
+наша команда выиграла битву
+наша команда выиграла гонку
+наша команда выиграла игру
+наша команда выиграла катку
+наша команда выиграла серию
+наша команда выиграла схватку
+наша команда выиграла партию
+наша команда выиграла сражение
+наша команда выиграла противостояние
+ваша группа выиграла раунд
+ваша группа выиграла матч
+ваша группа выиграла бой
+ваша группа выиграла поединок
+ваша группа выиграла турнир
+ваша группа выиграла финал
+ваша группа выиграла решающий раунд
+ваша группа выиграла сет
+ваша группа выиграла тай-брейк
+ваша группа выиграла заезд
+ваша группа выиграла забег
+ваша группа выиграла чемпионат
+ваша группа выиграла полуфинал
+ваша группа выиграла дуэль
+ваша группа выиграла битву
+ваша группа выиграла гонку
+ваша группа выиграла игру
+ваша группа выиграла катку
+ваша группа выиграла серию
+ваша группа выиграла схватку
+ваша группа выиграла партию
+ваша группа выиграла сражение
+ваша группа выиграла противостояние
+ваша пара выиграла раунд
+ваша пара выиграла матч
+ваша пара выиграла бой
+ваша пара выиграла поединок
+ваша пара выиграла турнир
+ваша пара выиграла финал
+ваша пара выиграла решающий раунд
+ваша пара выиграла сет
+ваша пара выиграла тай-брейк
+ваша пара выиграла заезд
+ваша пара выиграла забег
+ваша пара выиграла чемпионат
+ваша пара выиграла полуфинал
+ваша пара выиграла дуэль
+ваша пара выиграла битву
+ваша пара выиграла гонку
+ваша пара выиграла игру
+ваша пара выиграла катку
+ваша пара выиграла серию
+ваша пара выиграла схватку
+ваша пара выиграла партию
+ваша пара выиграла сражение
+ваша пара выиграла противостояние
+ваш отряд выиграл раунд
+ваш отряд выиграл матч
+ваш отряд выиграл бой
+ваш отряд выиграл поединок
+ваш отряд выиграл турнир
+ваш отряд выиграл финал
+ваш отряд выиграл решающий раунд
+ваш отряд выиграл сет
+ваш отряд выиграл тай-брейк
+ваш отряд выиграл заезд
+ваш отряд выиграл забег
+ваш отряд выиграл чемпионат
+ваш отряд выиграл полуфинал
+ваш отряд выиграл дуэль
+ваш отряд выиграл битву
+ваш отряд выиграл гонку
+ваш отряд выиграл игру
+ваш отряд выиграл катку
+ваш отряд выиграл серию
+ваш отряд выиграл схватку
+ваш отряд выиграл партию
+ваш отряд выиграл сражение
+ваш отряд выиграл противостояние
+наш отряд выиграл раунд
+наш отряд выиграл матч
+наш отряд выиграл бой
+наш отряд выиграл поединок
+наш отряд выиграл турнир
+наш отряд выиграл финал
+наш отряд выиграл решающий раунд
+наш отряд выиграл сет
+наш отряд выиграл тай-брейк
+наш отряд выиграл заезд
+наш отряд выиграл забег
+наш отряд выиграл чемпионат
+наш отряд выиграл полуфинал
+наш отряд выиграл дуэль
+наш отряд выиграл битву
+наш отряд выиграл гонку
+наш отряд выиграл игру
+наш отряд выиграл катку
+наш отряд выиграл серию
+наш отряд выиграл схватку
+наш отряд выиграл партию
+наш отряд выиграл сражение
+наш отряд выиграл противостояние
+ваш дуэт выиграл раунд
+ваш дуэт выиграл матч
+ваш дуэт выиграл бой
+ваш дуэт выиграл поединок
+ваш дуэт выиграл турнир
+ваш дуэт выиграл финал
+ваш дуэт выиграл решающий раунд
+ваш дуэт выиграл сет
+ваш дуэт выиграл тай-брейк
+ваш дуэт выиграл заезд
+ваш дуэт выиграл забег
+ваш дуэт выиграл чемпионат
+ваш дуэт выиграл полуфинал
+ваш дуэт выиграл дуэль
+ваш дуэт выиграл битву
+ваш дуэт выиграл гонку
+ваш дуэт выиграл игру
+ваш дуэт выиграл катку
+ваш дуэт выиграл серию
+ваш дуэт выиграл схватку
+ваш дуэт выиграл партию
+ваш дуэт выиграл сражение
+ваш дуэт выиграл противостояние
+раунд выигран
+матч выигран
+бой выигран
+поединок выигран
+турнир выигран
+финал выигран
+заезд выигран
+забег выигран
+сет выигран
+чемпионат выигран
+катка выиграна
+битва выиграна
+дуэль выиграна
+игра выиграна
+серия выиграна
+гонка выиграна
+партия выиграна
+схватка выиграна
+сражение выиграно
+противостояние выиграно
+победа в раунде
+победа в матче
+победа в бою
+победа в решающем бою
+победа в финале
+победа в полуфинале
+победа в турнире
+победа в гонке
+победа в заезде
+победа в сражении
+победа в дуэли
+победа в битве
+миссия выполнена
+миссия завершена успешно
+операция выполнена
+операция завершена успешно
+задача выполнена
+задача завершена успешно
+задание пройдено
+задание завершено успешно
+испытание пройдено
+испытание завершено успешно
+обучение пройдено
+обучение завершено успешно
+уровень пройден
+уровень успешно завершён
+этап пройден
+этап успешно завершён
+рейд успешно завершён
+квест пройден
+квест успешно завершён
+челлендж пройден
+челлендж успешно завершён
+башня покорена
+карта пройдена
+карта покорена
+трасса пройдена
+трасса покорена
+полоса препятствий пройдена
+полоса препятствий покорена
+ваша команда победила
+ваша команда одержала победу
+ваша команда взяла верх
+наша команда победила
+наша команда одержала победу
+наша команда взяла верх
+ваша сторона победила
+ваша сторона одержала победу
+ваша сторона взяла верх
+your team wins
+your team won
+your team is victorious
+your team takes the win
+your team claimed victory
+your team secured victory
+your squad wins
+your squad won
+your squad is victorious
+your squad takes the win
+your squad claimed victory
+your squad secured victory
+your crew wins
+your crew won
+your crew is victorious
+your crew takes the win
+your crew claimed victory
+your crew secured victory
+your side wins
+your side won
+your side is victorious
+your side takes the win
+your side claimed victory
+your side secured victory
+your duo wins
+your duo won
+your duo is victorious
+your duo takes the win
+your duo claimed victory
+your duo secured victory
+your alliance wins
+your alliance won
+your alliance is victorious
+your alliance takes the win
+your alliance claimed victory
+your alliance secured victory
+your faction wins
+your faction won
+your faction is victorious
+your faction takes the win
+your faction claimed victory
+your faction secured victory
+маньяк повержен
+убийца повержен
+вы раскрыли убийцу
+вы пережили катастрофу
+вы пережили бедствие
+все ночи пережиты
+все этажи пройдены
+вы выбрались из отеля
+вы победили босса
+вы добрались до выхода
+you survived the disaster
+you escaped the facility
+you escaped the hotel
+all floors cleared
+you survived all nights
+you beat the obby
+you escaped the killer
+you solved the mystery
+badge awarded for winning
+grandiose victoire
+manche remportée
+vous remportez la partie
+épreuve réussie
+partie gagnée
+runde gewonnen
+spiel gewonnen
+mission abgeschlossen
+herausforderung bestanden
+partida ganada
+ronda ganada
+has ganado la partida
+nivel superado
+partida vencida
+rodada vencida
+missão concluída
+partita vinta
+round vinto
+livello superato
+runda wygrana
+misja ukończona
+turu kazandın
+görev tamamlandı
+раунд виграно
+ваша команда перемогла
+місію виконано
+misi berhasil
+ronde dimenangkan
+فاز فريقك
+اكتملت المهمة
+挑战成功
+挑战完成
+关卡通过
+任務成功
+ラウンド勝利
+ステージクリア
+라운드 승리
+스테이지 클리어
+победа
+вы победили
+ты победил
+ты победила
+вы выиграли
+ты выиграл
+ты выиграла
+вы победитель
+вы чемпион
+вы заняли первое место
+первое место
+победа вашей команды
+ваша команда выиграла
+задание выполнено
+победитель раунда
+victory
+you win
+you won
+winner
+you are the winner
+you're the winner
+you are the champion
+you are the champions
+champion
+champions
+first place
+1st place
+mission accomplished
+stage clear
+round win
+flawless victory
+victory royale
+winner winner chicken dinner
+booyah
+sieg
+du hast gewonnen
+mission erfüllt
+victoire
+vous avez gagné
+mission accomplie
+victoria
+has ganado
+misión cumplida
+vitória
+você venceu
+vittoria
+hai vinto
+zwycięstwo
+wygrana
+kazandın
+zafer
+انتصار
+перемога
+ви перемогли
+kamu menang
+kemenangan
+胜利
+勝利
+获胜
+獲勝
+任务完成
+優勝
+クエストクリア
+승리
+임무 완료
+[loss]
+раунд за соперником
+раунд достался сопернику
+раунд ушёл противнику
+соперник забрал раунд
+соперники забрали матч
+вы уступили в решающем раунде
+ваша команда уступила в финале
+вы проиграли в дополнительное время
+вы проиграли по тайм-ауту
+вы выбыли в полуфинале
+ваша команда покидает турнир
+вы уступили серию противнику
+вы потеряли решающее очко
+противник взял матчпоинт
+дуэль осталась за соперником
+эта катка за ними
+мы отдали решающий раунд
+не удалось выиграть серию
+round goes to the enemy
+round goes to your opponent
+opponents took the round
+enemy team takes the match
+your opponent took the series
+your team fell in the final
+your team lost the tiebreak
+you lost on timeout
+you lost on match point
+your playoff run is over
+your team is out of the bracket
+your opponent wins the decider
+series goes to your opponent
+your team lost in sudden death
+не затащили
+не затащил
+не затащила
+не вывезли
+мы не вывезли
+вы не справились
+обидное поражение
+нас переиграли
+матч слит
+раунд слит
+улетели в луз
+we blew it
+we lost the clutch
+you lost the clutch
+you lost in overtime
+you got eliminated from the finals
+проиграли
+проиграл
+проиграла
+поражен
+побеждён
+побеждена
+вы побеждены
+вас победили
+потерпели неудачу
+провал
+фиаско
+разгром
+сокрушительное поражение
+тяжёлое поражение
+досадное поражение
+техническое поражение
+поражение всухую
+поражение по очкам
+поражение по времени
+поражение в овертайме
+вы уступили
+победа досталась сопернику
+победил соперник
+победила команда противника
+противник одержал верх
+враг одержал победу
+ваш отряд разбит
+отряд ликвидирован
+ваша команда выбыла
+ваша база уничтожена
+ваше ядро уничтожено
+ваш нексус уничтожен
+ваша крепость пала
+ваш трон разрушен
+база потеряна
+защита прорвана
+последний рубеж пал
+враги захватили базу
+не удалось защитить базу
+не удалось сбежать
+побег не удался
+побег провален
+эвакуация провалена
+вы не успели эвакуироваться
+исчерпаны все попытки
+попытки закончились
+жизней больше нет
+продолжений не осталось
+ваш забег окончен
+ваш забег завершён неудачей
+вы сошли с дистанции
+вы дисквалифицированы
+вы не прошли квалификацию
+не прошёл отбор
+отбор не пройден
+вы выбыли из турнира
+выбывание
+последнее место
+слив
+слили катку
+мы слили
+мы проиграли
+катка слита
+катку слили
+ты слил
+ты слила
+минус катка
+это луз
+луз
+лузнули
+нас вынесли
+нас разгромили
+нас разнесли
+обидный луз
+loss
+lost
+loser
+you've lost
+you have lost
+you were defeated
+you are defeated
+you failed
+failure
+failed
+total defeat
+crushing defeat
+narrow defeat
+major defeat
+minor defeat
+decisive defeat
+team defeat
+squad defeat
+overtime defeat
+defeat by knockout
+defeat on points
+defeat by forfeit
+you forfeited
+you surrendered
+your team surrendered
+enemy team victorious
+opponents victorious
+opponents win
+opponents won
+the opponents won
+the enemy team won
+the other team wins
+your opponent wins
+opponent victory
+outplayed
+out of the tournament
+your squad was wiped
+squad wiped out
+your squad was eliminated
+your whole squad is down
+team eliminated
+team knocked out
+your team has been eliminated
+party wiped
+party defeated
+total party kill
+all party members fell
+your party was defeated
+your base was destroyed
+your core was destroyed
+your nexus was destroyed
+your tower has fallen
+your castle has fallen
+your defenses fell
+the enemy captured your base
+last survivor eliminated
+all lives lost
+no more lives
+out of lives
+out of continues
+no continues left
+you ran out of attempts
+out of attempts
+run failed
+your run is over
+the run is over
+raid wiped
+extraction failed
+exfil failed
+escape failed
+failed to escape
+you did not escape
+you did not survive
+you didn't survive
+you did not qualify
+not qualified
+failed to qualify
+did not finish
+disqualified
+you were disqualified
+knocked out of the tournament
+eliminated from the tournament
+last place
+race failed
+course failed
+song failed
+stage failed
+map failed
+contract failed
+objective missed
+target escaped
+better luck next round
+tough luck this time
+you took the l
+we took the l
+we lost
+we got swept
+we got wiped
+we got stomped
+gg we lost
+that's a loss
+hard loss
+close loss
+you lost the round
+you lost the match
+you lost the game
+you lost the battle
+you lost the fight
+you lost the duel
+you lost the race
+you lost the tournament
+you lost the final
+you lost the series
+you lost the decider
+you lost the skirmish
+you lost the showdown
+you lost the tiebreaker
+you lost the championship
+you lost the playoff
+you lost the heat
+you lost the bout
+you have lost the round
+you have lost the match
+you have lost the game
+you have lost the battle
+you have lost the fight
+you have lost the duel
+you have lost the race
+you have lost the tournament
+you have lost the final
+you have lost the series
+you have lost the decider
+you have lost the skirmish
+you have lost the showdown
+you have lost the tiebreaker
+you have lost the championship
+you have lost the playoff
+you have lost the heat
+you have lost the bout
+we lost the round
+we lost the match
+we lost the game
+we lost the battle
+we lost the fight
+we lost the duel
+we lost the race
+we lost the tournament
+we lost the final
+we lost the series
+we lost the decider
+we lost the skirmish
+we lost the showdown
+we lost the tiebreaker
+we lost the championship
+we lost the playoff
+we lost the heat
+we lost the bout
+we have lost the round
+we have lost the match
+we have lost the game
+we have lost the battle
+we have lost the fight
+we have lost the duel
+we have lost the race
+we have lost the tournament
+we have lost the final
+we have lost the series
+we have lost the decider
+we have lost the skirmish
+we have lost the showdown
+we have lost the tiebreaker
+we have lost the championship
+we have lost the playoff
+we have lost the heat
+we have lost the bout
+your team lost the round
+your team lost the match
+your team lost the game
+your team lost the battle
+your team lost the fight
+your team lost the duel
+your team lost the race
+your team lost the tournament
+your team lost the final
+your team lost the series
+your team lost the decider
+your team lost the skirmish
+your team lost the showdown
+your team lost the tiebreaker
+your team lost the championship
+your team lost the playoff
+your team lost the heat
+your team lost the bout
+your squad lost the round
+your squad lost the match
+your squad lost the game
+your squad lost the battle
+your squad lost the fight
+your squad lost the duel
+your squad lost the race
+your squad lost the tournament
+your squad lost the final
+your squad lost the series
+your squad lost the decider
+your squad lost the skirmish
+your squad lost the showdown
+your squad lost the tiebreaker
+your squad lost the championship
+your squad lost the playoff
+your squad lost the heat
+your squad lost the bout
+your side lost the round
+your side lost the match
+your side lost the game
+your side lost the battle
+your side lost the fight
+your side lost the duel
+your side lost the race
+your side lost the tournament
+your side lost the final
+your side lost the series
+your side lost the decider
+your side lost the skirmish
+your side lost the showdown
+your side lost the tiebreaker
+your side lost the championship
+your side lost the playoff
+your side lost the heat
+your side lost the bout
+your duo lost the round
+your duo lost the match
+your duo lost the game
+your duo lost the battle
+your duo lost the fight
+your duo lost the duel
+your duo lost the race
+your duo lost the tournament
+your duo lost the final
+your duo lost the series
+your duo lost the decider
+your duo lost the skirmish
+your duo lost the showdown
+your duo lost the tiebreaker
+your duo lost the championship
+your duo lost the playoff
+your duo lost the heat
+your duo lost the bout
+your crew lost the round
+your crew lost the match
+your crew lost the game
+your crew lost the battle
+your crew lost the fight
+your crew lost the duel
+your crew lost the race
+your crew lost the tournament
+your crew lost the final
+your crew lost the series
+your crew lost the decider
+your crew lost the skirmish
+your crew lost the showdown
+your crew lost the tiebreaker
+your crew lost the championship
+your crew lost the playoff
+your crew lost the heat
+your crew lost the bout
+your party lost the round
+your party lost the match
+your party lost the game
+your party lost the battle
+your party lost the fight
+your party lost the duel
+your party lost the race
+your party lost the tournament
+your party lost the final
+your party lost the series
+your party lost the decider
+your party lost the skirmish
+your party lost the showdown
+your party lost the tiebreaker
+your party lost the championship
+your party lost the playoff
+your party lost the heat
+your party lost the bout
+round lost
+round defeat
+match lost
+match defeat
+game lost
+game defeat
+battle lost
+battle defeat
+fight lost
+fight defeat
+duel lost
+duel defeat
+race lost
+race defeat
+tournament lost
+tournament defeat
+final lost
+final defeat
+series lost
+series defeat
+decider lost
+decider defeat
+skirmish lost
+skirmish defeat
+showdown lost
+showdown defeat
+tiebreaker lost
+tiebreaker defeat
+championship lost
+championship defeat
+playoff lost
+playoff defeat
+heat lost
+heat defeat
+bout lost
+bout defeat
+mission failed
+mission unsuccessful
+quest failed
+quest unsuccessful
+objective failed
+objective unsuccessful
+level failed
+level unsuccessful
+stage unsuccessful
+challenge failed
+challenge unsuccessful
+raid failed
+raid unsuccessful
+dungeon failed
+dungeon unsuccessful
+trial failed
+trial unsuccessful
+course unsuccessful
+campaign failed
+campaign unsuccessful
+operation failed
+operation unsuccessful
+contract unsuccessful
+training course failed
+training course unsuccessful
+arena challenge failed
+arena challenge unsuccessful
+bonus stage failed
+bonus stage unsuccessful
+final stage failed
+final stage unsuccessful
+you failed the mission
+you failed the quest
+you failed the objective
+you failed the level
+you failed the stage
+you failed the challenge
+you failed the raid
+you failed the dungeon
+you failed the trial
+you failed the course
+you failed the campaign
+you failed the operation
+you failed the contract
+you failed the training course
+you failed the arena challenge
+you failed the bonus stage
+you failed the final stage
+ты проиграл раунд
+ты проиграл матч
+ты проиграл бой
+ты проиграл поединок
+ты проиграл турнир
+ты проиграл финал
+ты проиграл решающий раунд
+ты проиграл сет
+ты проиграл тай-брейк
+ты проиграл заезд
+ты проиграл забег
+ты проиграл чемпионат
+ты проиграл полуфинал
+ты проиграл дуэль
+ты проиграл битву
+ты проиграл гонку
+ты проиграл игру
+ты проиграл катку
+ты проиграл серию
+ты проиграл схватку
+ты проиграл партию
+ты проиграл сражение
+ты проиграл противостояние
+ты проиграла раунд
+ты проиграла матч
+ты проиграла бой
+ты проиграла поединок
+ты проиграла турнир
+ты проиграла финал
+ты проиграла решающий раунд
+ты проиграла сет
+ты проиграла тай-брейк
+ты проиграла заезд
+ты проиграла забег
+ты проиграла чемпионат
+ты проиграла полуфинал
+ты проиграла дуэль
+ты проиграла битву
+ты проиграла гонку
+ты проиграла игру
+ты проиграла катку
+ты проиграла серию
+ты проиграла схватку
+ты проиграла партию
+ты проиграла сражение
+ты проиграла противостояние
+вы проиграли раунд
+вы проиграли матч
+вы проиграли бой
+вы проиграли поединок
+вы проиграли турнир
+вы проиграли финал
+вы проиграли решающий раунд
+вы проиграли сет
+вы проиграли тай-брейк
+вы проиграли заезд
+вы проиграли забег
+вы проиграли чемпионат
+вы проиграли полуфинал
+вы проиграли дуэль
+вы проиграли битву
+вы проиграли гонку
+вы проиграли игру
+вы проиграли катку
+вы проиграли серию
+вы проиграли схватку
+вы проиграли партию
+вы проиграли сражение
+вы проиграли противостояние
+мы проиграли раунд
+мы проиграли матч
+мы проиграли бой
+мы проиграли поединок
+мы проиграли турнир
+мы проиграли финал
+мы проиграли решающий раунд
+мы проиграли сет
+мы проиграли тай-брейк
+мы проиграли заезд
+мы проиграли забег
+мы проиграли чемпионат
+мы проиграли полуфинал
+мы проиграли дуэль
+мы проиграли битву
+мы проиграли гонку
+мы проиграли игру
+мы проиграли катку
+мы проиграли серию
+мы проиграли схватку
+мы проиграли партию
+мы проиграли сражение
+мы проиграли противостояние
+ваша команда проиграла раунд
+ваша команда проиграла матч
+ваша команда проиграла бой
+ваша команда проиграла поединок
+ваша команда проиграла турнир
+ваша команда проиграла финал
+ваша команда проиграла решающий раунд
+ваша команда проиграла сет
+ваша команда проиграла тай-брейк
+ваша команда проиграла заезд
+ваша команда проиграла забег
+ваша команда проиграла чемпионат
+ваша команда проиграла полуфинал
+ваша команда проиграла дуэль
+ваша команда проиграла битву
+ваша команда проиграла гонку
+ваша команда проиграла игру
+ваша команда проиграла катку
+ваша команда проиграла серию
+ваша команда проиграла схватку
+ваша команда проиграла партию
+ваша команда проиграла сражение
+ваша команда проиграла противостояние
+наша команда проиграла раунд
+наша команда проиграла матч
+наша команда проиграла бой
+наша команда проиграла поединок
+наша команда проиграла турнир
+наша команда проиграла финал
+наша команда проиграла решающий раунд
+наша команда проиграла сет
+наша команда проиграла тай-брейк
+наша команда проиграла заезд
+наша команда проиграла забег
+наша команда проиграла чемпионат
+наша команда проиграла полуфинал
+наша команда проиграла дуэль
+наша команда проиграла битву
+наша команда проиграла гонку
+наша команда проиграла игру
+наша команда проиграла катку
+наша команда проиграла серию
+наша команда проиграла схватку
+наша команда проиграла партию
+наша команда проиграла сражение
+наша команда проиграла противостояние
+ваша группа проиграла раунд
+ваша группа проиграла матч
+ваша группа проиграла бой
+ваша группа проиграла поединок
+ваша группа проиграла турнир
+ваша группа проиграла финал
+ваша группа проиграла решающий раунд
+ваша группа проиграла сет
+ваша группа проиграла тай-брейк
+ваша группа проиграла заезд
+ваша группа проиграла забег
+ваша группа проиграла чемпионат
+ваша группа проиграла полуфинал
+ваша группа проиграла дуэль
+ваша группа проиграла битву
+ваша группа проиграла гонку
+ваша группа проиграла игру
+ваша группа проиграла катку
+ваша группа проиграла серию
+ваша группа проиграла схватку
+ваша группа проиграла партию
+ваша группа проиграла сражение
+ваша группа проиграла противостояние
+ваша пара проиграла раунд
+ваша пара проиграла матч
+ваша пара проиграла бой
+ваша пара проиграла поединок
+ваша пара проиграла турнир
+ваша пара проиграла финал
+ваша пара проиграла решающий раунд
+ваша пара проиграла сет
+ваша пара проиграла тай-брейк
+ваша пара проиграла заезд
+ваша пара проиграла забег
+ваша пара проиграла чемпионат
+ваша пара проиграла полуфинал
+ваша пара проиграла дуэль
+ваша пара проиграла битву
+ваша пара проиграла гонку
+ваша пара проиграла игру
+ваша пара проиграла катку
+ваша пара проиграла серию
+ваша пара проиграла схватку
+ваша пара проиграла партию
+ваша пара проиграла сражение
+ваша пара проиграла противостояние
+ваш отряд проиграл раунд
+ваш отряд проиграл матч
+ваш отряд проиграл бой
+ваш отряд проиграл поединок
+ваш отряд проиграл турнир
+ваш отряд проиграл финал
+ваш отряд проиграл решающий раунд
+ваш отряд проиграл сет
+ваш отряд проиграл тай-брейк
+ваш отряд проиграл заезд
+ваш отряд проиграл забег
+ваш отряд проиграл чемпионат
+ваш отряд проиграл полуфинал
+ваш отряд проиграл дуэль
+ваш отряд проиграл битву
+ваш отряд проиграл гонку
+ваш отряд проиграл игру
+ваш отряд проиграл катку
+ваш отряд проиграл серию
+ваш отряд проиграл схватку
+ваш отряд проиграл партию
+ваш отряд проиграл сражение
+ваш отряд проиграл противостояние
+наш отряд проиграл раунд
+наш отряд проиграл матч
+наш отряд проиграл бой
+наш отряд проиграл поединок
+наш отряд проиграл турнир
+наш отряд проиграл финал
+наш отряд проиграл решающий раунд
+наш отряд проиграл сет
+наш отряд проиграл тай-брейк
+наш отряд проиграл заезд
+наш отряд проиграл забег
+наш отряд проиграл чемпионат
+наш отряд проиграл полуфинал
+наш отряд проиграл дуэль
+наш отряд проиграл битву
+наш отряд проиграл гонку
+наш отряд проиграл игру
+наш отряд проиграл катку
+наш отряд проиграл серию
+наш отряд проиграл схватку
+наш отряд проиграл партию
+наш отряд проиграл сражение
+наш отряд проиграл противостояние
+ваш дуэт проиграл раунд
+ваш дуэт проиграл матч
+ваш дуэт проиграл бой
+ваш дуэт проиграл поединок
+ваш дуэт проиграл турнир
+ваш дуэт проиграл финал
+ваш дуэт проиграл решающий раунд
+ваш дуэт проиграл сет
+ваш дуэт проиграл тай-брейк
+ваш дуэт проиграл заезд
+ваш дуэт проиграл забег
+ваш дуэт проиграл чемпионат
+ваш дуэт проиграл полуфинал
+ваш дуэт проиграл дуэль
+ваш дуэт проиграл битву
+ваш дуэт проиграл гонку
+ваш дуэт проиграл игру
+ваш дуэт проиграл катку
+ваш дуэт проиграл серию
+ваш дуэт проиграл схватку
+ваш дуэт проиграл партию
+ваш дуэт проиграл сражение
+ваш дуэт проиграл противостояние
+раунд проигран
+матч проигран
+бой проигран
+поединок проигран
+турнир проигран
+финал проигран
+заезд проигран
+забег проигран
+сет проигран
+чемпионат проигран
+катка проиграна
+битва проиграна
+дуэль проиграна
+игра проиграна
+серия проиграна
+гонка проиграна
+партия проиграна
+схватка проиграна
+сражение проиграно
+противостояние проиграно
+поражение в раунде
+поражение в матче
+поражение в бою
+поражение в решающем бою
+поражение в финале
+поражение в полуфинале
+поражение в турнире
+поражение в гонке
+поражение в заезде
+поражение в сражении
+поражение в дуэли
+поражение в битве
+миссия провалена
+миссия не выполнена
+операция провалена
+операция не выполнена
+задача провалена
+задача не выполнена
+задание провалено
+задание не пройдено
+испытание провалено
+испытание не пройдено
+обучение провалено
+обучение не пройдено
+уровень провален
+уровень не пройден
+этап провален
+этап не пройден
+рейд провален
+рейд не пройден
+квест провален
+квест не пройден
+челлендж провален
+челлендж не пройден
+башня не пройдена
+карта не пройдена
+трасса не пройдена
+полоса препятствий не пройдена
+вражеская команда победила
+вражеская команда одержала победу
+вражеская команда взяла верх
+команда соперника победила
+команда соперника одержала победу
+команда соперника взяла верх
+команда противника победила
+команда противника одержала победу
+команда противника взяла верх
+другая команда победила
+другая команда одержала победу
+другая команда взяла верх
+enemy team wins
+enemy team won
+enemy team is victorious
+enemy team takes the win
+enemy team claimed victory
+enemy team secured victory
+enemy squad wins
+enemy squad won
+enemy squad is victorious
+enemy squad takes the win
+enemy squad claimed victory
+enemy squad secured victory
+enemy faction wins
+enemy faction won
+enemy faction is victorious
+enemy faction takes the win
+enemy faction claimed victory
+enemy faction secured victory
+opposing team wins
+opposing team won
+opposing team is victorious
+opposing team takes the win
+opposing team claimed victory
+opposing team secured victory
+opposing squad wins
+opposing squad won
+opposing squad is victorious
+opposing squad takes the win
+opposing squad claimed victory
+opposing squad secured victory
+the other team won
+the other team is victorious
+the other team takes the win
+the other team claimed victory
+the other team secured victory
+the opposing side wins
+the opposing side won
+the opposing side is victorious
+the opposing side takes the win
+the opposing side claimed victory
+the opposing side secured victory
+вас поймал убийца
+вы не пережили катастрофу
+вы не пережили ночь
+вы не выбрались
+вы попались
+вас застали врасплох
+все выжившие устранены
+ваш побег сорван
+you were caught by the killer
+you failed to survive the night
+your escape attempt failed
+the killer caught you
+you could not escape
+your obby run failed
+manche perdue
+épreuve échouée
+vous êtes vaincu
+spiel verloren
+mission gescheitert
+du hast verloren
+ronda perdida
+partida perdida
+nivel fallido
+rodada perdida
+objetivo falhou
+partita persa
+round perso
+livello fallito
+runda przegrana
+misja nieudana
+turu kaybettin
+görev başarısız
+раунд програно
+ваша команда програла
+місію провалено
+misi gagal
+ronde kalah
+خسر فريقك
+فشلت المهمة
+挑战失败
+任務失敗
+闯关失败
+ラウンド敗北
+クエスト失敗
+라운드 패배
+도전 실패
+поражение
+поражение команды
+ваша команда проиграла
+ваша команда потерпела поражение
+вы проиграли
+ты проиграл
+ты проиграла
+вы потерпели поражение
+проигрыш
+игра окончена
+конец игры
+попытка провалена
+ваш отряд уничтожен
+команда уничтожена
+противник победил
+победа противника
+победа соперника
+неудача
+game over
+you lose
+you lost
+defeat
+defeated
+you have been defeated
+your team lost
+your team was defeated
+squad eliminated
+squad wiped
+team wiped
+enemy victory
+the enemy won
+better luck next time
+try again next time
+niederlage
+spiel vorbei
+runde verloren
+mission fehlgeschlagen
+défaite
+partie perdue
+mission échouée
+vous avez perdu
+derrota
+has perdido
+fin del juego
+misión fallida
+você perdeu
+fim de jogo
+missão falhou
+sconfitta
+hai perso
+missione fallita
+porażka
+przegrana
+koniec gry
+kaybettin
+yenilgi
+هزيمة
+поразка
+ви програли
+kamu kalah
+permainan berakhir
+失败
+失敗
+游戏结束
+遊戲結束
+任务失败
+敗北
+ゲームオーバー
+ミッション失敗
+패배
+게임 오버
+임무 실패
