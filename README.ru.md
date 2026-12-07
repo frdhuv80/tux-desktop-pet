@@ -1,0 +1,136 @@
+# Tux Desktop Pet 1.1
+
+[English](README.md)
+
+![Превью анимации победы Тукса](tux-victory.gif)
+
+**Тукс превращает окна Hyprland в платформы.** Он читает их геометрию через `hyprctl`, бегает по верхним краям и перепрыгивает с окна на окно в погоне за мячом. После настройки горячих клавиш вызови мяч через **Win + Alt + B**.
+
+**[Скачать ZIP](https://github.com/frdhuv80/tux-desktop-pet/releases/download/v1.1/tux-desktop-pet.zip)**
+
+## Запуск
+
+Для запуска в Hyprland нужны Bash, Python 3, Quickshell (`qs`), `hyprctl`, `grim` и Tesseract со словарями нужных языков (`eng` и `rus` для английского и русского). Для установки из клона нужен Git, для ZIP — `unzip`. В NixOS скрипт запуска при необходимости может загрузить зависимости через `nix-shell`.
+
+Из GitHub
+
+```bash
+git clone https://github.com/frdhuv80/tux-desktop-pet.git
+cd tux-desktop-pet
+bash install.sh
+```
+
+Из скачанного ZIP
+
+```bash
+unzip tux-desktop-pet.zip
+bash tux-desktop-pet/install.sh
+```
+
+Установщик копирует приложение и все кадры в `~/.local/share/tux-desktop-pet/`. При установке из клона кадры извлекаются из комплектного ZIP автоматически. `sudo` не нужен. Зависимости устанавливаются отдельно; установщик не меняет конфигурацию Hyprland.
+
+Запуск из любой папки в сессии Hyprland
+
+```bash
+bash ~/.local/share/tux-desktop-pet/start.sh
+```
+
+## Возможности
+
+Tux — пингвин для рабочего стола Hyprland. Он гуляет, лазает по стенам, приносит мяч и ловит рыбу. Когда игра показывает победу, Tux подпрыгивает и машет крыльями. При поражении он падает на спину от смеха.
+
+Tesseract читает надписи на экране локально. Список фраз находится в `outcomes.txt`. Пока результат остаётся на экране, реакция срабатывает один раз. Короткая надпись может исчезнуть до следующей проверки. После настройки горячих клавиш нажми **Win + Alt + B** для мяча или **Win + Alt + F** для рыбки. Подними рыбку мышью или подними курсор над пингвином, когда он несёт мяч.
+
+## Горячие клавиши
+
+Выбери блок для своего формата конфигурации Hyprland. Если эти сочетания уже привязаны к старой версии, обнови путь в существующих строках. После сохранения выполни `hyprctl reload`.
+
+**Hyprland Lua**
+
+```lua
+hl.bind("SUPER + ALT + B", hl.dsp.exec_cmd("python3 ~/.local/share/tux-desktop-pet/toy.py ball"))
+hl.bind("SUPER + ALT + F", hl.dsp.exec_cmd("python3 ~/.local/share/tux-desktop-pet/toy.py fish"))
+```
+
+**hyprland.conf**
+
+```ini
+bind = SUPER ALT, B, exec, python3 ~/.local/share/tux-desktop-pet/toy.py ball
+bind = SUPER ALT, F, exec, python3 ~/.local/share/tux-desktop-pet/toy.py fish
+```
+
+## Команды
+
+| Действие | Команда |
+| --- | --- |
+| Запустить пингвина | `bash ~/.local/share/tux-desktop-pet/start.sh` |
+| Посмотреть обе реакции | `bash ~/.local/share/tux-desktop-pet/start.sh --demo` |
+| Проверить захват экрана и OCR | `bash ~/.local/share/tux-desktop-pet/start.sh --check` |
+| Добавить мяч | `python3 ~/.local/share/tux-desktop-pet/toy.py ball` |
+| Добавить рыбу | `python3 ~/.local/share/tux-desktop-pet/toy.py fish` |
+| Выбрать языки распознавания | `TUX_OCR_LANGS=eng+rus bash ~/.local/share/tux-desktop-pet/start.sh` |
+| Остановить пингвина | `Ctrl+C` |
+
+## Обновление
+
+В папке клона
+
+```bash
+git pull --ff-only
+bash install.sh
+```
+
+Затем перезапусти Tux. Существующие `outcomes.txt` и `games.json` сохраняются; новые стандартные варианты записываются рядом как `outcomes.txt.dist` и `games.json.dist`. Свои изменения вноси в установленную копию, чтобы они не мешали `git pull`. Для обновления из ZIP распакуй его в отдельную папку и запусти её `install.sh`.
+
+## Свои фразы
+
+Открой `~/.local/share/tux-desktop-pet/outcomes.txt`. Добавляй надписи в разделы `[win]` (победа) и `[loss]` (поражение). Одна надпись на строку, без кавычек, комментариев и разделителей. Это фразы **на экране игры**, а не реплики пингвина. Пример формата:
+
+```ini
+[win]
+Victory
+Наша команда победила
+[loss]
+Defeat
+Наша команда проиграла
+```
+
+Копируй реальную надпись из своей игры и перезапускай Tux после изменений. Например, в Dota 2 победа Radiant или Dire сама по себе не говорит, выиграл ли ты: не добавляй обе команды в `[win]`. Для игры без текстового баннера результата потребуется другой способ определения исхода. Ник игрока не нужен: публичная версия реагирует только на победы и поражения.
+
+## Языки OCR
+
+`~/.local/share/tux-desktop-pet/games.json` задаёт языки, а не профили отдельных игр. Минимальный пример
+
+```json
+{
+  "languages": ["eng", "rus"]
+}
+```
+
+Для другого языка нужен соответствующий словарь Tesseract и фразы в `outcomes.txt`. Посмотреть установленные словари: `tesseract --list-langs`. Явно выбрать языки можно так (пример для английского и немецкого):
+
+```bash
+TUX_OCR_LANGS=eng+deu bash ~/.local/share/tux-desktop-pet/start.sh
+```
+
+В NixOS комплектный `shell.nix` предоставляет `eng` и `rus`; для дополнительных языков добавь их словари в окружение.
+
+## Автозапуск
+
+Добавь **один** подходящий блок в конфигурацию Hyprland. Он запустит Tux при следующем входе.
+
+**hyprland.conf**
+
+```ini
+exec-once = bash ~/.local/share/tux-desktop-pet/start.sh
+```
+
+**Hyprland Lua**
+
+```lua
+hl.on("hyprland.start", function()
+    hl.exec_cmd("bash ~/.local/share/tux-desktop-pet/start.sh")
+end)
+```
+
+Если автозапуск уже настроен, замени старую строку, чтобы не запускать две копии.
