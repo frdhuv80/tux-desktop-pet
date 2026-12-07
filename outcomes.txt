@@ -2009,3 +2009,16 @@ permainan berakhir
 패배
 게임 오버
 임무 실패
+брошен
+брошен игроком
+сброшен игроком
+игрок покинул игру
+матч брошен
+убит игроком
+респавн через
+abandoned
+abandoned by player
+killed by
+downed by
+eliminated by
+respawn in
