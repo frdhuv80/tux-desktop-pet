@@ -4,7 +4,7 @@
 
 ![Tux sitting](https://raw.githubusercontent.com/trinadcatyi/tux-desktop-pet/main/tux-sitting.png)
 
-**Tux turns Hyprland windows into platforms.** He reads their geometry through `hyprctl`, runs along their top edges, and jumps from window to window while chasing the ball. Once the shortcut is configured, press **Win + Alt + B** to spawn it.
+**Meet Tux — an interactive desktop pet for Hyprland with its own personality.**
 
 **[Download ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2.1/tux-desktop-pet.zip)**
 
@@ -48,9 +48,14 @@ bash ~/.local/share/tux-desktop-pet/start.sh
 
 ## Features
 
-Tux is a desktop penguin for Hyprland. He walks, climbs walls, fetches a ball and catches fish. When a game displays a victory banner, Tux jumps and flaps his wings. When you lose, he falls over laughing.
+- **A lively desktop companion.** Tux walks, runs, jumps between windows, climbs walls and falls asleep.
+- **Play together.** Throw a ball for him to fetch, or give him a fish to catch and eat.
+- **Game reactions.** He celebrates your victories and falls over laughing when you lose or die in a game.
+- **Over 2,000 recognition phrases.** Supports customizable, multilingual game messages.
+- **Local recognition.** Game text is processed on your computer, and automatic reactions are limited to supported active game windows.
+- **Laser eyes.** Tux has a fiery side, too.
 
-Tesseract reads on-screen text locally. The phrase list is in `outcomes.txt`. A result banner triggers one reaction while it stays on screen. Brief messages can disappear between scans. After configuring the shortcuts, press **Win + Alt + B** for the ball or **Win + Alt + F** for the fish. Drag a fish up for him to catch, or raise your cursor while he carries the ball.
+After setting up the shortcuts, press **Win + Alt + B** to summon a ball or **Win + Alt + F** for a fish.
 
 ## Keyboard shortcuts
 
