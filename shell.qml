@@ -11,7 +11,7 @@ ShellRoot {
  WlrLayershell.layer: WlrLayer.Overlay
  color: "transparent"
  mask: Region { item: pet; Region { item: toyHit } }
- Component.onCompleted: console.log("Tux Desktop Pet 1.0 запущен / started")
+ Component.onCompleted: console.log("Tux Desktop Pet 1.1 запущен / started")
 
  property string reaction: ""
  property real reactionTime: 0

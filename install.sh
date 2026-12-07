@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Установка без sudo / Install without sudo.
+set -euo pipefail
+if (( $# > 1 )); then
+    echo 'Использование / Usage: bash install.sh [destination]' >&2
+    exit 2
+fi
+command -v python3 >/dev/null || { echo 'Нужен Python 3 / Python 3 is required' >&2; exit 1; }
+exec python3 - "$(cd -- "$(dirname -- "$0")" && pwd)" "${1:-$HOME/.local/share/tux-desktop-pet}" <<'PY'
+from pathlib import Path
+import os
+import shutil
+import sys
+import tempfile
+import zipfile
+
+source, destination = (Path(p).resolve() for p in sys.argv[1:])
+files = ('install.sh', 'start.sh', 'shell.qml', 'shell.nix', 'gamewatch.py',
+         'toy.py', 'outcomes.txt', 'games.json', 'README.md', 'frames.sha256')
+configs = ('outcomes.txt', 'games.json')
+try:
+    if source == destination:
+        raise ValueError('Запусти установщик из отдельной папки / Run installer from a separate folder')
+    with tempfile.TemporaryDirectory(prefix='tux-install-') as temporary:
+        stage = Path(temporary)
+        for name in files:
+            shutil.copyfile(source / name, stage / name)
+        frames = stage / 'frames'
+        frames.mkdir()
+        if (source / 'frames').is_dir():
+            for frame in (source / 'frames').glob('*.png'):
+                shutil.copyfile(frame, frames / frame.name)
+        else:
+            with zipfile.ZipFile(source / 'tux-desktop-pet.zip') as archive:
+                prefix = 'tux-desktop-pet/frames/'
+                for entry in archive.infolist():
+                    if entry.filename.startswith(prefix):
+                        name = entry.filename[len(prefix):]
+                        if name and '/' not in name and '\\' not in name and name.endswith('.png'):
+                            (frames / name).write_bytes(archive.read(entry))
+        # Verify all frames before touching an existing installation.
+        import hashlib
+        manifest = (stage / 'frames.sha256').read_text().splitlines()
+        if not manifest:
+            raise ValueError('Пустой список кадров / Empty frame manifest')
+        for row in manifest:
+            digest, name = row.split('  ', 1)
+            if Path(name).name != name or not (frames / name).is_file():
+                raise ValueError('Отсутствует кадр / Missing frame: ' + name)
+            if hashlib.sha256((frames / name).read_bytes()).hexdigest() != digest:
+                raise ValueError('Повреждён кадр / Damaged frame: ' + name)
+        destination.mkdir(parents=True, exist_ok=True)
+        (destination / 'frames').mkdir(exist_ok=True)
+        for item in [*(stage / name for name in files), *frames.iterdir()]:
+            relative = item.relative_to(stage)
+            target = destination / relative
+            if item.name in configs and target.exists():
+                target = target.with_name(target.name + '.dist')
+            # Replace each complete file atomically, including on repeated installs.
+            fd, pending = tempfile.mkstemp(prefix='.tux-', dir=target.parent)
+            try:
+                with os.fdopen(fd, 'wb') as output, item.open('rb') as data:
+                    shutil.copyfileobj(data, output)
+                os.chmod(pending, 0o755 if item.suffix == '.sh' else 0o644)
+                os.replace(pending, target)
+            finally:
+                if os.path.exists(pending):
+                    os.unlink(pending)
+    import shlex
+    print('Установлено / Installed:', destination)
+    print('Настройки сохранены; новые образцы: *.dist / Existing settings kept; new defaults: *.dist')
+    print('Запуск / Run: bash ' + shlex.quote(str(destination / 'start.sh')))
+except (OSError, ValueError, zipfile.BadZipFile) as error:
+    sys.exit('Ошибка установки / Installation failed: ' + str(error))
+PY
