@@ -8,6 +8,16 @@
 
 **[Download ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2.1/tux-desktop-pet.zip)**
 
+### Optional: verify the ZIP (SHA-256)
+
+Download [SHA256SUMS.txt](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2.1/SHA256SUMS.txt) and `tux-desktop-pet.zip` into the same folder. Open a terminal in that folder and run:
+
+```bash
+sha256sum -c SHA256SUMS.txt
+```
+
+If you see `tux-desktop-pet.zip: OK`, the archive matches the published checksum. If verification fails, download the ZIP again from GitHub Releases. This check is optional; the checksum file is not required for installation.
+
 ## Quick start
 
 Running Tux in Hyprland requires Bash, Python 3, Quickshell (`qs`), `hyprctl`, `grim`, and Tesseract with the language packs you need (`eng` and `rus` for English and Russian). The clone route needs Git and an internet connection. The offline ZIP route needs `unzip` or Python 3. On NixOS, the launcher can load dependencies through `nix-shell` when needed.
