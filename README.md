@@ -8,44 +8,6 @@
 
 **[Download ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2.1/tux-desktop-pet.zip)**
 
-### Optional: verify the ZIP (SHA-256)
-
-Download [SHA256SUMS.txt](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2.1/SHA256SUMS.txt) and `tux-desktop-pet.zip` into the same folder. Open a terminal in that folder and run:
-
-```bash
-sha256sum -c SHA256SUMS.txt
-```
-
-If you see `tux-desktop-pet.zip: OK`, the archive matches the published checksum. If verification fails, download the ZIP again from GitHub Releases. This check is optional; the checksum file is not required for installation.
-
-## Quick start
-
-Running Tux in Hyprland requires Bash, Python 3, Quickshell (`qs`), `hyprctl`, `grim`, and Tesseract with the language packs you need (`eng` and `rus` for English and Russian). The clone route needs Git and an internet connection. The offline ZIP route needs `unzip` or Python 3. On NixOS, the launcher can load dependencies through `nix-shell` when needed.
-
-From GitHub:
-
-```bash
-git clone https://github.com/trinadcatyi/tux-desktop-pet.git
-cd tux-desktop-pet
-bash install.sh
-```
-
-From the downloaded ZIP:
-
-```bash
-# Run in the folder containing the downloaded ZIP.
-# Extract into a fresh directory to avoid using an old copy.
-bash -c 'set -e; archive="$PWD/tux-desktop-pet.zip"; cd "$(mktemp -d)"; python3 -m zipfile -e "$archive" .; bash tux-desktop-pet/install.sh'
-```
-
-The installer copies the app and every sprite frame to `~/.local/share/tux-desktop-pet/`. When installing from a clone, the installer downloads the published v1.2 ZIP from GitHub Releases and verifies it before extracting the frames. The extracted ZIP can be installed offline. No `sudo` needed. Install dependencies separately; the installer does not modify Hyprland configuration.
-
-Launch from any directory in a Hyprland session:
-
-```bash
-bash ~/.local/share/tux-desktop-pet/start.sh
-```
-
 ## Features
 
 - **A lively desktop companion.** Tux walks, runs, jumps between windows, climbs walls and falls asleep.
@@ -56,6 +18,57 @@ bash ~/.local/share/tux-desktop-pet/start.sh
 - **Laser eyes.** Tux has a fiery side, too.
 
 After setting up the shortcuts, press **Win + Alt + B** to summon a ball or **Win + Alt + F** for a fish.
+
+## Quick start
+
+Running Tux in Hyprland requires Bash, Python 3, Quickshell (`qs`), `hyprctl`, `grim`, and Tesseract with the language packs you need (`eng` and `rus` for English and Russian). The clone route needs Git and an internet connection. The ZIP installation below uses Python 3; no separate unzip utility is required. On NixOS, the launcher can load dependencies through `nix-shell` when needed.
+
+### Option 1 — Install from GitHub
+
+```bash
+git clone https://github.com/trinadcatyi/tux-desktop-pet.git
+cd tux-desktop-pet
+bash install.sh
+```
+
+### Option 2 — Install from the downloaded ZIP
+
+Open a terminal in the folder where you saved `tux-desktop-pet.zip` (often `~/Downloads`).
+
+```bash
+bash -c 'set -e; archive="$PWD/tux-desktop-pet.zip"; work="$(mktemp -d)"; cd "$work"; python3 -m zipfile -e "$archive" .; bash tux-desktop-pet/install.sh'
+```
+
+The installer copies the app and every sprite frame to `~/.local/share/tux-desktop-pet/`. When installing from a clone, the installer downloads the published v1.2 ZIP from GitHub Releases and verifies it before extracting the frames. The extracted ZIP can be installed offline. No `sudo` needed. Install dependencies separately; the installer does not modify Hyprland configuration.
+
+### Launch Tux
+
+Run from any directory inside your Hyprland session:
+
+```bash
+bash ~/.local/share/tux-desktop-pet/start.sh
+```
+
+<details>
+<summary>Optional: verify the ZIP (SHA-256)</summary>
+
+Download [SHA256SUMS.txt](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2.1/SHA256SUMS.txt) and `tux-desktop-pet.zip` into the same folder. Open a terminal in that folder and run:
+
+```bash
+sha256sum -c SHA256SUMS.txt
+```
+
+If you see `tux-desktop-pet.zip: OK`, the archive matches the published checksum. If verification fails, download the ZIP again from GitHub Releases. This check is optional; the checksum file is not required for installation.
+
+</details>
+
+## Mouse controls
+
+| Action | Control |
+| --- | --- |
+| Pick up or move Tux | Left-click and drag |
+| Pet Tux | Right-click on him |
+| Throw a toy | Left-click, drag and release the toy |
 
 ## Keyboard shortcuts
 
@@ -89,7 +102,7 @@ bind = SUPER ALT, F, exec, python3 ~/.local/share/tux-desktop-pet/toy.py fish
 
 ## Updating
 
-Inside your clone:
+Stop the running pet first (press `Ctrl+C` in the terminal that launched it). Then, inside your clone:
 
 ```bash
 git pull --ff-only
@@ -111,11 +124,11 @@ Defeat
 Наша команда проиграла
 ```
 
-Use the actual banner text from your game and restart Tux after editing. For example, a Radiant or Dire victory in Dota 2 does not by itself identify your team's result: do not put both under `[win]`. Games without a text result banner need a different detection method. No player nickname is required: the public version reacts only to wins and losses.
+Use the actual banner text from your game and restart Tux after editing. For example, a Radiant or Dire victory in Dota 2 does not by itself identify your team's result: do not put both under `[win]`. Games without a text result banner need a different detection method. No player nickname is required. Death messages are treated as loss events.
 
 ## OCR languages
 
-`~/.local/share/tux-desktop-pet/games.json` contains language settings, not per-game profiles. Minimal example:
+`~/.local/share/tux-desktop-pet/games.json` configures OCR languages and optional additional game window classes. Minimal language configuration:
 
 ```json
 {
@@ -165,8 +178,31 @@ end)
 
 If autostart is already configured, replace the old entry to avoid starting two instances.
 
-## Game-only reactions (1.2.1)
+## Game compatibility and reactions
 
 The watcher reads only the focused supported game window (Sober/Roblox, Steam game classes, Minecraft, CS2 and Dota 2). Other games can be added using their exact `class` or `initialClass` from `hyprctl -j clients` in the optional `game_window_classes` array of the installed `games.json`; keep `languages`. Restart Tux after changes. All dictionary phrases can match within longer banners; ordinary in-game text can still cause false positives. New default phrases in `outcomes.txt.dist` are merged with your existing custom phrases. `--check` is a full-monitor diagnostic only. The clone installer uses the verified v1.2 asset only for unchanged sprite frames.
 
+### Add a game manually
+
+While the game is open, run:
+
+```bash
+hyprctl -j clients
+```
+
+Find the game's exact `class` or `initialClass`. Add that value to the optional array in your installed `games.json`. For example (replace `your-game-class` with the actual value):
+
+```json
+{
+  "languages": ["eng", "rus"],
+  "game_window_classes": ["your-game-class"]
+}
+```
+
+Keep any other languages or game classes you already configured, and restart Tux.
+
 **Busy Tux:** Reactions may be delayed while Tux is sleeping, running, climbing, flying, eating, or playing. Detected events can be queued until the animation can start; short-lived banners can be missed.
+
+## License
+
+Released under the [MIT License](LICENSE).
