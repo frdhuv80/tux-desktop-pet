@@ -1,21 +1,21 @@
 # Tux Desktop Pet 1.2
 
-[Русский](https://github.com/frdhuv80/tux-desktop-pet/blob/main/README.ru.md)
+[Русский](https://github.com/trinadcatyi/tux-desktop-pet/blob/main/README.ru.md)
 
-![Tux sitting](https://raw.githubusercontent.com/frdhuv80/tux-desktop-pet/main/tux-sitting.png)
+![Tux sitting](https://raw.githubusercontent.com/trinadcatyi/tux-desktop-pet/main/tux-sitting.png)
 
 **Tux turns Hyprland windows into platforms.** He reads their geometry through `hyprctl`, runs along their top edges, and jumps from window to window while chasing the ball. Once the shortcut is configured, press **Win + Alt + B** to spawn it.
 
-**[Download ZIP](https://github.com/frdhuv80/tux-desktop-pet/releases/download/v1.2/tux-desktop-pet.zip)**
+**[Download ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2/tux-desktop-pet.zip)**
 
 ## Quick start
 
-Running Tux in Hyprland requires Bash, Python 3, Quickshell (`qs`), `hyprctl`, `grim`, and Tesseract with the language packs you need (`eng` and `rus` for English and Russian). Install Git for the clone route or `unzip` for the ZIP route. On NixOS, the launcher can load dependencies through `nix-shell` when needed.
+Running Tux in Hyprland requires Bash, Python 3, Quickshell (`qs`), `hyprctl`, `grim`, and Tesseract with the language packs you need (`eng` and `rus` for English and Russian). The clone route needs Git and an internet connection. The ZIP route needs `unzip`. On NixOS, the launcher can load dependencies through `nix-shell` when needed.
 
 From GitHub:
 
 ```bash
-git clone https://github.com/frdhuv80/tux-desktop-pet.git
+git clone https://github.com/trinadcatyi/tux-desktop-pet.git
 cd tux-desktop-pet
 bash install.sh
 ```
@@ -27,7 +27,7 @@ unzip tux-desktop-pet.zip
 bash tux-desktop-pet/install.sh
 ```
 
-The installer copies the app and every sprite frame to `~/.local/share/tux-desktop-pet/`. When installing from a clone, frames are extracted automatically from the bundled ZIP. No `sudo` needed. Install dependencies separately; the installer does not modify Hyprland configuration.
+The installer copies the app and every sprite frame to `~/.local/share/tux-desktop-pet/`. When installing from a clone, the installer downloads the published v1.2 ZIP from GitHub Releases and verifies it before extracting the frames. The extracted ZIP can be installed offline. No `sudo` needed. Install dependencies separately; the installer does not modify Hyprland configuration.
 
 Launch from any directory in a Hyprland session:
 

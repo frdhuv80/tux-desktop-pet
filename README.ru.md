@@ -2,20 +2,20 @@
 
 [English](README.md)
 
-![Тукс сидит](https://raw.githubusercontent.com/frdhuv80/tux-desktop-pet/main/tux-sitting.png)
+![Тукс сидит](https://raw.githubusercontent.com/trinadcatyi/tux-desktop-pet/main/tux-sitting.png)
 
 **Тукс превращает окна Hyprland в платформы.** Он читает их геометрию через `hyprctl`, бегает по верхним краям и перепрыгивает с окна на окно в погоне за мячом. После настройки горячих клавиш вызови мяч через **Win + Alt + B**.
 
-**[Скачать ZIP](https://github.com/frdhuv80/tux-desktop-pet/releases/download/v1.2/tux-desktop-pet.zip)**
+**[Скачать ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2/tux-desktop-pet.zip)**
 
 ## Запуск
 
-Для запуска в Hyprland нужны Bash, Python 3, Quickshell (`qs`), `hyprctl`, `grim` и Tesseract со словарями нужных языков (`eng` и `rus` для английского и русского). Для установки из клона нужен Git, для ZIP — `unzip`. В NixOS скрипт запуска при необходимости может загрузить зависимости через `nix-shell`.
+Для запуска в Hyprland нужны Bash, Python 3, Quickshell (`qs`), `hyprctl`, `grim` и Tesseract со словарями нужных языков (`eng` и `rus` для английского и русского). Для установки из клона нужны Git и интернет, для ZIP — `unzip`. В NixOS скрипт запуска при необходимости может загрузить зависимости через `nix-shell`.
 
 Из GitHub
 
 ```bash
-git clone https://github.com/frdhuv80/tux-desktop-pet.git
+git clone https://github.com/trinadcatyi/tux-desktop-pet.git
 cd tux-desktop-pet
 bash install.sh
 ```
@@ -27,7 +27,7 @@ unzip tux-desktop-pet.zip
 bash tux-desktop-pet/install.sh
 ```
 
-Установщик копирует приложение и все кадры в `~/.local/share/tux-desktop-pet/`. При установке из клона кадры извлекаются из комплектного ZIP автоматически. `sudo` не нужен. Зависимости устанавливаются отдельно; установщик не меняет конфигурацию Hyprland.
+Установщик копирует приложение и все кадры в `~/.local/share/tux-desktop-pet/`. При установке из клона установщик скачивает ZIP v1.2 из GitHub Releases, проверяет архив и извлекает кадры. Из распакованного ZIP можно установить без интернета. `sudo` не нужен. Зависимости устанавливаются отдельно; установщик не меняет конфигурацию Hyprland.
 
 Запуск из любой папки в сессии Hyprland
 

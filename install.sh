@@ -8,16 +8,22 @@ fi
 command -v python3 >/dev/null || { echo 'Нужен Python 3 / Python 3 is required' >&2; exit 1; }
 exec python3 - "$(cd -- "$(dirname -- "$0")" && pwd)" "${1:-$HOME/.local/share/tux-desktop-pet}" <<'PY'
 from pathlib import Path
+import hashlib
+import io
 import os
 import shutil
 import sys
 import tempfile
 import zipfile
+from urllib.request import urlopen
 
 source, destination = (Path(p).resolve() for p in sys.argv[1:])
 files = ('install.sh', 'start.sh', 'shell.qml', 'shell.nix', 'gamewatch.py',
          'toy.py', 'outcomes.txt', 'games.json', 'README.md', 'frames.sha256')
 configs = ('outcomes.txt', 'games.json')
+release_url = 'https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2/tux-desktop-pet.zip'
+release_size = 5169173
+release_sha256 = '8f5616224ec81dafaa4ec75ca418c4d731c1307adfd9b3add0de8156e231cf89'
 try:
     if source == destination:
         raise ValueError('Запусти установщик из отдельной папки / Run installer from a separate folder')
@@ -31,7 +37,11 @@ try:
             for frame in (source / 'frames').glob('*.png'):
                 shutil.copyfile(frame, frames / frame.name)
         else:
-            with zipfile.ZipFile(source / 'tux-desktop-pet.zip') as archive:
+            with urlopen(release_url, timeout=30) as response:
+                payload = response.read(release_size + 1)
+            if len(payload) != release_size or hashlib.sha256(payload).hexdigest() != release_sha256:
+                raise ValueError('Архив релиза повреждён / Release archive failed verification')
+            with zipfile.ZipFile(io.BytesIO(payload)) as archive:
                 prefix = 'tux-desktop-pet/frames/'
                 for entry in archive.infolist():
                     if entry.filename.startswith(prefix):
@@ -39,7 +49,6 @@ try:
                         if name and '/' not in name and '\\' not in name and name.endswith('.png'):
                             (frames / name).write_bytes(archive.read(entry))
         # Verify all frames before touching an existing installation.
-        import hashlib
         manifest = (stage / 'frames.sha256').read_text().splitlines()
         if not manifest:
             raise ValueError('Пустой список кадров / Empty frame manifest')
