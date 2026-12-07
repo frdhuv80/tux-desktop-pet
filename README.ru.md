@@ -8,6 +8,16 @@
 
 **[Скачать ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2.1/tux-desktop-pet.zip)**
 
+### Необязательно: проверка ZIP (SHA-256)
+
+Скачай [SHA256SUMS.txt](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2.1/SHA256SUMS.txt) и `tux-desktop-pet.zip` в одну папку. Открой терминал в этой папке и выполни:
+
+```bash
+sha256sum -c SHA256SUMS.txt
+```
+
+Если появится `tux-desktop-pet.zip: OK`, архив соответствует опубликованной контрольной сумме. Если проверка не прошла, скачай ZIP заново из GitHub Releases. Проверка необязательна; файл контрольной суммы не нужен для установки.
+
 ## Запуск
 
 Для запуска в Hyprland нужны Bash, Python 3, Quickshell (`qs`), `hyprctl`, `grim` и Tesseract со словарями нужных языков (`eng` и `rus` для английского и русского). Для установки из клона нужны Git и интернет, для ZIP — `unzip` или Python 3. В NixOS скрипт запуска при необходимости может загрузить зависимости через `nix-shell`.
