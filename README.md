@@ -1,4 +1,4 @@
-# Tux Desktop Pet 1.1
+# Tux Desktop Pet 1.2
 
 [Русский](https://github.com/frdhuv80/tux-desktop-pet/blob/main/README.ru.md)
 
@@ -6,7 +6,7 @@
 
 **Tux turns Hyprland windows into platforms.** He reads their geometry through `hyprctl`, runs along their top edges, and jumps from window to window while chasing the ball. Once the shortcut is configured, press **Win + Alt + B** to spawn it.
 
-**[Download ZIP](https://github.com/frdhuv80/tux-desktop-pet/releases/download/v1.1/tux-desktop-pet.zip)**
+**[Download ZIP](https://github.com/frdhuv80/tux-desktop-pet/releases/download/v1.2/tux-desktop-pet.zip)**
 
 ## Quick start
 

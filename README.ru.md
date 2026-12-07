@@ -1,4 +1,4 @@
-# Tux Desktop Pet 1.1
+# Tux Desktop Pet 1.2
 
 [English](README.md)
 
@@ -6,7 +6,7 @@
 
 **Тукс превращает окна Hyprland в платформы.** Он читает их геометрию через `hyprctl`, бегает по верхним краям и перепрыгивает с окна на окно в погоне за мячом. После настройки горячих клавиш вызови мяч через **Win + Alt + B**.
 
-**[Скачать ZIP](https://github.com/frdhuv80/tux-desktop-pet/releases/download/v1.1/tux-desktop-pet.zip)**
+**[Скачать ZIP](https://github.com/frdhuv80/tux-desktop-pet/releases/download/v1.2/tux-desktop-pet.zip)**
 
 ## Запуск
 

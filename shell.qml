@@ -11,7 +11,7 @@ ShellRoot {
  WlrLayershell.layer: WlrLayer.Overlay
  color: "transparent"
  mask: Region { item: pet; Region { item: toyHit } }
- Component.onCompleted: console.log("Tux Desktop Pet 1.1 запущен / started")
+ Component.onCompleted: console.log("Tux Desktop Pet 1.2 запущен / started")
 
  property string reaction: ""
  property real reactionTime: 0
@@ -198,12 +198,14 @@ ShellRoot {
  if(mode==="sleep")state("wake");
  happy=5.8;quiet=0;mood=Math.min(10,mood+1);sulk=0;
  }
- property var eyeX: [97,97,90,90,94,93,84,98]
- property var eyeY: [45,46,48,48,49,48,45,44]
+ // Pupil centers in the eight 128×128 flight sprites, facing right.
+ property var flightEyes: [
+     [[99.5,47],[110,45.5]], [[99.5,49.5],[111.5,48]],
+     [[90.5,56.5]], [[93,56.5]], [[96,60]], [[95.5,57]],
+     [[97,45.5],[110,43.5]], [[100.5,45.5],[111,44]]
+ ]
  property real bite: 0
  property real escapeLock: 0
- property real eyeLocalX: (leftward ? 124-eyeX[idx%8]*120/128 : 4+eyeX[idx%8]*120/128)
- property real eyeLocalY: 7+eyeY[idx%8]*120/128
  property int throwCount: 0
  property bool held: false
  property bool leftward: false
@@ -343,7 +345,39 @@ ShellRoot {
  onCanceled:{win.toyHeld=false;win.pickupDelay=.35;win.toyVx=0;win.toyVy=0}
  }}
  Canvas {id:beams;anchors.fill:parent;visible:win.rage>0;onVisibleChanged:requestPaint();Connections{target:win;function onClockChanged(){if(win.rage>0)beams.requestPaint()}}
- onPaint:{var c=getContext("2d");c.clearRect(0,0,width,height);if(win.rage<=0)return;var dir=win.leftward?-1:1;var x=win.px+win.eyeLocalX,y=win.py+win.eyeLocalY;var end=dir<0?0:width;for(var i=0;i<2;i++){var xx=x+dir*i*7,yy=y+i*1.5;c.beginPath();c.moveTo(xx,yy);c.lineTo(end,yy+(end-xx)*.025* Math.sin(win.clock*4));c.lineCap="round";c.strokeStyle="#30ff0000";c.lineWidth=15+2*Math.sin(win.clock*18);c.stroke();c.strokeStyle="#88ff2020";c.lineWidth=6;c.stroke();c.strokeStyle="#ff3030";c.lineWidth=2.5;c.stroke();c.strokeStyle="#fff8e8";c.lineWidth=1;c.stroke();c.beginPath();c.arc(xx,yy,2.5,0,Math.PI*2);c.fillStyle="#ff3030";c.fill()}}
+ onPaint: {
+     var c = getContext("2d");
+     c.clearRect(0, 0, width, height);
+     if (win.rage <= 0 || win.anim !== "fly") return;
+
+     var end = win.leftward ? 0 : width;
+     var eyes = win.flightEyes[Math.min(win.idx, win.counts.fly - 1)];
+     for (var i = 0; i < eyes.length; i++) {
+         var eye = eyes[i];
+         var u = eye[0] / 128;
+         if (sprite.mirror) u = 1 - u;
+         var x = (sprite.width - sprite.paintedWidth) / 2 + u * sprite.paintedWidth;
+         var y = (sprite.height - sprite.paintedHeight) / 2 + eye[1] / 128 * sprite.paintedHeight;
+         var origin = sprite.mapToItem(beams, x, y);
+
+         c.beginPath();
+         c.moveTo(origin.x, origin.y);
+         c.lineTo(end, origin.y + (end - origin.x) * .025 * Math.sin(win.clock * 4));
+         c.lineCap = "round";
+         c.strokeStyle = "#30ff0000";
+         c.lineWidth = 15 + 2 * Math.sin(win.clock * 18);
+         c.stroke();
+         c.strokeStyle = "#88ff2020";
+         c.lineWidth = 6;
+         c.stroke();
+         c.strokeStyle = "#ff3030";
+         c.lineWidth = 2.5;
+         c.stroke();
+         c.strokeStyle = "#fff8e8";
+         c.lineWidth = 1;
+         c.stroke();
+     }
+ }
  }
  }
 }
