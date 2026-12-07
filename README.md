@@ -6,7 +6,7 @@
 
 **Tux turns Hyprland windows into platforms.** He reads their geometry through `hyprctl`, runs along their top edges, and jumps from window to window while chasing the ball. Once the shortcut is configured, press **Win + Alt + B** to spawn it.
 
-**[Download ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2/tux-desktop-pet.zip)**
+**[Download ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2.1/tux-desktop-pet.zip)**
 
 ## Quick start
 
@@ -153,3 +153,5 @@ If autostart is already configured, replace the old entry to avoid starting two 
 ## Game-only reactions (1.2.1)
 
 The watcher reads only the focused supported game window (Sober/Roblox, Steam game classes, Minecraft, CS2 and Dota 2). Other games can be added using their exact `class` or `initialClass` from `hyprctl -j clients` in the optional `game_window_classes` array of the installed `games.json`; keep `languages`. Restart Tux after changes. All dictionary phrases can match within longer banners; ordinary in-game text can still cause false positives. New default phrases in `outcomes.txt.dist` are merged with your existing custom phrases. `--check` is a full-monitor diagnostic only. The clone installer uses the verified v1.2 asset only for unchanged sprite frames.
+
+**Busy Tux:** Reactions may be delayed while Tux is sleeping, running, climbing, flying, eating, or playing. Detected events can be queued until the animation can start; short-lived banners can be missed.
