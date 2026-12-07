@@ -2,7 +2,7 @@
 
 [Русский](https://github.com/frdhuv80/tux-desktop-pet/blob/main/README.ru.md)
 
-![Preview of the Tux victory animation](https://raw.githubusercontent.com/frdhuv80/tux-desktop-pet/main/tux-victory.gif) ![Tux sitting](https://raw.githubusercontent.com/frdhuv80/tux-desktop-pet/main/tux-sitting.png)
+![Tux sitting](https://raw.githubusercontent.com/frdhuv80/tux-desktop-pet/main/tux-sitting.png)
 
 **Tux turns Hyprland windows into platforms.** He reads their geometry through `hyprctl`, runs along their top edges, and jumps from window to window while chasing the ball. Once the shortcut is configured, press **Win + Alt + B** to spawn it.
 

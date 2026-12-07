@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-![Превью анимации победы Тукса](tux-victory.gif) ![Тукс сидит](https://raw.githubusercontent.com/frdhuv80/tux-desktop-pet/main/tux-sitting.png)
+![Тукс сидит](https://raw.githubusercontent.com/frdhuv80/tux-desktop-pet/main/tux-sitting.png)
 
 **Тукс превращает окна Hyprland в платформы.** Он читает их геометрию через `hyprctl`, бегает по верхним краям и перепрыгивает с окна на окно в погоне за мячом. После настройки горячих клавиш вызови мяч через **Win + Alt + B**.
 
