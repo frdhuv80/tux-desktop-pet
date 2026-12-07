@@ -115,6 +115,20 @@ TUX_OCR_LANGS=eng+deu bash ~/.local/share/tux-desktop-pet/start.sh
 
 On NixOS, the bundled `shell.nix` provides `eng` and `rus`; add other language packs to your environment as needed.
 
+## Troubleshooting
+
+**Tux misses a win or loss. How do I check screen capture?** Run the check from a terminal inside your Hyprland session.
+
+```bash
+bash ~/.local/share/tux-desktop-pet/start.sh --check
+```
+
+If it reports a capture error, try `grim /tmp/tux-test.png` and check the error printed by `grim`. The check can report “no event” even when capture and OCR work, for example when no result banner is visible.
+
+**My game's language is missing.** Run `tesseract --list-langs` in the environment where Tux runs. Install the language pack and add its code to `games.json`. If you set `TUX_OCR_LANGS`, include the code there too. Restart Tux and rerun `--check` to see the selected languages on the `OCR:` line.
+
+**Tux will not jump onto a window.** Try two nearby windows at similar heights on the same monitor and active workspace. Keep their top edges visible and use **Win + Alt + B** with the cursor near an edge. If Tux still ignores the windows, use `hyprctl -j clients` to check that Hyprland lists them as mapped and visible.
+
 ## Autostart
 
 Add **one** matching block to your Hyprland configuration. Tux will start on your next login.
