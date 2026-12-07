@@ -30,11 +30,19 @@ def norm(text):
 
 def load_results():
     results = {}
-    for row in (ROOT / 'outcomes.txt').read_text(encoding='utf-8').splitlines():
-        if row in ('[win]', '[loss]'):
-            kind = row[1:-1]
-        elif row:
-            results[norm(row)] = kind
+    # Merge updated defaults with the user's saved custom phrases.
+    for path in (ROOT / 'outcomes.txt.dist', ROOT / 'outcomes.txt'):
+        if not path.is_file():
+            continue
+        kind = None
+        for row in path.read_text(encoding='utf-8').splitlines():
+            row = row.strip()
+            if row in ('[win]', '[loss]'):
+                kind = row[1:-1]
+            elif row and kind:
+                phrase = norm(row)
+                if phrase:
+                    results[phrase] = kind
     return results
 
 
@@ -80,6 +88,16 @@ def near_headline(line):
 SPACED = {p.replace(' ', ''): kind for p, kind in RESULTS.items()}
 
 
+# Compile once. Match all dictionary phrases, longest first, on word boundaries.
+EMBEDDED = re.compile(r'(?<!\w)(?:' + '|'.join(re.escape(p) for p in sorted(RESULTS, key=lambda p: (-len(p), p))) + r')(?!\w)')
+
+
+def embedded_result(lines):
+    matches = [m.group(0) for line in lines if not INSTRUCTIONS.match(line)
+               for m in EMBEDDED.finditer(line)]
+    return RESULTS[max(matches, key=len)] if matches else ''
+
+
 def classify(text):
     lines = [norm(line) for line in text.splitlines() if line.strip()]
     approximate = ''
@@ -95,7 +113,7 @@ def classify(text):
                 return result
         if not approximate:
             approximate = near_headline(line)
-    return approximate
+    return embedded_result(lines) or approximate
 
 
 def run(args, **kwargs):
@@ -144,7 +162,38 @@ def outputs():
             if not m.get('disabled') and m.get('dpmsStatus') is not False]
 
 
+# Match compositor application classes, not browser page titles.
+DEFAULT_GAME_CLASSES = {'org.vinegarhq.sober', 'sober', 'roblox', 'robloxplayerbeta.exe',
+                        'minecraft', 'minecraft.exe', 'cs2', 'cs2.exe', 'dota2', 'dota2.exe',
+                        'org.prismlauncher.prismlauncher.game', 'net.minecraft.client.main.main'}
+
+
+def is_game_window(active):
+    extra = CFG.get('game_window_classes', [])
+    allowed = DEFAULT_GAME_CLASSES | {str(x).strip().casefold() for x in extra if str(x).strip()}
+    for key in ('class', 'initialClass'):
+        cls = str(active.get(key) or '').strip().casefold()
+        if cls in allowed or re.fullmatch(r'steam_app_\d+', cls) or re.fullmatch(r'minecraft(?:[ _.-].+)?', cls):
+            return True
+    return False
+
+
+def active_game():
+    active = json.loads(run(['hyprctl', '-j', 'activewindow']))
+    if not isinstance(active, dict) or not active.get('address') or not is_game_window(active):
+        return None
+    if active.get('mapped') is False or active.get('hidden') is True:
+        return None
+    x, y = active.get('at', (0, 0))
+    w, h = active.get('size', (0, 0))
+    if w <= 0 or h <= 0:
+        return None
+    return active['address'], f'{x},{y} {w}x{h}'
+
+
 def capture(monitor):
+    if monitor.get('game_region'):
+        return run(['grim', '-g', monitor['game_region'], '-t', 'png', '-'])
     name = monitor['name']
     # Keep small HUD labels legible, while bounding OCR work on large displays.
     size = max(monitor['width'], monitor['height'])
@@ -198,24 +247,30 @@ def emit(kind):
 
 
 def watch(langs):
-    states = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-        while True:
-            try:
-                monitors = outputs()
-                states = {m['name']: states.get(m['name']) or MonitorReader(langs) for m in monitors}
-                jobs = {pool.submit(states[m['name']].scan, m): m['name'] for m in monitors}
-                for job in concurrent.futures.as_completed(jobs):
-                    name = jobs[job]
-                    try:
-                        event = job.result()
-                        if states[name].edge.update(event):
-                            emit(event)
-                    except (OSError, ValueError, subprocess.SubprocessError) as exc:
-                        warn(name, exc)
-            except (OSError, ValueError, subprocess.SubprocessError) as exc:
-                warn('Hyprland', exc)
-            time.sleep(0.85)
+    current = None
+    reader = None
+    while True:
+        try:
+            focused = active_game()
+            if not focused:
+                current = None
+                reader = None
+            else:
+                address, region = focused
+                if current != address:
+                    reader = MonitorReader(langs)
+                    current = address
+                event = reader.scan({'game_region': region})
+                # Never emit stale OCR when the player has switched apps.
+                if active_game() == focused:
+                    if reader.edge.update(event):
+                        emit(event)
+                else:
+                    current = None
+                    reader = None
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            warn('active game', exc)
+        time.sleep(0.85)
 
 
 def main():

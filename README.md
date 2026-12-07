@@ -1,4 +1,4 @@
-# Tux Desktop Pet 1.2
+# Tux Desktop Pet 1.2.1
 
 [Русский](https://github.com/trinadcatyi/tux-desktop-pet/blob/main/README.ru.md)
 
@@ -10,7 +10,7 @@
 
 ## Quick start
 
-Running Tux in Hyprland requires Bash, Python 3, Quickshell (`qs`), `hyprctl`, `grim`, and Tesseract with the language packs you need (`eng` and `rus` for English and Russian). The clone route needs Git and an internet connection. The ZIP route needs `unzip`. On NixOS, the launcher can load dependencies through `nix-shell` when needed.
+Running Tux in Hyprland requires Bash, Python 3, Quickshell (`qs`), `hyprctl`, `grim`, and Tesseract with the language packs you need (`eng` and `rus` for English and Russian). The clone route needs Git and an internet connection. The offline ZIP route needs `unzip` or Python 3. On NixOS, the launcher can load dependencies through `nix-shell` when needed.
 
 From GitHub:
 
@@ -23,8 +23,9 @@ bash install.sh
 From the downloaded ZIP:
 
 ```bash
-unzip tux-desktop-pet.zip
-bash tux-desktop-pet/install.sh
+# Run in the folder containing the downloaded ZIP.
+# Extract into a fresh directory to avoid using an old copy.
+bash -c 'set -e; archive="$PWD/tux-desktop-pet.zip"; cd "$(mktemp -d)"; python3 -m zipfile -e "$archive" .; bash tux-desktop-pet/install.sh'
 ```
 
 The installer copies the app and every sprite frame to `~/.local/share/tux-desktop-pet/`. When installing from a clone, the installer downloads the published v1.2 ZIP from GitHub Releases and verifies it before extracting the frames. The extracted ZIP can be installed offline. No `sudo` needed. Install dependencies separately; the installer does not modify Hyprland configuration.
@@ -148,3 +149,7 @@ end)
 ```
 
 If autostart is already configured, replace the old entry to avoid starting two instances.
+
+## Game-only reactions (1.2.1)
+
+The watcher reads only the focused supported game window (Sober/Roblox, Steam game classes, Minecraft, CS2 and Dota 2). Other games can be added using their exact `class` or `initialClass` from `hyprctl -j clients` in the optional `game_window_classes` array of the installed `games.json`; keep `languages`. Restart Tux after changes. All dictionary phrases can match within longer banners; ordinary in-game text can still cause false positives. New default phrases in `outcomes.txt.dist` are merged with your existing custom phrases. `--check` is a full-monitor diagnostic only. The clone installer uses the verified v1.2 asset only for unchanged sprite frames.
