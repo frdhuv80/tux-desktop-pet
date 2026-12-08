@@ -51,3 +51,34 @@ with tempfile.TemporaryDirectory() as d:
     assert merged['game_window_classes']==['custom']
     assert len(merged['game_regions'])==2
 print('OK: extra classes, custom crop, fallback and config precedence')
+
+# Invalid config files and values must not prevent the watcher from starting.
+with tempfile.TemporaryDirectory() as d:
+    root=Path(d)/'root'; config=Path(d)/'config'
+    root.mkdir(); config.mkdir()
+    (root/'games.json.dist').write_text('{"languages":["eng","rus"],"game_regions":null}')
+    (root/'games.json').write_text('{"languages":null,"game_regions":{"CS2":[0,0,1,1]}}')
+    (config/'games.json').write_text('{"game_regions":{"cs2":[0,0,0.5,1]}}')
+    assert g.load_config(root,config)['game_regions']=={'cs2':[0,0,.5,1]}
+    (config/'games.json').write_text('{broken')
+    assert g.load_config(root,config)['languages']==['eng','rus']
+    (config/'games.json').write_text('{"languages":["eng",12]}')
+    assert g.load_config(root,config)['languages']==['eng','rus']
+for bad in (None, [1], ['1',2], [True,2]):
+    g.run=lambda args: json.dumps({'class':'cs2','address':'0x1','at':bad,'size':[800,600]}).encode()
+    assert g.active_game() is None
+assert g.region_geometry(0,0,10,10,[10**400,0,1,1])=='0,0 10x10'
+cache=g.ReaderCache(['eng'],ttl=120,limit=2)
+reader=cache.get('a',0)
+assert reader.edge.update('win')
+cache.get('b',1)
+assert cache.get('a',2) is reader
+assert not cache.get('a',2).edge.update('win')
+cache.get('c',3)
+assert 'b' not in cache.entries
+assert cache.get('a',124) is not reader
+edge=g.Edge()
+assert edge.update('loss') and not edge.update('loss')
+assert not edge.update('') and not edge.update('')
+assert edge.update('loss')
+print('OK: malformed settings, window geometry, focus-switch deduplication, bounded cache')
