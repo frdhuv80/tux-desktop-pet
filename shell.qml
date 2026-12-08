@@ -10,8 +10,8 @@ ShellRoot {
  exclusionMode: ExclusionMode.Ignore
  WlrLayershell.layer: WlrLayer.Overlay
  color: "transparent"
- mask: Region { item: pet; Region { item: toyHit }; Region { item: lifeMenu } }
- Component.onCompleted: console.log("Tux Desktop Pet 1.4-dev запущен / started")
+ mask: Region { item: pet; Region { item: toyHit } Region { item: lifeMenu } }
+
 
  property string reaction: ""
  property real reactionTime: 0
@@ -85,7 +85,8 @@ ShellRoot {
          }
      } catch(e) { console.warn("TUX life:",e) }
  }
- readonly property real profileLoadedAt: Date.now()
+ property real profileLoadedAt: 0
+ Component.onCompleted: { profileLoadedAt=Date.now(); console.log("Tux Desktop Pet 1.4-dev started") }
  Process {
      id: lifePoll
      command: ["python3",win.lifePath]
@@ -443,7 +444,7 @@ ShellRoot {
  Text {visible:win.happy>0&&win.petPhase>.65;text:"♥";color:"#ff75a8";font.pixelSize:24;x:75+8*Math.sin(win.clock*4);y:5-15*((win.clock*0.7)%1);opacity:0.8}
  Text {visible:win.dancing&&win.passiveLife();text:"♫";font.pixelSize:24;color:"#8bf5bd";x:95;y:10+5*Math.sin(win.dancePhase*6)}
  Text {visible:win.activity!==""&&win.passiveLife()&&!win.dancing;text:win.activity==="phone"?"📱":win.activity==="book"?"📖":win.activity==="laptop"?"💻":"FEED ME";font.pixelSize:win.activity==="feed"?14:27;color:"white";x:65;y:45}
- Text {visible:win.batteryLevel>=0&&win.batteryLevel<=15&&!win.batteryCharging&&win.lifeSettings.battery&&!win.reaction;font.pixelSize:18;text:"🪫";x:88;y:4}
+ Text {visible:win.batteryLevel>=0&&win.batteryLevel<=15&&!win.batteryCharging&&win.lifeSettings.battery&&win.reaction==="";font.pixelSize:18;text:"🪫";x:88;y:4}
  Text {visible:win.batteryLevel>=0&&win.batteryCharging&&win.lifeSettings.battery&&!win.reaction;text:"⚡";font.pixelSize:18;color:"#f4dc70";x:93;y:5}
  Text {visible:win.lifeSettings.accessory!=="none"&&!win.reaction&&win.mode==="idle"&&win.happy<=0;text:win.lifeSettings.accessory==="glasses"?"🕶️":win.lifeSettings.accessory==="hat"?"🎩":"🎧";font.pixelSize:26;x:48;y:win.lifeSettings.accessory==="hat"?0:20}
  Text {visible:win.lifeSettings.weather!=="none"&&!win.reaction&&win.mode==="idle";text:win.lifeSettings.weather==="rain"?"☂":win.lifeSettings.weather==="cold"?"❄":"☀";font.pixelSize:25;color:"#9de3ff";x:90;y:0}
@@ -469,7 +470,7 @@ ShellRoot {
  Rectangle {
      id: lifeMenu
      visible: win.menuOpen
-     width:visible?218:0;height:visible?330:0
+     width:visible?218:0;height:visible?342:0
      x:Math.max(0,Math.min(win.width-width,win.px+128))
      y:Math.max(0,Math.min(win.height-height,win.py-height+90))
      radius:12;color:"#ee20232a";border.color:"#657185"
