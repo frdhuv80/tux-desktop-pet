@@ -59,6 +59,7 @@ jobs:
           python3 "$root/make_work.py"
           python3 "$root/motion_art.py"
           python3 -B tests/test_motion.py "$root"
+          python3 -B tests/preview_attachments.py "$root" "$PWD/dist/attachment-previews"
           QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software python3 -B tests/test_ui.py "$root" "$PWD/dist/ui-previews"
           python3 - "$root/art" <<'PY'
           from pathlib import Path

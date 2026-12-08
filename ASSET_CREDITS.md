@@ -6,3 +6,5 @@
 - AI-generated promotional mockups are not application assets and should not be represented as live screenshots.
 
 - motion_art.py derives transparent clothing layers and dance frames from the existing original frames and fitted Fluent PNGs. The original sprite provenance limitation still applies.
+
+- attachment.py uses original vector-style glasses, headphone and scarf geometry; headwear and bow tie retain the licensed Fluent PNG artwork. The underlying pet frames are unchanged.

@@ -178,21 +178,26 @@ def glasses(p,base):
     return out
 
 def hat(p,key,art):
-    out=canvas();im=cropped(art,key)
+    im=cropped(art,key)
     cx,hy=p.head
     w=p.head_width*({'crown':1.04,'hat':1.16,'cap':1.22}[key])
     h=w*im.height/im.width
-    # Bottom edge hugs the rounded dome; limit height to the sprite canvas.
-    bottom=p.top+11
-    h=min(h,bottom-1)
-    w=h*im.width/im.height
+    # Use the bottom contact edge as the pivot. Rotate in a padded local
+    # canvas before fitting; never cut off a crown against the sprite edge.
+    bottom=p.top+10
     if key=='cap' and p.facing>0:im=im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    pivot=128*S
+    local=Image.new('RGBA',(256*S,256*S))
     bias=0 if key!='cap' else (p.facing or -1)*w*.12
-    x=max(1,min(127-w,cx-w/2+bias))
-    place(out,im,x,bottom-h,w,h)
-    # Head inclination in running/flying affects a hat, not the body origin.
-    angle=p.tilt*.52
-    return rotate_about(out,angle,(cx,bottom-5))
+    place(local,im,128-w/2+bias,128-h,w,h)
+    local=local.rotate(-p.tilt*.45,resample=Image.Resampling.BICUBIC,center=(pivot,pivot))
+    bounds=local.getbbox()
+    left,top,right,low=[(v-pivot)/S for v in bounds]
+    scale=min(1,(cx-1)/max(1,-left),(127-cx)/max(1,right),
+              (bottom-1)/max(1,-top),(127-bottom)/max(1,low))
+    out=canvas()
+    place(out,local.crop(bounds),cx+left*scale,bottom+top*scale,(right-left)*scale,(low-top)*scale)
+    return out
 
 def headphones(p):
     out=canvas();d=ImageDraw.Draw(out)

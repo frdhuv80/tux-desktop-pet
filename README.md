@@ -270,3 +270,6 @@ Use the GitHub Releases page for update checks. No background updater is include
 
 ### Control panel
 The native Qt Quick panel has a fitting room with live idle, walking, dance and work previews; slot-based inventory; grouped behaviour and privacy switches; display controls; and Graphite, Paper and OLED themes. The guided setup is available from the help button. Theme and outfit are saved locally. The panel is loaded only while open. CI renders the real panel offscreen using Qt and a mock shell controller; this is not a live Wayland integration test.
+
+### Fitted attachments
+Each supported original pose has independent head, eye and neck landmarks. Walking/running/jumping/falling/flying use calibrated eye coordinates; derived poses use head-cap tracking. Side-view glasses use a narrow far lens and a temple arm; the pupils stay visible. Hats pivot on their contact edge, neckwear is clipped to the visible body and excludes the beak. Dance layers use the same deformation as the original sprite. The build checks every generated layer and provides contact sheets and GIFs. Deep sleep, climbing, sliding and large reaction sheets still use the undressed source frames.

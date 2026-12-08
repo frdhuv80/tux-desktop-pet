@@ -40,3 +40,31 @@ for name in ('idle0','walk0','walk6','run3','dance-12','work-12'):
         image=Image.alpha_composite(image,layer)
     assert image.tobytes()!=Image.open(base).convert('RGBA').tobytes()
 print('OK: combined four-slot outfits across walking, running, dance and work')
+
+# Geometry assertions on every fitted source frame, not only file presence.
+from attachment import pose_for, KEYS
+from PIL import ImageChops
+for name in names:
+    path=(art if name.startswith('work-') else root/'frames')/f'{name}.png'
+    base=Image.open(path).convert('RGBA')
+    p=pose_for(base,name)
+    assert 0<p.top<65 and 20<=p.head_width<=43,(name,p)
+    glasses=Image.open(art/f'layer-glasses-{name}.png').convert('RGBA')
+    alpha=glasses.getchannel('A')
+    for x,y in p.eyes:
+        assert 0<x<128 and 0<y<90,(name,p)
+        assert alpha.getpixel((round(x),round(y)))<110,(name,'opaque lens')
+        # The outline must surround the eye, not a point somewhere on the body.
+        assert alpha.crop((max(0,int(x)-8),max(0,int(y)-8),min(128,int(x)+9),min(128,int(y)+9))).getextrema()[1]>160,(name,'missing eye rim')
+    for key in KEYS:
+        layer=Image.open(art/f'layer-{key}-{name}.png').convert('RGBA')
+        b=layer.getchannel('A').point(lambda x:255 if x>=32 else 0).getbbox()
+        assert b and b[0]>0 and b[1]>0 and b[2]<128 and b[3]<128,(name,key,b)
+        overlap=ImageChops.multiply(layer.getchannel('A'),base.getchannel('A'))
+        assert overlap.getextrema()[1]>100,(name,key,'detached')
+    for key in ('scarf','bowtie'):
+        layer=Image.open(art/f'layer-{key}-{name}.png').convert('RGBA')
+        alpha=layer.getchannel('A')
+        # The center of visible neckwear belongs near the measured neck.
+        b=alpha.getbbox();assert abs((b[0]+b[2])/2-p.neck[0])<20 and abs((b[1]+b[3])/2-p.neck[1])<20,(name,key,b,p)
+print('OK: all source-frame attachment bounds, transparent eye centers, eye rims, overlap and neck positioning')
