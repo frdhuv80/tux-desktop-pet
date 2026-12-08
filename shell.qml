@@ -16,10 +16,20 @@ ShellRoot {
  property string reaction: ""
  property real reactionTime: 0
  property var resultQueue: []
+ // Bound the queue when a long toy or parkour session delays reactions.
+ function enqueueResult(kind, front) {
+     if(front) {
+         if(resultQueue.length>=8)resultQueue.pop()
+         resultQueue.unshift(kind)
+     } else {
+         if(resultQueue.length>=8)resultQueue.shift()
+         resultQueue.push(kind)
+     }
+ }
  function receiveResult(line) {
      try {
          var kind=JSON.parse(line).kind
-         if(kind==="win" || kind==="loss")resultQueue.push(kind)
+         if(kind==="win" || kind==="loss")enqueueResult(kind)
      } catch(err) { console.warn("TUX: invalid game event",err) }
  }
  Process {
@@ -244,7 +254,12 @@ ShellRoot {
  var now=Date.now();var dt=lastTick?Math.min(.04,(now-lastTick)/1000):.016;lastTick=now;clock+=dt;age+=dt;detachCooldown=Math.max(0,detachCooldown-dt);bite=Math.max(0,bite-dt);escapeLock=Math.max(0,escapeLock-dt)
  if(!ready && height>150){py=floorY;ready=true} if(!ready)return
  lookCooldown=Math.max(0,lookCooldown-dt);huntDrop=Math.max(0,huntDrop-dt);huntJump=Math.max(0,huntJump-dt);var wasEating=eat>0;eat=Math.max(0,eat-dt);if(wasEating&&eat===0)petting();parkourCooldown=Math.max(0,parkourCooldown-dt);curiosity=Math.max(0,curiosity-dt);sulk=Math.max(0,sulk-dt);slide=Math.max(0,slide-dt);if(platformId&&surface()===floorY){platformId="";state("fall")}
- if(held){reach="";if(reaction)resultQueue.unshift(reaction);reaction="";reactionTime=0;if(carrying){carrying=false;toyX=px+64;toyY=py+55;toyVx=vx;toyVy=vy;pickupDelay=.7}platformId="";happy=Math.max(0,happy-dt);return}
+ // A disappearing platform must not teleport Tux to the floor mid-reaction.
+ if(reaction && !held && !grounded()){
+     enqueueResult(reaction,true);reaction="";reactionTime=0
+     if(py<surface()-.5)state("fall")
+ }
+ if(held){reach="";if(reaction)enqueueResult(reaction,true);reaction="";reactionTime=0;if(carrying){carrying=false;toyX=px+64;toyY=py+55;toyVx=vx;toyVy=vy;pickupDelay=.7}platformId="";happy=Math.max(0,happy-dt);return}
  happy=Math.max(0,happy-dt); if(happy>0)quiet=0;else quiet+=dt;if(quiet>15)throwCount=0
  if(happy>0 && rage<=0 && (petWall||py>=surface()-.5)){
  petPhase+=dt;
@@ -256,7 +271,7 @@ ShellRoot {
  if(reactionReady()) {
      reaction=resultQueue.shift();reactionTime=0;quiet=0;vx=0;vy=0;state("idle")
  }
- if(reaction!==""){reactionTime+=dt;quiet=0;vx=0;vy=0;py=surface();if(reactionTime>=((reaction==="win")?94/30:5)){reaction="";state("idle")}else return;}
+ if(reaction!==""){reactionTime+=dt;quiet=0;vx=0;vy=0;py=surface();if(reactionTime>=((reaction==="win")?94/30:5)){reaction="";state("idle");age=0;nextAction=.8}else return;}
  if(eat>0&&grounded()&&rage<=0){vx=0;state("idle");return}if(toys(dt))return;
  if(rage>0){
  rage-=dt;state("rage");if(Math.hypot(targetX-px,targetY-py)<100)target()
