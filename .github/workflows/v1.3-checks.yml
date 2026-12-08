@@ -9,13 +9,12 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
-    env:
-      XDG_CONFIG_HOME: ${{ runner.temp }}/tux-test-config
     steps:
       - uses: actions/checkout@v4
+      - run: echo "XDG_CONFIG_HOME=$RUNNER_TEMP/tux-test-config" >> "$GITHUB_ENV"
       - run: python3 -B tests/test_gamewatch.py
       - run: node tests/test_reaction.js
-      - run: bash -n start.sh install.sh packaging/tux-desktop-pet PKGBUILD
+      - run: for file in start.sh install.sh packaging/tux-desktop-pet PKGBUILD; do bash -n "$file" || exit; done
       - name: Verify unchanged sprites and existing install/update workflow
         shell: bash
         run: |
