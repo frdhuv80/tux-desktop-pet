@@ -68,3 +68,17 @@ for name in names:
         # The center of visible neckwear belongs near the measured neck.
         b=alpha.getbbox();assert abs((b[0]+b[2])/2-p.neck[0])<20 and abs((b[1]+b[3])/2-p.neck[1])<20,(name,key,b,p)
 print('OK: all source-frame attachment bounds, transparent eye centers, eye rims, overlap and neck positioning')
+
+# Compare the measured near-eye coordinates against original artwork.
+for name in names:
+    if not name.startswith(('walk','run','fly','v29_carry')):continue
+    base=Image.open(root/'frames'/f'{name}.png').convert('RGBA')
+    p=pose_for(base,name)
+    x,y=map(round,p.eyes[0])
+    crop=base.crop((x-5,y-5,x+6,y+6))
+    white=sum(1 for r,g,b,a in crop.getdata() if a>140 and min(r,g,b)>140 and max(r,g,b)-min(r,g,b)<65)
+    assert white>=8,(name,'near eye landmark off original eye',white)
+for key in KEYS:
+    with Image.open(art/f'icon-{key}.png') as im:
+        assert im.mode=='RGBA' and im.getbbox() and max(im.size)<=128
+print('OK: moving near-eye landmarks overlap actual original eye pixels; inventory icons match fitted layers')

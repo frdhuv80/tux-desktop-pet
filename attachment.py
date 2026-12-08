@@ -157,7 +157,7 @@ def rotate_about(out,angle,point):
 
 def glasses(p,base):
     out=canvas();d=ImageDraw.Draw(out)
-    ink='#252d40';rim='#718099'
+    ink='#252d40';rim='#8796ad'
     ex,ey=p.eyes[0]
     # Profile lens is a real side projection, not a pair of frontal lenses
     # shifted to the beak. The far lens is narrowed and the arm runs back.
@@ -172,8 +172,8 @@ def glasses(p,base):
         rx=5.6 if i==0 else (2.4 if p.facing else 4.6)
         ry=6.2 if i==0 else (4.6 if p.facing else 5.8)
         # No opaque tint: pupils, eyelids and original expressions stay visible.
-        d.ellipse(box(x-rx,y-ry,rx*2,ry*2),fill=(90,165,205,18),outline=ink,width=round(1.6*S))
-        d.arc(box(x-rx+.6,y-ry+.6,2*rx-1.2,2*ry-1.2),195,310,fill=rim,width=max(1,round(.65*S)))
+        d.ellipse(box(x-rx,y-ry,rx*2,ry*2),fill=(90,165,205,18),outline=ink,width=round(1.8*S))
+        d.arc(box(x-rx+.6,y-ry+.6,2*rx-1.2,2*ry-1.2),195,310,fill=rim,width=max(1,round(.85*S)))
     protect_beak(out,base)
     return out
 
@@ -204,21 +204,25 @@ def headphones(p):
     cx,cy=p.head;hw=p.head_width
     # Band follows the cap silhouette; cups sit at the ears.
     r=hw*.48;top=p.top+2;ey=cy+7
-    pts=[(cx+r*math.cos(math.pi+i*math.pi/32),ey+(ey-top)*math.sin(math.pi+i*math.pi/32)) for i in range(33)]
+    # In a side pose the far end goes behind the skull; it must not
+    # descend in front of the visible eye or beak.
+    steps=range(0,26) if p.facing>0 else range(7,33) if p.facing<0 else range(33)
+    pts=[(cx+r*math.cos(math.pi+i*math.pi/32),ey+(ey-top)*math.sin(math.pi+i*math.pi/32)) for i in steps]
     stroke(d,pts,'#555b68',3.6);stroke(d,pts,'#b8bdc7',2.0)
     sides=(-1,1) if not p.facing else (-p.facing,)
     for side in sides:
         x=cx+side*(r-1)
         d.rounded_rectangle(box(x-4.1,ey-4.5,8.2,12),radius=round(2.6*S),fill='#7a8290',outline='#444b58',width=S)
         d.rounded_rectangle(box(x-2.9,ey-3.5,5.8,10),radius=2*S,fill='#c0c6d0',outline='#8b93a1',width=max(1,S//2))
-    return rotate_about(out,p.tilt*.45,p.head)
+    return rotate_about(out,p.tilt*.20,p.head)
 
 def neckwear(p,key,art,base):
     out=canvas();d=ImageDraw.Draw(out)
     x,y=p.neck;w=p.neck_width
     if key=='bowtie':
+        y+=3
         im=cropped(art,'bowtie');im=im.crop((0,0,im.width,round(im.height*.64)))
-        ww=w*.62;hh=ww*im.height/im.width
+        ww=w*.73;hh=ww*im.height/im.width
         place(out,im,x-ww/2,y-hh/2,ww,hh)
     else:
         # A short wrapped fabric band and a small draped tail, shaded from

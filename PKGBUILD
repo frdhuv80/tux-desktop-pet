@@ -51,7 +51,7 @@ package() {
   install -m644 shell.qml WardrobePanel.qml gamewatch.py toy.py life.py fit_outfits.py make_work.py motion_art.py attachment.py outcomes.txt games.json shell.nix README.md README.ru.md SECURITY.md PRIVACY.md ASSET_CREDITS.md frames.sha256 "$dest/"
   install -m755 start.sh "$dest/start.sh"
   install -m644 frames/*.png "$dest/frames/"
-  install -m644 art/*.png art/LICENSE art/README.md art/attachment-v2.txt "$dest/art/"
+  install -m644 art/*.png art/LICENSE art/README.md art/attachment-v3.txt "$dest/art/"
   install -Dm755 packaging/tux-desktop-pet "$pkgdir/usr/bin/tux-desktop-pet"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

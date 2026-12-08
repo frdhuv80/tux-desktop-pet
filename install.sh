@@ -81,7 +81,8 @@ try:
         expected = [f'{name}.png' for name in dances] + [
             f'layer-{key}-{name}.png' for key in ('glasses','headphones','hat','cap','crown','scarf','bowtie')
             for name in names+dances]
-        if not all((art / name).is_file() for name in expected) or not (art / 'attachment-v2.txt').is_file():
+        expected += [f'icon-{key}.png' for key in ('glasses','headphones','hat','cap','crown','scarf','bowtie')]
+        if not all((art / name).is_file() for name in expected) or not (art / 'attachment-v3.txt').is_file():
             import subprocess
             try:
                 subprocess.run([sys.executable, str(stage / 'motion_art.py')], check=True)

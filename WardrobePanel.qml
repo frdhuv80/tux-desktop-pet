@@ -352,7 +352,7 @@ Rectangle {
                                         Behavior on color{ColorAnimation{duration:panel.prefs.performance?0:90}}
                                     }
                                     contentItem:Item{
-                                        Image{source:"art/"+tile.modelData.key+".png";width:48;height:48;anchors.horizontalCenter:parent.horizontalCenter;y:3;fillMode:Image.PreserveAspectFit;smooth:true}
+                                        Image{source:"art/icon-"+tile.modelData.key+".png";width:48;height:48;anchors.horizontalCenter:parent.horizontalCenter;y:3;fillMode:Image.PreserveAspectFit;smooth:true}
                                         Glyph{kind:"check";tint:panel.accent;visible:tile.worn;width:15;height:15;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:4}
                                         Label{width:parent.width;text:tile.modelData.name;font.pixelSize:12;font.weight:Font.DemiBold;horizontalAlignment:Text.AlignHCenter;elide:Text.ElideRight;y:57}
                                         Label{width:parent.width;text:tile.modelData.slot;color:panel.muted;font.pixelSize:10;horizontalAlignment:Text.AlignHCenter;y:73}

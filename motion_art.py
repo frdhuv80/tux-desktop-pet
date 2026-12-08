@@ -35,12 +35,17 @@ def render(root=ROOT):
         if base.size!=(128,128):raise ValueError(f'Unexpected frame size: {p}')
         pose=pose_for(base,p.stem)
         for k in KEYS:render_layer(base,pose,k,art).save(art/f'layer-{k}-{p.stem}.png',optimize=True)
+    # Inventory icons are the exact fitted pieces, not mismatched stock PNGs.
+    for k in KEYS:
+        fitted=Image.open(art/f'layer-{k}-idle0.png').convert('RGBA')
+        icon=fitted.crop(fitted.getbbox())
+        icon.save(art/f'icon-{k}.png',optimize=True)
     base=Image.open(frames/'idle0.png').convert('RGBA')
     outfits={k:Image.open(art/f'layer-{k}-idle0.png').convert('RGBA') for k in KEYS}
     for n in range(N):
         name=f'dance-{n:02}'
         dance(base,n).save(art/f'{name}.png',optimize=True)
         for k,im in outfits.items():dance(im,n).save(art/f'layer-{k}-{name}.png',optimize=True)
-    (art/'attachment-v2.txt').write_text('pose-specific attachments v2\n')
+    (art/'attachment-v3.txt').write_text('pose-specific attachments v3\n')
 
 if __name__=='__main__':render()
