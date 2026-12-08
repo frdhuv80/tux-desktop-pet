@@ -172,8 +172,8 @@ def glasses(p,base):
         rx=5.6 if i==0 else (2.4 if p.facing else 4.6)
         ry=6.2 if i==0 else (4.6 if p.facing else 5.8)
         # No opaque tint: pupils, eyelids and original expressions stay visible.
-        d.ellipse(box(x-rx,y-ry,rx*2,ry*2),fill=(90,165,205,18),outline=ink,width=round(1.8*S))
-        d.arc(box(x-rx+.6,y-ry+.6,2*rx-1.2,2*ry-1.2),195,310,fill=rim,width=max(1,round(.85*S)))
+        d.ellipse(box(x-rx,y-ry,rx*2,ry*2),fill=(90,165,205,18),outline=ink,width=round((1.0 if i and p.facing else 1.8)*S))
+        d.arc(box(x-rx+.6,y-ry+.6,2*rx-1.2,2*ry-1.2),195,310,fill=rim,width=max(1,round((.5 if i and p.facing else .85)*S)))
     protect_beak(out,base)
     return out
 
