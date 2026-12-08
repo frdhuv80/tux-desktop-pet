@@ -82,6 +82,14 @@ ShellRoot {
  property string companionReaction: ""
  property string lifePath: Qt.resolvedUrl("life.py").toString().replace("file://", "")
  function accessoryFit(key) { return [0,0,128,128] }
+ function dressedSource(raw) {
+     var key=lifeSettings.accessory
+     if(["glasses","headphones","hat","cap","crown","scarf","bowtie"].indexOf(key)<0)return raw
+     var name=raw.split("/").pop().replace(/\.png$/,"")
+     if(/^(?:(?:idle|blink|petlove|v29_chew|v29_sulk|v29_stretch|walk|v29_carry|run|jump|fall|fly)[0-9]+|sleep[01]|(?:work|dance)-[0-9]{2})$/.test(name))
+         return "art/dress-"+key+"-"+name+".png"
+     return raw
+ }
  function workSlot(seconds) {
      return seconds>=0 && seconds%180<30
  }
@@ -520,7 +528,7 @@ ShellRoot {
          smooth: false
      }
  }
- Image {id: sprite;visible:!celebration.visible;width:parent.width;height:parent.height;x:win.petWall&&win.petPhase>.25?(win.wallLeft?-32:32):0;y:win.reaction==="win"?-24*Math.abs(Math.sin(win.reactionTime*5)):0;source:win.workVisible ? "art/work-"+("0"+(Math.floor(win.workPhase*24)%36)).slice(-2)+".png" : win.dancing&&win.passiveLife() ? "frames/walk"+[0,1,2,3,4,5,6,5,4,3,2,1][Math.floor(win.dancePhase*12)%12]+".png" : win.reaction!=="" ? (win.reaction==="win" ? "frames/jump"+[0,1,2,3,4,5][Math.floor(win.reactionTime*9)%6]+".png" : "frames/sleep"+[0,1,2,3,4,3,2,1][Math.floor(win.reactionTime*5)%8]+".png") : win.eat>0 ? "frames/v29_chew"+Math.floor(win.clock*12)%24+".png" : win.carrying&&win.mode!=="climb"&&win.mode!=="jump"&&win.mode!=="fall" ? "frames/v29_carry"+Math.floor(win.clock*12)%24+".png" : win.happy>0&&win.petPhase>.65 ? "frames/petlove"+Math.floor(win.clock*3)%4+".png" : win.happy<=0&&win.mode==="sleep"&&win.age>2 ? "frames/sleep4.png" : win.happy<=0&&win.mode==="sulk" ? "frames/v29_sulk"+Math.floor(win.clock*6)%24+".png" : win.happy<=0&&win.rage<=0&&win.mode==="slide" ? "frames/v29_slide"+Math.floor(win.clock*12)%24+".png" : win.happy<=0&&win.rage<=0&&win.mode==="fan" ? "frames/v29_fan"+Math.floor(win.clock*12)%24+".png" : win.happy<=0&&win.mode==="look" ? "frames/blink"+Math.floor(win.clock*3)%4+".png" : win.happy<=0&&win.mode==="wake"&&win.age>.65 ? "frames/v29_stretch"+Math.floor(win.clock*12)%24+".png" : win.happy>0 && win.petPhase>.65 ? "frames/petlove"+Math.floor(win.clock*4)%4+".png" : win.happy>0 && win.petPhase>.25 ? "frames/sleep"+Math.max(0,2-Math.floor((win.petPhase-.25)*8))+".png" : "frames/"+win.anim+(win.anim==="run"?[0,1,2,4,5,6][win.idx%6]:Math.min(win.idx,(win.counts[win.anim]||1)-1))+".png";mirror:win.workVisible?false:win.dancing&&win.passiveLife()?Math.floor(win.dancePhase*2)%2===1:win.happy>0&&win.petPhase>.25?false:win.anim==="climb"?!win.wallLeft:win.leftward&&win.anim!=="idle"&&win.anim!=="sleep";fillMode:Image.PreserveAspectFit;smooth:true;cache:true;rotation:win.dancing&&win.passiveLife()?3*Math.sin(win.dancePhase*6):win.eat>0?1.2*Math.sin(win.clock*5):win.sulk>0&&win.mode==="sulk"&&win.happy<=0?(win.leftward?-7:7):0;Behavior on rotation {NumberAnimation{duration:140}} transform:Scale{origin.x:64;origin.y:112;yScale:win.dancing&&win.passiveLife()?1:win.mode==="crouch"?.83:win.mode==="wake"&&win.age>.65?1+.035*Math.sin((win.age-.65)*3):1;Behavior on yScale{NumberAnimation{duration:150}}}}
+ Image {id: sprite;visible:!celebration.visible;width:parent.width;height:parent.height;x:win.petWall&&win.petPhase>.25?(win.wallLeft?-32:32):0;y:win.reaction==="win"?-24*Math.abs(Math.sin(win.reactionTime*5)):0;readonly property string rawSource:win.workVisible ? "art/work-"+("0"+(Math.floor(win.workPhase*24)%36)).slice(-2)+".png" : win.dancing&&win.passiveLife() ? "art/dance-"+("0"+(Math.floor(win.dancePhase*24)%48)).slice(-2)+".png" : win.reaction!=="" ? (win.reaction==="win" ? "frames/jump"+[0,1,2,3,4,5][Math.floor(win.reactionTime*9)%6]+".png" : "frames/sleep"+[0,1,2,3,4,3,2,1][Math.floor(win.reactionTime*5)%8]+".png") : win.eat>0 ? "frames/v29_chew"+Math.floor(win.clock*12)%24+".png" : win.carrying&&win.mode!=="climb"&&win.mode!=="jump"&&win.mode!=="fall" ? "frames/v29_carry"+Math.floor(win.clock*12)%24+".png" : win.happy>0&&win.petPhase>.65 ? "frames/petlove"+Math.floor(win.clock*3)%4+".png" : win.happy<=0&&win.mode==="sleep"&&win.age>2 ? "frames/sleep4.png" : win.happy<=0&&win.mode==="sulk" ? "frames/v29_sulk"+Math.floor(win.clock*6)%24+".png" : win.happy<=0&&win.rage<=0&&win.mode==="slide" ? "frames/v29_slide"+Math.floor(win.clock*12)%24+".png" : win.happy<=0&&win.rage<=0&&win.mode==="fan" ? "frames/v29_fan"+Math.floor(win.clock*12)%24+".png" : win.happy<=0&&win.mode==="look" ? "frames/blink"+Math.floor(win.clock*3)%4+".png" : win.happy<=0&&win.mode==="wake"&&win.age>.65 ? "frames/v29_stretch"+Math.floor(win.clock*12)%24+".png" : win.happy>0 && win.petPhase>.65 ? "frames/petlove"+Math.floor(win.clock*4)%4+".png" : win.happy>0 && win.petPhase>.25 ? "frames/sleep"+Math.max(0,2-Math.floor((win.petPhase-.25)*8))+".png" : "frames/"+win.anim+(win.anim==="run"?[0,1,2,4,5,6][win.idx%6]:Math.min(win.idx,(win.counts[win.anim]||1)-1))+".png";source:win.dressedSource(rawSource);mirror:win.workVisible||win.dancing&&win.passiveLife()?false:win.happy>0&&win.petPhase>.25?false:win.anim==="climb"?!win.wallLeft:win.leftward&&win.anim!=="idle"&&win.anim!=="sleep";fillMode:Image.PreserveAspectFit;smooth:true;cache:true;rotation:win.dancing&&win.passiveLife()?0:win.eat>0?1.2*Math.sin(win.clock*5):win.sulk>0&&win.mode==="sulk"&&win.happy<=0?(win.leftward?-7:7):0;Behavior on rotation {NumberAnimation{duration:140}} transform:Scale{origin.x:64;origin.y:112;yScale:win.dancing&&win.passiveLife()?1:win.mode==="crouch"?.83:win.mode==="wake"&&win.age>.65?1+.035*Math.sin((win.age-.65)*3):1;Behavior on yScale{NumberAnimation{duration:150}}}}
  Image {visible:win.carrying;source:"frames/v29_ball.png";width:23;height:23;smooth:true;x:win.leftward?35:78;y:49+.6*Math.sin(win.clock*6);rotation:1.5*Math.sin(win.clock*6)}
  Image {visible:win.eat>0;source:"frames/v29_fish.png";width:26;height:26;smooth:true;x:win.leftward?35:78;y:49;opacity:Math.min(1,win.eat*2);scale:Math.min(1,Math.ceil(win.eat/.8)/4)*(1+.025*Math.sin(win.clock*7));rotation:3*Math.sin(win.clock*7)}
  Repeater {model:3;Text {required property int index;visible:win.mode==="sleep"&&win.happy<=0&&win.age>2;text:"Z";color:"#d9e7ff";font.pixelSize:14+index*4;property real drift:(win.clock*.4+index/3)%1;x:80+drift*25;y:25-drift*45;opacity:Math.sin(drift*Math.PI)}}
@@ -530,14 +538,6 @@ ShellRoot {
  Text {visible:win.activity==="feed"&&win.passiveLife()&&!win.dancing;text:"FEED ME";color:"white";style:Text.Outline;styleColor:"#222";font.bold:true;font.pixelSize:15;x:35;y:3}
  Image {visible:win.batteryLevel>=0&&win.batteryLevel<=15&&!win.batteryCharging&&win.lifeSettings.battery&&win.reaction==="";source:"art/battery.png";width:24;height:24;x:89;y:4;fillMode:Image.PreserveAspectFit}
  Image {visible:win.batteryLevel>=0&&win.batteryCharging&&win.lifeSettings.battery&&win.reaction==="";source:"art/charge.png";width:24;height:24;x:93;y:5;fillMode:Image.PreserveAspectFit}
- // Licensed PNG artwork, shared by pet and wardrobe preview.
- Image {
-     visible:win.lifeSettings.accessory!=="none" && !win.workVisible && !win.dancing && win.reaction==="" && win.mode==="idle" && win.happy<=0 && win.rage<=0 && !win.held
-     source:visible?"art/worn-"+win.lifeSettings.accessory+".png":""
-     readonly property var fit: win.accessoryFit(win.lifeSettings.accessory)
-     x:fit[0];y:fit[1];width:fit[2];height:fit[3]
-     fillMode:Image.PreserveAspectFit;smooth:true
- }
  Image {visible:win.actualWeather!=="none"&&win.reaction===""&&win.mode==="idle";source:visible?"art/"+(win.actualWeather==="cold"?"snow":win.actualWeather)+".png":"";width:28;height:28;x:88;y:0;fillMode:Image.PreserveAspectFit}
  Item {id:hitbox;x:0;y:20;width:128;height:108
  MouseArea {anchors.fill:parent;acceptedButtons:Qt.LeftButton|Qt.RightButton|Qt.MiddleButton
@@ -660,14 +660,7 @@ ShellRoot {
                  Item {
                      id: petPreview
                      width:Math.min(164,parent.width*.48);height:164;anchors.left:parent.left;anchors.leftMargin:12;anchors.verticalCenter:parent.verticalCenter
-                     Image {anchors.fill:parent;source:"frames/idle0.png";fillMode:Image.PreserveAspectFit;smooth:true}
-                     Image {
-                         visible:win.lifeSettings.accessory!=="none"&&win.lifeSettings.accessory!=="monocle"
-                         source:visible?"art/worn-"+win.lifeSettings.accessory+".png":""
-                         readonly property var fit:win.accessoryFit(win.lifeSettings.accessory)
-                         readonly property real k:Math.min(petPreview.width,petPreview.height)/128
-                         x:(petPreview.width-128*k)/2+fit[0]*k;y:(petPreview.height-128*k)/2+fit[1]*k;width:fit[2]*k;height:fit[3]*k;fillMode:Image.PreserveAspectFit
-                     }
+                     Image {anchors.fill:parent;source:win.dressedSource("frames/idle0.png");fillMode:Image.PreserveAspectFit;smooth:true}
                  }
                  Column {
                      anchors.left:petPreview.right;anchors.right:parent.right;anchors.margins:14;anchors.verticalCenter:parent.verticalCenter;spacing:8
