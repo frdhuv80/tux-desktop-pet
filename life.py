@@ -15,7 +15,7 @@ CONFIG = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home()/'.config')/'tux-d
 RUNTIME = Path(os.environ.get('XDG_RUNTIME_DIR') or (CONFIG/'runtime'))
 DEFAULTS = dict(music=True, battery=True, terminal=True, cursor=True, snow=True,
                 activities=True, sounds=False, performance=False, accessory='none', weather='none', companion=False,
-                follow_monitor=False, weather_lat='', weather_lon='')
+                follow_monitor=False, work=True, weather_lat='', weather_lon='')
 ACCESSORIES = ('none','glasses','headphones','hat','scarf','crown','bowtie','cap')
 WEATHER = ('none','rain','cold','sun','auto')
 
@@ -139,12 +139,37 @@ def weather_mode(settings):
         pass
     return mode
 
+WORK_CLASSES=frozenset((
+    'kitty','alacritty','foot','footclient','wezterm','org.wezfurlong.wezterm',
+    'com.mitchellh.ghostty','ghostty','konsole','org.kde.konsole',
+    'gnome-terminal','org.gnome.terminal','org.gnome.console','kgx',
+    'xterm','st','terminator','tilix','org.gnome.podman-desktop',
+    'code','code-oss','visual-studio-code','com.visualstudio.code','vscodium',
+    'codium','cursor','zed','dev.zed.zed','sublime_text','sublime-text',
+    'jetbrains-idea','jetbrains-idea-ce','jetbrains-pycharm','jetbrains-pycharm-ce',
+    'jetbrains-webstorm','jetbrains-clion','jetbrains-rustrover','jetbrains-goland',
+    'neovide','nvim-qt','org.kde.kate','kate','org.gnome.texteditor'
+))
+def is_work_window(data):
+    if not isinstance(data,dict):return False
+    return any(isinstance(data.get(k),str) and data[k].strip().lower() in WORK_CLASSES
+               for k in ('class','initialClass'))
+
+def work_focused():
+    # Inspect app class only. Never read window titles, shell commands or key presses.
+    try:
+        result=subprocess.run(['hyprctl','-j','activewindow'],capture_output=True,text=True,timeout=1,check=True)
+        return is_work_window(json.loads(result.stdout))
+    except (OSError,ValueError,subprocess.SubprocessError):
+        return False
+
 def snapshot():
     settings=load_settings()
     return {'settings':settings,'playing':settings['music'] and music_playing(),
             'battery':battery_info() if settings['battery'] else {'level':-1,'charging':False},
             'terminal':terminal_event() if settings['terminal'] else None,'mood':read_profile(),
-            'wardrobe':menu_event(),'weather_mode':weather_mode(settings)}
+            'wardrobe':menu_event(),'weather_mode':weather_mode(settings),
+            'working':settings['work'] and not settings['performance'] and work_focused()}
 
 def sound(kind):
     if not load_settings()['sounds']:
