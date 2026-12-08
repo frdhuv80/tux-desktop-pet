@@ -14,3 +14,11 @@ for(const overrides of [{grounded:()=>false},{vy:5},{held:true},{thrown:true},{t
   {carrying:true},{toyHeld:true},{reach:'ball'},{rage:1},{happy:1},{eat:1},{reaction:'loss'},{resultQueue:[]}])
   assert.equal(ready(overrides),false,JSON.stringify(overrides));
 console.log('OK: passive reactions; physics and toy guards');
+
+const enqueue=qml.match(/function enqueueResult\(kind, front\) \{[\s\S]*?\n \}/)[0];
+const context=vm.createContext({resultQueue:[]});
+vm.runInContext(enqueue+'\nfor(let i=0;i<20;i++) enqueueResult(i);',context);
+assert.deepEqual(Array.from(context.resultQueue),[12,13,14,15,16,17,18,19]);
+vm.runInContext('enqueueResult("win",true)',context);
+assert.deepEqual(Array.from(context.resultQueue),['win',12,13,14,15,16,17,18]);
+console.log('OK: bounded reaction queue and interrupted-event priority');
