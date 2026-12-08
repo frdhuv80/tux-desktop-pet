@@ -233,7 +233,7 @@ Malformed user configuration is ignored with a diagnostic; defaults remain avail
 
 Optional music detection uses MPRIS through `playerctl`. While playback is reported as Playing, Tux can dance during seconds 0–9 of each of the first four minutes of a five-minute cycle, with the fifth minute reserved for rest. The cycle does not restart on pause; game reactions, toys, physics and petting take priority. This is a timed sprite dance, not audio beat analysis.
 
-Middle-click Tux to open the settings menu. Settings and mood are stored locally in `${XDG_CONFIG_HOME:-$HOME/.config}/tux-desktop-pet/`. A low laptop battery encourages sleep; charging wakes a sleeping pet. Cursor reactions depend on mood. Snowballs are visual only. Accessories and activities now use drawn vector props; weather uses a small indicator. Sounds are off by default and optionally use the desktop sound theme via `canberra-gtk-play`. Performance mode slows optional polling and disables optional dance/activity/snow effects; it does not disable game OCR or change physics.
+Middle-click Tux to open the settings menu. Settings and mood are stored locally in `${XDG_CONFIG_HOME:-$HOME/.config}/tux-desktop-pet/`. A low laptop battery encourages sleep; charging wakes a sleeping pet. Cursor reactions depend on mood. Snowballs are visual only. Clothing uses fitted, licensed PNG layers. Phone, book and laptop props were removed; optional food reminders remain. Weather uses a small indicator. Sounds are off by default and optionally use the desktop sound theme via `canberra-gtk-play`. Performance mode slows optional polling and disables optional dance/activity/snow effects; it does not disable game OCR or change physics.
 
 Terminal reactions are explicit: no shell history is read. Example Bash/Zsh wrapper (replace the path for a package installation):
 ```bash
@@ -253,6 +253,6 @@ Middle-click the pet or add this line to your Hyprland configuration (adjust the
 bind = SUPER ALT, A, exec, bash ~/.local/share/tux-desktop-pet/start.sh --wardrobe
 ```
 For the Arch package: `bind = SUPER ALT, A, exec, tux-desktop-pet --wardrobe`.
-Select from eight accessories or None, toggle a companion and monitor following, and change behaviour. Accessories are fitted for the upright idle pose only.
+Select from seven accessories or None, toggle a companion and monitor following, and change behaviour. Accessories are fitted for the upright idle pose only.
 
 Weather remains offline by default. To explicitly enable automatic weather, supply your own coordinates to `python3 life.py set weather_lat LATITUDE` and `python3 life.py set weather_lon LONGITUDE`, then `python3 life.py set weather auto`. Only those coordinates go to Open-Meteo, with results cached for 30 minutes. There is no automatic location lookup. Select None to stop requests.
