@@ -262,11 +262,12 @@ Rectangle {
             Button{objectName:"closeButton";glyph:"close";tip:"Close panel";quiet:true;implicitWidth:34;Accessible.name:"Close panel";onClicked:panel.controller.menuOpen=false}
         }
         Rectangle{Layout.fillWidth:true;height:1;color:panel.line}
-        RowLayout {
-            Layout.fillWidth:true; Layout.fillHeight:true; spacing:0
+        Item {
+            Layout.fillWidth:true; Layout.fillHeight:true; Layout.minimumWidth:0
             ColumnLayout {
-                visible:!panel.compact; Layout.preferredWidth:146; Layout.fillHeight:true
-                Layout.topMargin:14; Layout.leftMargin:10; Layout.rightMargin:8; spacing:5
+                id:wideNav
+                visible:!panel.compact
+                x:10; width:146; anchors.top:parent.top; anchors.topMargin:14; anchors.bottom:parent.bottom; spacing:5
                 Label {text:"STUDIO"; color:panel.muted; font.pixelSize:10; font.letterSpacing:1.4; Layout.leftMargin:8; Layout.bottomMargin:8}
                 Repeater {
                     model:[{name:"Wardrobe",icon:"wardrobe"},{name:"Behaviour",icon:"behaviour"},{name:"Displays",icon:"display"},{name:"Appearance",icon:"theme"}]
@@ -275,8 +276,9 @@ Rectangle {
                 Item {Layout.fillHeight:true}
                 Label {text:panel.effectsOff?"Performance":panel.ultra?"Ultra Glass":"Balanced"; color:panel.muted; font.pixelSize:11; Layout.leftMargin:8; Layout.bottomMargin:12}
             }
-            Rectangle {visible:!panel.compact; Layout.fillHeight:true; Layout.preferredWidth:1; color:panel.line}
-            ColumnLayout {Layout.fillWidth:true; Layout.fillHeight:true; spacing:0
+            Rectangle {visible:!panel.compact; x:164; width:1; height:parent.height; color:panel.line}
+            ColumnLayout {
+                x:panel.compact?0:165; width:Math.max(0,parent.width-x); height:parent.height; spacing:0
         Flickable {
             id:nav
             visible:panel.compact
@@ -300,7 +302,7 @@ Rectangle {
         Flickable {
             id:scroll
             objectName:"contentScroll"
-            Layout.fillWidth:true;Layout.fillHeight:true
+            Layout.fillWidth:true;Layout.fillHeight:true;Layout.minimumWidth:0
             clip:true;contentWidth:width;contentHeight:(panel.page==="Wardrobe"?body.implicitHeight:otherBody.implicitHeight)+32
             boundsBehavior:Flickable.StopAtBounds
             onHeightChanged:contentY=Math.min(contentY,Math.max(0,contentHeight-height))
@@ -318,10 +320,10 @@ Rectangle {
                 }
                 GridLayout {
                     id: wardrobeGrid
-                    Layout.fillWidth:true
+                    Layout.fillWidth:true;Layout.minimumWidth:0
                     columns:panel.compact?1:2;columnSpacing:18;rowSpacing:18
                     ColumnLayout {
-                        Layout.fillWidth:true;Layout.preferredWidth:panel.compact?body.width:body.width*.43;spacing:8
+                        Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:panel.compact?body.width:(body.width-18)*.43;Layout.maximumWidth:panel.compact?body.width:(body.width-18)*.43;spacing:8
                         Rectangle {
                             id:stage
                             Layout.fillWidth:true;Layout.preferredHeight:panel.compact?172:280
@@ -343,7 +345,7 @@ Rectangle {
                             Label{anchors.right:parent.right;anchors.top:parent.top;anchors.margins:12;text:panel.reactionTicks>0?panel.reactionText:"Live";color:panel.accent;font.pixelSize:11}
                         }
                         Flow {
-                            Layout.fillWidth:true;spacing:4
+                            Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:0;spacing:4
                             Repeater{
                                 model:["Idle","Walk","Jump","Fall","Climb","Sleep","Dance","Work"]
                                 Button{required property string modelData;objectName:"preview-"+modelData;text:modelData;selected:panel.previewMode===modelData;quiet:true;implicitHeight:28;onClicked:{panel.previewMode=modelData;panel.tick=0}}
@@ -352,12 +354,12 @@ Rectangle {
                         Label{text:"Equipped";font.weight:Font.DemiBold;Layout.topMargin:4;visible:!panel.compact}
                         Label{visible:panel.compact;Layout.fillWidth:true;text:"Equipped: "+(controller.outfitOrder.filter(s=>!!panel.prefs.outfit[s]).map(s=>panel.itemName(panel.prefs.outfit[s])).join(" · ")||"None");color:panel.muted;font.pixelSize:11;elide:Text.ElideRight}
                         GridLayout {
-                            visible:!panel.compact;Layout.fillWidth:true;columns:2;columnSpacing:5;rowSpacing:3
+                            visible:!panel.compact;Layout.fillWidth:true;Layout.minimumWidth:0;columns:2;columnSpacing:5;rowSpacing:3
                             Repeater{
                                 model:[{key:"head",name:"Head"},{key:"face",name:"Face"},{key:"neck",name:"Neck"},{key:"audio",name:"Audio"}]
                                 Button{
                                     required property var modelData
-                                    Layout.fillWidth:true
+                                    Layout.fillWidth:true;Layout.minimumWidth:0
                                     text:modelData.name+": "+panel.itemName(panel.prefs.outfit[modelData.key])
                                     glyph:panel.prefs.outfit[modelData.key]?"close":""
                                     quiet:true;enabled:!!panel.prefs.outfit[modelData.key]
@@ -367,7 +369,7 @@ Rectangle {
                         }
                     }
                     ColumnLayout {
-                        Layout.fillWidth:true;Layout.preferredWidth:panel.compact?body.width:body.width*.57-18;Layout.alignment:Qt.AlignTop;spacing:10
+                        Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:panel.compact?body.width:(body.width-18)*.57;Layout.maximumWidth:panel.compact?body.width:(body.width-18)*.57;Layout.alignment:Qt.AlignTop;spacing:10
                         RowLayout{
                             Layout.fillWidth:true
                             Label{text:"Inventory";font.pixelSize:16;font.weight:Font.DemiBold}
@@ -375,7 +377,7 @@ Rectangle {
                             Label{text:Object.keys(panel.prefs.outfit||{}).length+" / 4 equipped";color:panel.muted;font.pixelSize:11}
                         }
                         Flow{
-                            Layout.fillWidth:true;spacing:3
+                            Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:0;spacing:3
                             Repeater{
                                 model:["All","Head","Face","Neck","Audio"]
                                 Button{required property string modelData;objectName:"category-"+modelData;text:modelData;selected:panel.category===modelData;quiet:true;implicitHeight:28;onClicked:panel.category=modelData}
@@ -383,7 +385,7 @@ Rectangle {
                         }
                         GridLayout{
                             id:inventory
-                            Layout.fillWidth:true
+                            Layout.fillWidth:true;Layout.minimumWidth:0
                             columns:Math.max(2,Math.min(3,Math.floor(width/95)))
                             columnSpacing:8;rowSpacing:8
                             Repeater{
@@ -393,7 +395,7 @@ Rectangle {
                                     required property var modelData
                                     readonly property bool worn:controller.equipped(modelData.key)
                                     objectName:"item-"+modelData.key
-                                    Layout.fillWidth:true;Layout.preferredHeight:92;Layout.preferredWidth:90
+                                    Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredHeight:92;Layout.preferredWidth:90
                                     hoverEnabled:true;focusPolicy:Qt.StrongFocus
                                     Accessible.name:modelData.name+(worn?", equipped":"")
                                     scale:down && !panel.effectsOff ? .96 : 1
