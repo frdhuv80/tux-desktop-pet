@@ -89,7 +89,7 @@ ShellRoot {
          actualWeather=d.weather_mode||"none"
          if(d.wardrobe && d.wardrobe!==wardrobeEvent){
              wardrobeEvent=d.wardrobe
-             menuOpen=true
+             menuOpen=!menuOpen
          }
          var justCharged=!batteryCharging && d.battery.charging && batteryLevel>=0
          batteryLevel=d.battery.level
@@ -563,53 +563,183 @@ ShellRoot {
  onReleased:{win.toyHeld=false;win.pickupDelay=.35;if(Date.now()-stamp>130){win.toyVx=0;win.toyVy=0}}
  onCanceled:{win.toyHeld=false;win.pickupDelay=.35;win.toyVx=0;win.toyVy=0}
  }}
+ // Wardrobe: live controls, not a promotional mockup.
  Rectangle {
      id: lifeMenu
      visible: win.menuOpen
-     width:visible?Math.min(300,win.width):0;height:visible?Math.min(win.height,508):0
-     x:Math.max(0,(win.width-width)/2)
-     y:Math.max(0,(win.height-height)/2)
-     radius:12;color:"#ee20232a";border.color:"#657185"
-     z:50
-     Flickable {
-         anchors.fill:parent;anchors.margins:10;clip:true
-         contentWidth:width;contentHeight:menuColumn.implicitHeight
+     width: visible ? Math.min(760,win.width-16) : 0
+     height: visible ? Math.min(558,win.height-16) : 0
+     x: (win.width-width)/2; y: (win.height-height)/2
+     radius: 18; color: "#121724"; border.color: "#566287"; z: 50
+     clip: true
+     property string page: "Wardrobe"
+     property string category: "All"
+     property var items: [
+         {key:"none",name:"None",symbol:"×",category:"All"},
+         {key:"glasses",name:"Glasses",symbol:"👓",category:"Face"},
+         {key:"monocle",name:"Monocle",symbol:"🧐",category:"Face"},
+         {key:"headphones",name:"Headphones",symbol:"🎧",category:"Audio"},
+         {key:"hat",name:"Top hat",symbol:"🎩",category:"Hats"},
+         {key:"cap",name:"Cap",symbol:"🧢",category:"Hats"},
+         {key:"crown",name:"Crown",symbol:"👑",category:"Hats"},
+         {key:"scarf",name:"Scarf",symbol:"🧣",category:"Neck"},
+         {key:"bowtie",name:"Bow tie",symbol:"🎀",category:"Neck"}
+     ]
+     property var shownItems: items.filter(i=>category==="All" || i.category===category || i.key==="none")
+     property var toggles:[
+         {key:"music",name:"Dance to music",desc:"10 seconds per minute, four minutes out of five"},
+         {key:"battery",name:"Battery reactions",desc:"React to battery level and charging"},
+         {key:"terminal",name:"Terminal reactions",desc:"React to explicitly reported command results"},
+         {key:"cursor",name:"Cursor interaction",desc:"Follow or avoid the pointer depending on mood"},
+         {key:"snow",name:"Snowballs",desc:"Throw snowballs during rage mode"},
+         {key:"activities",name:"Random activities",desc:"Read, use a phone or laptop, ask for food"},
+         {key:"sounds",name:"Sounds",desc:"Play optional desktop sounds"},
+         {key:"performance",name:"Performance mode",desc:"Reduce optional effects and polling"},
+         {key:"companion",name:"Second penguin",desc:"Enable a companion"},
+         {key:"follow_monitor",name:"Follow across displays",desc:"Move to the monitor under the cursor when idle"}
+     ]
+     function itemName(key){var v=items.find(i=>i.key===key);return v?v.name:"None"}
+     function itemSymbol(key){var v=items.find(i=>i.key===key);return v?v.symbol:"×"}
+     component NavButton: Rectangle {
+         property string label: ""
+         property bool selected: false
+         signal activated()
+         radius:8;color:selected?"#6950cb":(navMouse.containsMouse?"#292f45":"transparent")
+         border.color:selected?"#9b83ff":"transparent"
+         height:40
+         Text {anchors.fill:parent;anchors.leftMargin:12;verticalAlignment:Text.AlignVCenter;text:parent.label;color:"#f1effa";font.pixelSize:13;font.bold:parent.selected;elide:Text.ElideRight}
+         MouseArea {id:navMouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:parent.activated()}
+     }
+     component ActionButton: Rectangle {
+         property string label: ""
+         property bool active: false
+         signal activated()
+         radius:8; color:active?"#7251d5":(actionMouse.containsMouse?"#313955":"#242b40")
+         border.color:active?"#ac94ff":"#48526d"
+         Text {anchors.centerIn:parent;text:parent.label;color:"white";font.pixelSize:12;font.bold:parent.active}
+         MouseArea {id:actionMouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:parent.activated()}
+     }
+     // Absorb clicks in the panel, not across the whole screen.
+     MouseArea {anchors.fill:parent;acceptedButtons:Qt.AllButtons}
+     Rectangle {
+         id: titleBar
+         x:1;y:1;width:parent.width-2;height:54;radius:17;color:"#1b2134"
+         Text {x:20;anchors.verticalCenter:parent.verticalCenter;text:"Tux  /  "+lifeMenu.page;color:"#f5f4ff";font.pixelSize:21;font.bold:true}
+         Text {anchors.right:closeButton.left;anchors.rightMargin:15;anchors.verticalCenter:parent.verticalCenter;text:"SUPER + ALT + A";color:"#a1a9c2";font.pixelSize:11;visible:lifeMenu.width>480}
+         ActionButton {id:closeButton;anchors.right:parent.right;anchors.rightMargin:12;anchors.verticalCenter:parent.verticalCenter;width:34;height:32;label:"×";onActivated:win.menuOpen=false}
+     }
+     Rectangle {
+         id: sidebar
+         x:12;y:64;width:lifeMenu.width>=600?150:108;height:Math.max(0,parent.height-76);radius:12;color:"#181e30"
          Column {
-             id:menuColumn
-             width:Math.max(0,lifeMenu.width-20);spacing:5
-             Text {text:"TUX / WARDROBE";color:"#9de3ff";font.pixelSize:19;font.bold:true}
-             Text {text:"Choose an outfit • Win + Alt + A";color:"#d1d5db";font.pixelSize:12}
-             Grid {
-                 columns:3;spacing:5
+             anchors.fill:parent;anchors.margins:8;spacing:6
+             Text {text:"DESKTOP PET";color:"#929ab7";font.pixelSize:10;font.bold:true;leftPadding:6}
+             Repeater {
+                 model:["Wardrobe","Behaviour","Displays"]
+                 NavButton {
+                     required property string modelData
+                     width:sidebar.width-16;label:modelData;selected:lifeMenu.page===modelData
+                     onActivated:lifeMenu.page=modelData
+                 }
+             }
+             Rectangle {width:sidebar.width-16;height:1;color:"#363f57"}
+             Text {width:sidebar.width-16;text:"v1.4 · Life";color:"#969fbc";font.pixelSize:11;horizontalAlignment:Text.AlignHCenter}
+         }
+     }
+     Flickable {
+         id: wardrobeScroll
+         x:sidebar.x+sidebar.width+12;y:64
+         width:Math.max(0,lifeMenu.width-x-12);height:Math.max(0,lifeMenu.height-y-12)
+         visible:lifeMenu.page==="Wardrobe";clip:true;contentWidth:width;contentHeight:wardrobeColumn.implicitHeight+2
+         Column {
+             id:wardrobeColumn;width:wardrobeScroll.width;spacing:10
+             Rectangle {
+                 width:parent.width;height:190;radius:12;border.color:"#3f4867"
+                 gradient:Gradient {GradientStop {position:0;color:"#262343"} GradientStop {position:1;color:"#161c2d"}}
+                 Item {
+                     id: petPreview
+                     width:Math.min(164,parent.width*.48);height:164;anchors.left:parent.left;anchors.leftMargin:12;anchors.verticalCenter:parent.verticalCenter
+                     Image {anchors.fill:parent;source:"frames/idle0.png";fillMode:Image.PreserveAspectFit;smooth:true}
+                     Text {anchors.horizontalCenter:parent.horizontalCenter;anchors.top:parent.top;anchors.topMargin:12;text:win.lifeSettings.accessory==="none"?"":lifeMenu.itemSymbol(win.lifeSettings.accessory);font.pixelSize:34;color:"white"}
+                 }
+                 Column {
+                     anchors.left:petPreview.right;anchors.right:parent.right;anchors.margins:14;anchors.verticalCenter:parent.verticalCenter;spacing:8
+                     Text {width:parent.width;text:"YOUR TUX";font.pixelSize:11;font.bold:true;color:"#b1a0ff"}
+                     Text {width:parent.width;text:lifeMenu.itemName(win.lifeSettings.accessory);font.pixelSize:20;font.bold:true;color:"#f5f1ff";wrapMode:Text.Wrap}
+                     Text {width:parent.width;text:"Changes saved automatically";font.pixelSize:12;color:"#a9b1cd";wrapMode:Text.Wrap}
+                     ActionButton {width:Math.min(120,parent.width);height:34;label:"Remove item";onActivated:win.setLife("accessory","none")}
+                 }
+             }
+             Text {text:"Accessories";font.pixelSize:17;font.bold:true;color:"#f3f2ff"}
+             Flow {
+                 width:parent.width;spacing:5
                  Repeater {
-                     model:["none","glasses","headphones","hat","scarf","crown","bowtie","cap","monocle"]
-                     Rectangle {
+                     model:["All","Hats","Face","Neck","Audio"]
+                     ActionButton {
                          required property string modelData
-                         width:Math.max(1,(menuColumn.width-10)/3);height:42;radius:6
-                         color:win.lifeSettings.accessory===modelData?"#3a6a82":"#39414e"
-                         border.color:win.lifeSettings.accessory===modelData?"#9de3ff":"#505969"
-                         Text {anchors.centerIn:parent;text:parent.modelData;color:"white";font.pixelSize:11}
-                         MouseArea {anchors.fill:parent;onClicked:win.setLife("accessory",parent.modelData)}
+                         width:Math.max(48,modelData.length*7+18);height:28;label:modelData;active:lifeMenu.category===modelData
+                         onActivated:lifeMenu.category=modelData
                      }
                  }
              }
-             Text {text:"BEHAVIOUR";color:"#9de3ff";font.pixelSize:14;font.bold:true}
-             Repeater {
-                 model:["music","battery","terminal","cursor","snow","activities","sounds","performance","companion","follow_monitor"]
-                 Rectangle {
-                     required property string modelData
-                     width:menuColumn.width;height:24;radius:5;color:"#404754"
-                     Text {anchors.centerIn:parent;text:parent.modelData+": "+(win.lifeSettings[parent.modelData]?"ON":"OFF");color:"white";font.pixelSize:12}
-                     MouseArea {anchors.fill:parent;onClicked:win.setLife(parent.modelData,!win.lifeSettings[parent.modelData])}
+             Grid {
+                 id: itemGrid
+                 width:parent.width;columns:Math.max(2,Math.min(4,Math.floor(width/95)));spacing:7
+                 Repeater {
+                     model:lifeMenu.shownItems
+                     Rectangle {
+                         required property var modelData
+                         width:(itemGrid.width-(itemGrid.columns-1)*itemGrid.spacing)/itemGrid.columns;height:88;radius:9
+                         property bool equipped:win.lifeSettings.accessory===modelData.key
+                         color:equipped?"#34264f":(tileMouse.containsMouse?"#2b3349":"#20263a")
+                         border.color:equipped?"#b095ff":"#404963";border.width:equipped?2:1
+                         Text {anchors.horizontalCenter:parent.horizontalCenter;y:8;text:parent.modelData.symbol;font.pixelSize:32;color:"#e7ddff"}
+                         Text {anchors.left:parent.left;anchors.right:parent.right;anchors.margins:5;y:57;text:parent.modelData.name;color:"#f1efff";font.pixelSize:11;horizontalAlignment:Text.AlignHCenter;elide:Text.ElideRight}
+                         Text {anchors.right:parent.right;anchors.top:parent.top;anchors.margins:5;visible:parent.equipped;text:"✓";font.pixelSize:14;font.bold:true;color:"#cfbaff"}
+                         MouseArea {id:tileMouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:win.setLife("accessory",parent.modelData.key)}
+                     }
                  }
              }
-             Rectangle {width:menuColumn.width;height:27;radius:5;color:"#404754"
-                 Text {anchors.centerIn:parent;text:"Weather: "+win.lifeSettings.weather;color:"white"}
-                 MouseArea {anchors.fill:parent;onClicked:{var a=["none","rain","cold","sun","auto"];win.setLife("weather",a[(a.indexOf(win.lifeSettings.weather)+1)%a.length])}}
+         }
+     }
+     Flickable {
+         id: settingsScroll
+         x:wardrobeScroll.x;y:wardrobeScroll.y;width:wardrobeScroll.width;height:wardrobeScroll.height
+         visible:lifeMenu.page!=="Wardrobe";clip:true;contentWidth:width;contentHeight:settingsColumn.implicitHeight+2
+         Column {
+             id:settingsColumn;width:settingsScroll.width;spacing:9
+             Text {text:lifeMenu.page==="Displays"?"Monitor preferences":"Behaviour & effects";font.pixelSize:19;font.bold:true;color:"#f4f1ff"}
+             Text {width:parent.width;visible:lifeMenu.page==="Displays";text:"Current display: "+(win.monitorName||"Default");font.pixelSize:13;color:"#b3bcdb";wrapMode:Text.Wrap}
+             Repeater {
+                 model:lifeMenu.toggles.filter(t=>lifeMenu.page==="Displays"?t.key==="follow_monitor":t.key!=="follow_monitor")
+                 Rectangle {
+                     required property var modelData
+                     width:settingsColumn.width;height:66;radius:9;color:"#20263a";border.color:"#3a435b"
+                     Column {
+                         anchors.left:parent.left;anchors.leftMargin:10;anchors.right:toggleTrack.left;anchors.rightMargin:9;anchors.verticalCenter:parent.verticalCenter;spacing:4
+                         Text {width:parent.width;text:parent.parent.modelData.name;color:"#f3f1ff";font.pixelSize:13;font.bold:true;wrapMode:Text.Wrap}
+                         Text {width:parent.width;text:parent.parent.modelData.desc;color:"#a6afca";font.pixelSize:11;wrapMode:Text.Wrap}
+                     }
+                     Rectangle {
+                         id:toggleTrack;anchors.right:parent.right;anchors.rightMargin:12;anchors.verticalCenter:parent.verticalCenter;width:42;height:24;radius:12;color:win.lifeSettings[parent.modelData.key]?"#8060de":"#414b62"
+                         Rectangle {width:18;height:18;radius:9;y:3;x:win.lifeSettings[toggleTrack.parent.modelData.key]?21:3;color:"#f7f3ff";Behavior on x{NumberAnimation{duration:130}}}
+                     }
+                     MouseArea {anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:win.setLife(parent.modelData.key,!win.lifeSettings[parent.modelData.key])}
+                 }
              }
-             Rectangle {width:menuColumn.width;height:30;radius:5;color:"#3a6a82"
-                 Text {anchors.centerIn:parent;text:"Close";color:"white"}
-                 MouseArea {anchors.fill:parent;onClicked:win.menuOpen=false}
+             Rectangle {
+                 visible:lifeMenu.page==="Behaviour";width:parent.width;height:visible?85:0;radius:9;color:"#20263a";border.color:"#3a435b"
+                 Column {
+                     anchors.fill:parent;anchors.margins:10;spacing:8
+                     Text {text:"Weather";color:"#f2efff";font.pixelSize:13;font.bold:true}
+                     Flow {
+                         width:parent.width;spacing:5
+                         Repeater {
+                             model:["none","rain","cold","sun","auto"]
+                             ActionButton {required property string modelData;width:46;height:27;label:modelData;active:win.lifeSettings.weather===modelData;onActivated:win.setLife("weather",modelData)}
+                         }
+                     }
+                 }
              }
          }
      }
