@@ -44,8 +44,7 @@ def fitted(base,layer,key,kind,anchor):
     x=round((62+(x0/S-62)*scale_x+shift_x)*S);y=round((y0/S+shift_y)*S)
     outfit.alpha_composite(crop,(x,y))
     if angle:outfit=outfit.rotate(angle,resample=Image.Resampling.BICUBIC,center=((62+shift_x)*S,(40+shift_y)*S))
-    out=base.copy();out.alpha_composite(outfit.resize((SIZE,SIZE),Image.Resampling.LANCZOS))
-    return out
+    return outfit.resize((SIZE,SIZE),Image.Resampling.LANCZOS)
 
 def dance(im,n):
     # Planted groove: shoulders, flippers and alternating feet move without a whole-body hop.
@@ -73,7 +72,7 @@ def render(root=ROOT):
         if base.size!=(128,128):raise ValueError(f'Unexpected frame size: {p}')
         a=(59.6,47.8) if p.stem.startswith('work-') else beak(base,kind)
         if not a:a={'front':(59.6,47.8),'side':(81,46),'run':(86,49),'jump':(55,50),'fly':(103,61)}[kind]
-        for k,layer in layers.items():fitted(base,layer,k,kind,a).save(art/f'dress-{k}-{p.stem}.png',optimize=True)
+        for k,layer in layers.items():fitted(base,layer,k,kind,a).save(art/f'layer-{k}-{p.stem}.png',optimize=True)
     base=Image.open(frames/'idle0.png').convert('RGBA')
     outfits={k:Image.open(art/f'dress-{k}-idle0.png').convert('RGBA') for k in KEYS}
     for n in range(N):

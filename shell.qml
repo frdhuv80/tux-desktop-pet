@@ -40,7 +40,7 @@ ShellRoot {
      stdout: SplitParser { onRead: data => win.receiveResult(data) }
  }
  // Local optional features: leave the existing physics and sprite sheets intact.
- property var lifeSettings: ({music:true,battery:true,terminal:true,cursor:true,snow:true,activities:true,sounds:false,performance:false,accessory:"none",weather:"none",companion:false,follow_monitor:false,work:true,ocr:true,onboarding_seen:false})
+ property var lifeSettings: ({music:true,battery:true,terminal:true,cursor:true,snow:true,activities:true,sounds:false,performance:false,outfit:{},weather:"none",companion:false,follow_monitor:false,work:true,ocr:true,onboarding_seen:false})
  property bool profileLoaded: false
  property bool musicPlaying: false
  property real musicEpoch: 0
@@ -66,6 +66,7 @@ ShellRoot {
  property int settingsEpoch: 0
  property int pollEpoch: 0
  property string settingsError: ""
+ property var pendingSettings: ({})
  onMenuOpenChanged: if(menuOpen){lifeMenu.page="Wardrobe";lifeMenu.category="All";lifeMenu.guideStep=0;lifeMenu.manualGuide=false}
  property string wardrobeEvent: ""
  property string actualWeather: "none"
@@ -82,14 +83,26 @@ ShellRoot {
  property string companionReaction: ""
  property string lifePath: Qt.resolvedUrl("life.py").toString().replace("file://", "")
  function accessoryFit(key) { return [0,0,128,128] }
- function dressedSource(raw) {
-     var key=lifeSettings.accessory
-     if(["glasses","headphones","hat","cap","crown","scarf","bowtie"].indexOf(key)<0)return raw
+ function slotFor(key) {
+     return ({hat:"head",cap:"head",crown:"head",glasses:"face",scarf:"neck",bowtie:"neck",headphones:"audio"})[key] || ""
+ }
+ function changedOutfit(current,key) {
+     if(key==="none")return {}
+     var slot=slotFor(key)
+     var next=Object.assign({},current)
+     if(slot){if(next[slot]===key)delete next[slot];else next[slot]=key}
+     return next
+ }
+ function outfitLayer(raw,key) {
+     if(!slotFor(key))return ""
      var name=raw.split("/").pop().replace(/\.png$/,"")
      if(/^(?:(?:idle|blink|petlove|v29_chew|v29_sulk|v29_stretch|walk|v29_carry|run|jump|fall|fly)[0-9]+|sleep[01]|(?:work|dance)-[0-9]{2})$/.test(name))
-         return "art/dress-"+key+"-"+name+".png"
-     return raw
+         return "art/layer-"+key+"-"+name+".png"
+     return ""
  }
+ property var outfitOrder: ["neck","face","audio","head"]
+ function chooseAccessory(key) {setLife("outfit",changedOutfit(lifeSettings.outfit,key))}
+ function equipped(key) {return key==="none"?Object.keys(lifeSettings.outfit).length===0:lifeSettings.outfit[slotFor(key)]===key}
  function workSlot(seconds) {
      return seconds>=0 && seconds%180<30
  }
@@ -107,7 +120,7 @@ ShellRoot {
  function applyLife(line) {
      try {
          var d=JSON.parse(line)
-         if(!lifeSet.running && pollEpoch===settingsEpoch)lifeSettings=d.settings
+         if(!lifeSet.running && Object.keys(pendingSettings).length===0 && pollEpoch===settingsEpoch)lifeSettings=d.settings
          actualWeather=d.weather_mode||"none"
          workFocused=!!d.working
          if(workFocused && workEpoch<0)workEpoch=Date.now()
@@ -137,7 +150,7 @@ ShellRoot {
      command: ["python3",win.lifePath]
      stdout: StdioCollector { onStreamFinished: win.applyLife(text) }
  }
- Timer { interval: win.lifeSettings.performance?5000:1500; running:true; repeat:true; triggeredOnStart:true; onTriggered: if(!lifePoll.running && !lifeSet.running){win.pollEpoch=win.settingsEpoch;lifePoll.running=true} }
+ Timer { interval: win.lifeSettings.performance?5000:1500; running:true; repeat:true; triggeredOnStart:true; onTriggered: if(!lifePoll.running && !lifeSet.running && Object.keys(win.pendingSettings).length===0){win.pollEpoch=win.settingsEpoch;lifePoll.running=true} }
  Process { id: lifeSave; command: ["python3",win.lifePath,"mood",String(Math.round(win.mood))] }
  Timer { interval: 10000; repeat:true; running:win.profileLoaded; onTriggered: if(!lifeSave.running)lifeSave.running=true }
  Process {
@@ -146,15 +159,22 @@ ShellRoot {
          win.settingsEpoch++
          if(code!==0)win.settingsError="Could not save settings. Please try again."
          else win.settingsError=""
+         Qt.callLater(win.flushSettings)
      }
  }
  Process { id: lifeSound }
+ function flushSettings() {
+     if(lifeSet.running || !Object.keys(pendingSettings).length)return
+     var changes=pendingSettings;pendingSettings={}
+     lifeSet.command=["python3",lifePath,"patch",JSON.stringify(changes)];lifeSet.running=true
+ }
  function setLife(key,value) {
-     if(lifeSet.running || lifeSettings[key]===value)return
+     if(!profileLoaded || JSON.stringify(lifeSettings[key])===JSON.stringify(value))return
      settingsEpoch++
      settingsError=""
      var copy=Object.assign({},lifeSettings);copy[key]=value;lifeSettings=copy
-     lifeSet.command=["python3",lifePath,"set",key,String(value)];lifeSet.running=true
+     var pending=Object.assign({},pendingSettings);pending[key]=value;pendingSettings=pending
+     flushSettings()
  }
  function playSound(kind) {
      if(lifeSettings.sounds && !lifeSound.running){lifeSound.command=["python3",lifePath,"sound",kind];lifeSound.running=true}
@@ -528,7 +548,16 @@ ShellRoot {
          smooth: false
      }
  }
- Image {id: sprite;visible:!celebration.visible;width:parent.width;height:parent.height;x:win.petWall&&win.petPhase>.25?(win.wallLeft?-32:32):0;y:win.reaction==="win"?-24*Math.abs(Math.sin(win.reactionTime*5)):0;readonly property string rawSource:win.workVisible ? "art/work-"+("0"+(Math.floor(win.workPhase*24)%36)).slice(-2)+".png" : win.dancing&&win.passiveLife() ? "art/dance-"+("0"+(Math.floor(win.dancePhase*24)%48)).slice(-2)+".png" : win.reaction!=="" ? (win.reaction==="win" ? "frames/jump"+[0,1,2,3,4,5][Math.floor(win.reactionTime*9)%6]+".png" : "frames/sleep"+[0,1,2,3,4,3,2,1][Math.floor(win.reactionTime*5)%8]+".png") : win.eat>0 ? "frames/v29_chew"+Math.floor(win.clock*12)%24+".png" : win.carrying&&win.mode!=="climb"&&win.mode!=="jump"&&win.mode!=="fall" ? "frames/v29_carry"+Math.floor(win.clock*12)%24+".png" : win.happy>0&&win.petPhase>.65 ? "frames/petlove"+Math.floor(win.clock*3)%4+".png" : win.happy<=0&&win.mode==="sleep"&&win.age>2 ? "frames/sleep4.png" : win.happy<=0&&win.mode==="sulk" ? "frames/v29_sulk"+Math.floor(win.clock*6)%24+".png" : win.happy<=0&&win.rage<=0&&win.mode==="slide" ? "frames/v29_slide"+Math.floor(win.clock*12)%24+".png" : win.happy<=0&&win.rage<=0&&win.mode==="fan" ? "frames/v29_fan"+Math.floor(win.clock*12)%24+".png" : win.happy<=0&&win.mode==="look" ? "frames/blink"+Math.floor(win.clock*3)%4+".png" : win.happy<=0&&win.mode==="wake"&&win.age>.65 ? "frames/v29_stretch"+Math.floor(win.clock*12)%24+".png" : win.happy>0 && win.petPhase>.65 ? "frames/petlove"+Math.floor(win.clock*4)%4+".png" : win.happy>0 && win.petPhase>.25 ? "frames/sleep"+Math.max(0,2-Math.floor((win.petPhase-.25)*8))+".png" : "frames/"+win.anim+(win.anim==="run"?[0,1,2,4,5,6][win.idx%6]:Math.min(win.idx,(win.counts[win.anim]||1)-1))+".png";source:win.dressedSource(rawSource);mirror:win.workVisible||win.dancing&&win.passiveLife()?false:win.happy>0&&win.petPhase>.25?false:win.anim==="climb"?!win.wallLeft:win.leftward&&win.anim!=="idle"&&win.anim!=="sleep";fillMode:Image.PreserveAspectFit;smooth:true;cache:true;rotation:win.dancing&&win.passiveLife()?0:win.eat>0?1.2*Math.sin(win.clock*5):win.sulk>0&&win.mode==="sulk"&&win.happy<=0?(win.leftward?-7:7):0;Behavior on rotation {NumberAnimation{duration:140}} transform:Scale{origin.x:64;origin.y:112;yScale:win.dancing&&win.passiveLife()?1:win.mode==="crouch"?.83:win.mode==="wake"&&win.age>.65?1+.035*Math.sin((win.age-.65)*3):1;Behavior on yScale{NumberAnimation{duration:150}}}}
+ Image {id: sprite;visible:!celebration.visible;width:parent.width;height:parent.height;x:win.petWall&&win.petPhase>.25?(win.wallLeft?-32:32):0;y:win.reaction==="win"?-24*Math.abs(Math.sin(win.reactionTime*5)):0;readonly property string rawSource:win.workVisible ? "art/work-"+("0"+(Math.floor(win.workPhase*24)%36)).slice(-2)+".png" : win.dancing&&win.passiveLife() ? "art/dance-"+("0"+(Math.floor(win.dancePhase*24)%48)).slice(-2)+".png" : win.reaction!=="" ? (win.reaction==="win" ? "frames/jump"+[0,1,2,3,4,5][Math.floor(win.reactionTime*9)%6]+".png" : "frames/sleep"+[0,1,2,3,4,3,2,1][Math.floor(win.reactionTime*5)%8]+".png") : win.eat>0 ? "frames/v29_chew"+Math.floor(win.clock*12)%24+".png" : win.carrying&&win.mode!=="climb"&&win.mode!=="jump"&&win.mode!=="fall" ? "frames/v29_carry"+Math.floor(win.clock*12)%24+".png" : win.happy>0&&win.petPhase>.65 ? "frames/petlove"+Math.floor(win.clock*3)%4+".png" : win.happy<=0&&win.mode==="sleep"&&win.age>2 ? "frames/sleep4.png" : win.happy<=0&&win.mode==="sulk" ? "frames/v29_sulk"+Math.floor(win.clock*6)%24+".png" : win.happy<=0&&win.rage<=0&&win.mode==="slide" ? "frames/v29_slide"+Math.floor(win.clock*12)%24+".png" : win.happy<=0&&win.rage<=0&&win.mode==="fan" ? "frames/v29_fan"+Math.floor(win.clock*12)%24+".png" : win.happy<=0&&win.mode==="look" ? "frames/blink"+Math.floor(win.clock*3)%4+".png" : win.happy<=0&&win.mode==="wake"&&win.age>.65 ? "frames/v29_stretch"+Math.floor(win.clock*12)%24+".png" : win.happy>0 && win.petPhase>.65 ? "frames/petlove"+Math.floor(win.clock*4)%4+".png" : win.happy>0 && win.petPhase>.25 ? "frames/sleep"+Math.max(0,2-Math.floor((win.petPhase-.25)*8))+".png" : "frames/"+win.anim+(win.anim==="run"?[0,1,2,4,5,6][win.idx%6]:Math.min(win.idx,(win.counts[win.anim]||1)-1))+".png";source:rawSource;mirror:win.workVisible||win.dancing&&win.passiveLife()?false:win.happy>0&&win.petPhase>.25?false:win.anim==="climb"?!win.wallLeft:win.leftward&&win.anim!=="idle"&&win.anim!=="sleep";fillMode:Image.PreserveAspectFit;smooth:true;cache:true;rotation:win.dancing&&win.passiveLife()?0:win.eat>0?1.2*Math.sin(win.clock*5):win.sulk>0&&win.mode==="sulk"&&win.happy<=0?(win.leftward?-7:7):0;Behavior on rotation {NumberAnimation{duration:140}} transform:Scale{origin.x:64;origin.y:112;yScale:win.dancing&&win.passiveLife()?1:win.mode==="crouch"?.83:win.mode==="wake"&&win.age>.65?1+.035*Math.sin((win.age-.65)*3):1;Behavior on yScale{NumberAnimation{duration:150}}}
+     Repeater {
+         model:win.outfitOrder
+         Image {
+             required property string modelData
+             anchors.fill:parent;source:win.outfitLayer(sprite.rawSource,win.lifeSettings.outfit[modelData])
+             visible:source.toString()!=="";mirror:sprite.mirror;fillMode:Image.PreserveAspectFit;smooth:true;cache:true
+         }
+     }
+ }
  Image {visible:win.carrying;source:"frames/v29_ball.png";width:23;height:23;smooth:true;x:win.leftward?35:78;y:49+.6*Math.sin(win.clock*6);rotation:1.5*Math.sin(win.clock*6)}
  Image {visible:win.eat>0;source:"frames/v29_fish.png";width:26;height:26;smooth:true;x:win.leftward?35:78;y:49;opacity:Math.min(1,win.eat*2);scale:Math.min(1,Math.ceil(win.eat/.8)/4)*(1+.025*Math.sin(win.clock*7));rotation:3*Math.sin(win.clock*7)}
  Repeater {model:3;Text {required property int index;visible:win.mode==="sleep"&&win.happy<=0&&win.age>2;text:"Z";color:"#d9e7ff";font.pixelSize:14+index*4;property real drift:(win.clock*.4+index/3)%1;x:80+drift*25;y:25-drift*45;opacity:Math.sin(drift*Math.PI)}}
@@ -660,14 +689,18 @@ ShellRoot {
                  Item {
                      id: petPreview
                      width:Math.min(164,parent.width*.48);height:164;anchors.left:parent.left;anchors.leftMargin:12;anchors.verticalCenter:parent.verticalCenter
-                     Image {anchors.fill:parent;source:win.dressedSource("frames/idle0.png");fillMode:Image.PreserveAspectFit;smooth:true}
+                     Image {anchors.fill:parent;source:"frames/idle0.png";fillMode:Image.PreserveAspectFit;smooth:true}
+                     Repeater {
+                         model:win.outfitOrder
+                         Image {required property string modelData;anchors.fill:parent;source:win.outfitLayer("frames/idle0.png",win.lifeSettings.outfit[modelData]);fillMode:Image.PreserveAspectFit;smooth:true;visible:source.toString()!==""}
+                     }
                  }
                  Column {
                      anchors.left:petPreview.right;anchors.right:parent.right;anchors.margins:14;anchors.verticalCenter:parent.verticalCenter;spacing:8
                      Text {width:parent.width;text:"YOUR TUX";font.pixelSize:11;font.bold:true;color:"#b1a0ff"}
-                     Text {width:parent.width;text:lifeMenu.itemName(win.lifeSettings.accessory);font.pixelSize:20;font.bold:true;color:"#f5f1ff";wrapMode:Text.Wrap}
-                     Text {width:parent.width;text:win.settingsError!==""?win.settingsError:lifeSet.running?"Saving...":"One item at a time · auto-saved";font.pixelSize:12;color:"#a9b1cd";wrapMode:Text.Wrap}
-                     ActionButton {width:Math.min(120,parent.width);height:34;label:"Remove item";onActivated:win.setLife("accessory","none")}
+                     Text {width:parent.width;text:win.outfitOrder.filter(s=>!!win.lifeSettings.outfit[s]).map(s=>lifeMenu.itemName(win.lifeSettings.outfit[s])).join(" + ")||"None";font.pixelSize:16;font.bold:true;color:"#f5f1ff";wrapMode:Text.Wrap}
+                     Text {width:parent.width;text:win.settingsError!==""?win.settingsError:lifeSet.running||Object.keys(win.pendingSettings).length?"Saving...":"One per slot · auto-saved";font.pixelSize:12;color:"#a9b1cd";wrapMode:Text.Wrap}
+                     ActionButton {width:Math.min(120,parent.width);height:34;label:"Clear outfit";onActivated:win.chooseAccessory("none")}
                  }
              }
              Text {text:"Accessories";font.pixelSize:17;font.bold:true;color:"#f3f2ff"}
@@ -690,14 +723,17 @@ ShellRoot {
                      Rectangle {
                          required property var modelData
                          width:(itemGrid.width-(itemGrid.columns-1)*itemGrid.spacing)/itemGrid.columns;height:88;radius:9
-                         property bool equipped:win.lifeSettings.accessory===modelData.key
+                         property bool equipped:win.equipped(modelData.key)
                          color:equipped?"#34264f":(tileMouse.containsMouse?"#2b3349":"#20263a")
                          border.color:equipped?"#b095ff":"#404963";border.width:equipped?2:1
-                         Image {anchors.horizontalCenter:parent.horizontalCenter;y:5;width:49;height:49;source:parent.modelData.key==="none"?"":"art/"+parent.modelData.key+".png";fillMode:Image.PreserveAspectFit}
-                         Text {anchors.horizontalCenter:parent.horizontalCenter;y:10;visible:parent.modelData.key==="none";text:"×";font.pixelSize:30;color:"#e7ddff"}
+                         Item {
+                             anchors.horizontalCenter:parent.horizontalCenter;y:3;width:54;height:54
+                             Image {anchors.fill:parent;source:"frames/idle0.png";fillMode:Image.PreserveAspectFit}
+                             Image {anchors.fill:parent;source:win.outfitLayer("frames/idle0.png",parent.parent.modelData.key);fillMode:Image.PreserveAspectFit;visible:source.toString()!==""}
+                         }
                          Text {anchors.left:parent.left;anchors.right:parent.right;anchors.margins:5;y:57;text:parent.modelData.name;color:"#f1efff";font.pixelSize:11;horizontalAlignment:Text.AlignHCenter;elide:Text.ElideRight}
                          Text {anchors.right:parent.right;anchors.top:parent.top;anchors.margins:5;visible:parent.equipped;text:"✓";font.pixelSize:14;font.bold:true;color:"#cfbaff"}
-                         MouseArea {id:tileMouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:win.setLife("accessory",parent.modelData.key)}
+                         MouseArea {id:tileMouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:win.chooseAccessory(parent.modelData.key)}
                      }
                  }
              }
@@ -758,7 +794,7 @@ ShellRoot {
                      Text {text:"QUICK START  •  "+(lifeMenu.guideStep+1)+" / 3";color:"#b6a3ff";font.pixelSize:12;font.bold:true}
                      Image {anchors.horizontalCenter:parent.horizontalCenter;width:112;height:112;source:"frames/idle0.png";fillMode:Image.PreserveAspectFit}
                      Text {width:parent.width;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;color:"#f5f2ff";font.pixelSize:22;font.bold:true;text:["Welcome to Tux!","Dress your penguin","Make it yours"][lifeMenu.guideStep]}
-                     Text {width:parent.width;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;color:"#c5cce1";font.pixelSize:14;text:["Open the wardrobe with Super + Alt + A (after adding the binding), or middle-click Tux.","Pick one accessory. Selecting another replaces the old one. Use None or Remove item to undress Tux.","Behaviour controls music, working, food reminders and local game OCR. You can switch OCR off at any time."][lifeMenu.guideStep]}
+                     Text {width:parent.width;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;color:"#c5cce1";font.pixelSize:14;text:["Open the wardrobe with Super + Alt + A (after adding the binding), or middle-click Tux.","Mix headwear, glasses, neckwear and headphones. One per slot. Tap an equipped item to remove it; Clear outfit removes everything.","Behaviour controls music, working, food reminders and local game OCR. You can switch OCR off at any time."][lifeMenu.guideStep]}
                      Row {
                          anchors.horizontalCenter:parent.horizontalCenter;spacing:10
                          ActionButton {width:85;height:36;label:"Skip";onActivated:lifeMenu.finishGuide()}

@@ -79,7 +79,7 @@ try:
                  if re.fullmatch(r'(?:(?:idle|blink|petlove|v29_chew|v29_sulk|v29_stretch|walk|v29_carry|run|jump|fall|fly)[0-9]+|sleep[01]|work-[0-9]{2})', p.stem)]
         dances = [f'dance-{n:02}' for n in range(48)]
         expected = [f'{name}.png' for name in dances] + [
-            f'dress-{key}-{name}.png' for key in ('glasses','headphones','hat','cap','crown','scarf','bowtie')
+            f'layer-{key}-{name}.png' for key in ('glasses','headphones','hat','cap','crown','scarf','bowtie')
             for name in names+dances]
         if not all((art / name).is_file() for name in expected):
             import subprocess

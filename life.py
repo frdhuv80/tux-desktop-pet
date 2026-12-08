@@ -8,16 +8,32 @@ import subprocess
 import tempfile
 import time
 import math
+import fcntl
 import urllib.request
 import urllib.parse
 
 CONFIG = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home()/'.config')/'tux-desktop-pet'
 RUNTIME = Path(os.environ.get('XDG_RUNTIME_DIR') or (CONFIG/'runtime'))
 DEFAULTS = dict(music=True, battery=True, terminal=True, cursor=True, snow=True,
-                activities=True, sounds=False, performance=False, accessory='none', weather='none', companion=False,
+                activities=True, sounds=False, performance=False, outfit={}, weather='none', companion=False,
                 follow_monitor=False, work=True, ocr=True, onboarding_seen=False, weather_lat='', weather_lon='')
 ACCESSORIES = ('none','glasses','headphones','hat','scarf','crown','bowtie','cap')
 WEATHER = ('none','rain','cold','sun','auto')
+SLOTS = {'head': ('hat','cap','crown'), 'face': ('glasses',),
+         'neck': ('scarf','bowtie'), 'audio': ('headphones',)}
+def normalize_outfit(value):
+    if not isinstance(value,dict):return {}
+    return {slot:item for slot,choices in SLOTS.items()
+            if isinstance((item:=value.get(slot)),str) and item in choices}
+def item_slot(item):
+    return next((slot for slot,choices in SLOTS.items() if item in choices),None)
+def replace_item(outfit,item):
+    result=normalize_outfit(outfit)
+    if item=='none':return {}
+    slot=item_slot(item)
+    if not slot:raise ValueError('invalid accessory')
+    result[slot]=item
+    return result
 
 def load_settings():
     try:
@@ -30,12 +46,14 @@ def load_settings():
     for key,value in raw.items():
         if key in DEFAULTS and isinstance(DEFAULTS[key],bool) and type(value) is bool:
             result[key]=value
-        elif key=='accessory' and isinstance(value,str) and value in ACCESSORIES:
-            result[key]=value
+        elif key=='outfit':
+            result[key]=normalize_outfit(value)
         elif key=='weather' and value in WEATHER:
             result[key]=value
         elif key in ('weather_lat','weather_lon') and isinstance(value,str):
             result[key]=value
+    if 'outfit' not in raw and isinstance(raw.get('accessory'),str) and raw['accessory'] in ACCESSORIES:
+        result['outfit']=replace_item({},raw['accessory'])
     return result
 
 def atomic_json(path,data):
@@ -48,6 +66,32 @@ def atomic_json(path,data):
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
+
+def update_settings(changes):
+    if not isinstance(changes,dict):raise ValueError('expected object')
+    CONFIG.mkdir(mode=0o700,parents=True,exist_ok=True)
+    with (CONFIG/'life.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        settings=load_settings()
+        for key,value in changes.items():
+            if key=='accessory':
+                settings['outfit']=replace_item(settings['outfit'],value)
+                continue
+            if key not in DEFAULTS:raise ValueError('unknown setting')
+            if isinstance(DEFAULTS[key],bool):
+                if type(value) is not bool:raise ValueError('expected boolean')
+            elif key=='outfit':
+                if not isinstance(value,dict) or normalize_outfit(value)!=value:raise ValueError('invalid outfit slots')
+                value=normalize_outfit(value)
+            elif key in ('weather_lat','weather_lon'):
+                if not isinstance(value,str):raise ValueError('expected coordinates')
+                if value:
+                    n=float(value)
+                    if not math.isfinite(n) or abs(n)>(90 if key=='weather_lat' else 180):raise ValueError('invalid coordinates')
+            elif key=='weather' and value not in WEATHER:raise ValueError('invalid weather')
+            settings[key]=value
+        atomic_json(CONFIG/'life.json',settings)
+        return settings
 
 def read_text(path,default=''):
     try:
@@ -185,7 +229,8 @@ def main():
     p=argparse.ArgumentParser()
     sub=p.add_subparsers(dest='action')
     term=sub.add_parser('terminal');term.add_argument('status',type=int)
-    setp=sub.add_parser('set');setp.add_argument('key',choices=DEFAULTS);setp.add_argument('value')
+    setp=sub.add_parser('set');setp.add_argument('key',choices=tuple(DEFAULTS)+('accessory',));setp.add_argument('value')
+    patchp=sub.add_parser('patch');patchp.add_argument('json_changes')
     profile=sub.add_parser('mood');profile.add_argument('value',type=int)
     snd=sub.add_parser('sound');snd.add_argument('kind',choices=('win','loss','pet'))
     sub.add_parser('wardrobe')
@@ -195,21 +240,19 @@ def main():
     elif args.action=='terminal':
         if load_settings()['terminal']:
             atomic_json(RUNTIME/'tux-terminal-event.json',{'kind':'win' if args.status==0 else 'loss','id':str(time.time_ns()),'time':time.time()})
-    elif args.action=='set':
-        settings=load_settings()
-        key,value=args.key,args.value
-        if isinstance(DEFAULTS[key],bool):
-            if value not in ('true','false'):p.error('expected true or false')
-            value=value=='true'
-        elif key in ('weather_lat','weather_lon'):
-            try:
-                n=float(value)
-                if not math.isfinite(n) or abs(n)>(90 if key=='weather_lat' else 180):raise ValueError()
-            except ValueError:p.error('invalid coordinates')
-        elif value not in (ACCESSORIES if key=='accessory' else WEATHER):
-            p.error('invalid choice')
-        settings[key]=value
-        atomic_json(CONFIG/'life.json',settings)
+    elif args.action in ('set','patch'):
+        try:
+            if args.action=='patch':
+                changes=json.loads(args.json_changes)
+            else:
+                key,value=args.key,args.value
+                if key in DEFAULTS and isinstance(DEFAULTS[key],bool):
+                    if value not in ('true','false'):raise ValueError('expected true or false')
+                    value=value=='true'
+                elif key=='outfit':value=json.loads(value)
+                changes={key:value}
+            update_settings(changes)
+        except (ValueError,TypeError,OSError) as exc:p.error(str(exc))
     elif args.action=='mood':
         atomic_json(CONFIG/'life-profile.json',{'mood':max(-10,min(10,args.value))})
     elif args.action=='sound':

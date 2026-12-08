@@ -11,7 +11,7 @@ with tempfile.TemporaryDirectory() as d:
         assert life.load_settings()==life.DEFAULTS
         life.atomic_json(root/'life.json',{'music':False,'sounds':'yes','weather':'rain','accessory':'invalid'})
         cfg=life.load_settings()
-        assert not cfg['music'] and not cfg['sounds'] and cfg['weather']=='rain' and cfg['accessory']=='none'
+        assert not cfg['music'] and not cfg['sounds'] and cfg['weather']=='rain' and cfg['outfit']=={}
         life.atomic_json(root/'life-profile.json',{'mood':100})
         assert life.read_profile()==10
         life.atomic_json(root/'tux-terminal-event.json',{'kind':'loss','id':'x','time':life.time.time()})
@@ -82,10 +82,29 @@ with tempfile.TemporaryDirectory() as d:
             with patch.object(sys,'argv',['life.py','set',key,value]):
                 life.main()
         settings=life.load_settings()
-        assert settings['accessory']=='bowtie'
+        assert settings['outfit']=={'head':'crown','neck':'bowtie'}
         assert settings['onboarding_seen'] and not settings['ocr']
         with patch.object(sys,'argv',['life.py','set','accessory','none']):life.main()
-        assert life.load_settings()['accessory']=='none'
+        assert life.load_settings()['outfit']=={}
         life.atomic_json(root/'life.json',{'accessory':['crown','scarf','bowtie']})
-        assert life.load_settings()['accessory']=='none'
-print('OK: single accessory, replacement, removal, onboarding persistence and OCR preferences')
+        assert life.load_settings()['outfit']=={}
+print('OK: exclusive slots, replacement, removal, onboarding persistence and OCR preferences')
+
+with tempfile.TemporaryDirectory() as d:
+    root=Path(d)
+    with patch.object(life,'CONFIG',root):
+        life.atomic_json(root/'life.json',{'accessory':'crown'})
+        assert life.load_settings()['outfit']=={'head':'crown'}
+        combo={'head':'crown','face':'glasses','neck':'scarf','audio':'headphones'}
+        life.update_settings({'outfit':combo,'music':False})
+        assert life.load_settings()['outfit']==combo
+        life.update_settings({'accessory':'bowtie'})
+        assert life.load_settings()['outfit']==dict(combo,neck='bowtie')
+        try:life.update_settings({'outfit':{'head':['cap','crown']}})
+        except ValueError:pass
+        else:raise AssertionError('invalid outfit accepted')
+        assert life.load_settings()['outfit']==dict(combo,neck='bowtie')
+        life.update_settings({'outfit':{}})
+        assert life.load_settings()['outfit']=={}
+        assert not life.load_settings()['music']
+print('OK: old settings migration, simultaneous accessories, conflicts, invalid values, atomic patch')

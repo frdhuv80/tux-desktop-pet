@@ -51,15 +51,22 @@ for(let offset=0;offset<360;offset++){
 }
 console.log('OK: work animation limited to 30 seconds per 180-second window');
 
-const dressed=qml.match(/function dressedSource\(raw\) \{[\s\S]*?\n \}/)[0];
-const wear=vm.createContext({lifeSettings:{accessory:'crown'}});
-vm.runInContext(dressed,wear);
-for(const n of ['idle0','walk0','walk6','run3','jump2','fly4','v29_carry23','work-12','dance-47']) {
-    assert.equal(wear.dressedSource('frames/'+n+'.png'),'art/dress-crown-'+n+'.png');
+
+const wear=vm.createContext({});
+for(const name of ['slotFor','changedOutfit','outfitLayer']){
+    const match=qml.match(new RegExp('function '+name+'\\([^)]*\\) \\{[\\s\\S]*?\\n \\}'));
+    assert(match,name);vm.runInContext(match[0],wear);
 }
-for(const n of ['sleep4','climb2','v29_slide2','v29_fan0','laugh-30'])assert.equal(wear.dressedSource('frames/'+n+'.png'),'frames/'+n+'.png');
-wear.lifeSettings.accessory='none';
-assert.equal(wear.dressedSource('frames/walk0.png'),'frames/walk0.png');
-wear.lifeSettings.accessory='scarf';
-assert.equal(wear.dressedSource('frames/walk0.png'),'art/dress-scarf-walk0.png');
-console.log('OK: movement wardrobe selection, replacement and safe pose fallback');
+const pick=(o,k)=>JSON.parse(JSON.stringify(wear.changedOutfit(o,k)));
+let outfit={};
+for(const k of ['crown','glasses','scarf','headphones'])outfit=pick(outfit,k);
+assert.deepEqual(outfit,{head:'crown',face:'glasses',neck:'scarf',audio:'headphones'});
+outfit=pick(outfit,'cap');assert.deepEqual(outfit,{head:'cap',face:'glasses',neck:'scarf',audio:'headphones'});
+outfit=pick(outfit,'scarf');assert(!outfit.neck);
+assert.deepEqual(pick(outfit,'none'),{});
+for(const n of ['idle0','walk0','walk6','run3','jump2','fly4','v29_carry23','work-12','dance-47']){
+    for(const key of ['crown','glasses','scarf'])assert.equal(wear.outfitLayer('frames/'+n+'.png',key),'art/layer-'+key+'-'+n+'.png');
+}
+for(const n of ['sleep4','climb2','v29_slide2','v29_fan0','laugh-30'])assert.equal(wear.outfitLayer('frames/'+n+'.png','crown'),'');
+assert.equal(wear.outfitLayer('frames/walk0.png',undefined),'');
+console.log('OK: independent slots, toggling, movement layers and fallback');
