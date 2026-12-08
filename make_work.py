@@ -28,7 +28,7 @@ def render(root=ROOT):
                 x=48+col*4.2-row;y=81+row*3.2
                 d.rounded_rectangle(box((x,y,x+3.1,y+1.8)),radius=S//2,fill='#141923')
         # Rotate original flipper pixels at the shoulders, alternating taps.
-        l=math.sin(t*3);r=math.sin(t*3+math.pi)
+        l=math.sin(t*3)*(.82+.18*math.cos(t));r=math.sin(t*3+math.pi)*(.82+.18*math.sin(t))
         for part,angle,pivot in [(left,28+9*l,(49,60)),(right,-26-9*r,(78,60))]:
             moved=part.rotate(angle,Image.Resampling.BICUBIC,center=(pivot[0]*S,pivot[1]*S))
             out.alpha_composite(moved)
