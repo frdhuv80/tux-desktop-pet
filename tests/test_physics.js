@@ -34,3 +34,10 @@ assert(qml.includes('rotation:win.spinAngle+'));
 assert(qml.includes('mirror:sprite.mirror'));
 assert(qml.includes('if(mode==="land"){if(age<.22)return;state("idle")'));
 console.log('OK: shell uses fixed timestep, coherent window contact, synchronized clothing transform and bounded landing state');
+
+assert.equal(m.footOffset('frames/v29_slide0.png',true),7);
+assert.equal(m.footOffset('frames/v29_sulk0.png',true),-7);
+assert.equal(m.rotationContactOffset('frames/fall2.png',90,false,100),0);
+assert(Number.isFinite(m.rotationContactOffset('frames/fall2.png',179,true,0)));
+assert(qml.includes('Math.abs(py-surface())<.5 && Math.abs(vy)<.5'));
+console.log('OK: stable grounded contact and rigid-rotation support correction');

@@ -69,7 +69,7 @@ def adapt(source,modern):
      if(testScenario==="walk" || testScenario==="jitter"){mode="walk";vx=65}
      if(testScenario==="run"){mode="run";vx=240}
      if(testScenario==="jump"){mode="jump";vy=-430;vx=115}
-     if(testScenario==="tumble"){mode="jump";px=55;py=floorY-80;vx=500;vy=-300;thrown=true;detachCooldown=1.2}
+     if(testScenario==="tumble" || testScenario==="throwLeft" || testScenario==="wallImpact"){mode="jump";px=testScenario==="throwLeft"?650:55;py=floorY-80;vx=testScenario==="throwLeft"?-380:testScenario==="wallImpact"?500:380;vy=-300;leftward=vx<0;thrown=true;detachCooldown=1.2;sulk=5}
      if(testScenario==="platform"){platforms=[{id:"test",x:35,y:245,w:600}];platformId="test";px=45;py=surface();mode="walk";vx=65}
      if(testScenario==="ball"){toyKind="ball";carrying=true;cursorValid=true;cursorX=px+90;cursorY=py-42;pickupDelay=0}
      if(testScenario==="fish"){toyKind="fish";toyHeld=true;toyX=px+90;toyY=py-42;pickupDelay=0}
@@ -88,7 +88,7 @@ def log(mode,ctx,message):
     print(message,file=sys.stderr)
 qInstallMessageHandler(log)
 app=QGuiApplication([])
-scenes={"walk":(1.8,40),"run":(1.45,40),"jump":(1.45,40),"tumble":(2.65,40),"platform":(1.6,40),"jitter":(1.8,40),"ball":(1.65,40),"fish":(1.65,40),"laser":(1.2,40)}
+scenes={"walk":(1.8,40),"run":(1.45,40),"jump":(1.45,40),"tumble":(2.65,40),"throwLeft":(2.65,40),"wallImpact":(2.2,40),"platform":(1.6,40),"jitter":(1.8,40),"ball":(1.65,40),"fish":(1.65,40),"laser":(1.2,40)}
 all_stats={}
 for scene,(seconds,period) in scenes.items():
     halves=[]
@@ -111,23 +111,31 @@ for scene,(seconds,period) in scenes.items():
             pic=Image.frombytes("RGBA",(im.width(),im.height()),bytes(buf)).convert("RGB")
             frames.append(pic);durations.append(dt)
             trace.append({k:obj.property(k) for k in ("px","py","vx","vy","mode","carrying","toyKind","reaction")})
+            if modern:trace[-1]["spinAngle"]=obj.property("spinAngle")
             elapsed+=dt
         all_stats[scene+"-"+label]=trace
         if modern:
             assert all(0<=r["py"]<=obj.property("floorY")+1 for r in trace),scene
             if scene=="platform":assert all(abs(r["py"]-133)<1 for r in trace),trace[-1]
             if scene=="jitter":assert abs(trace[-1]["px"]-(55+65*elapsed/1000))<1.1,trace[-1]
-            if scene=="tumble":assert not obj.property("thrown"),trace[-1]
-            if scene in ("ball","fish"):assert obj.property("toyKind")=="",(scene,trace[-1])
+            if scene in ("tumble","throwLeft"):
+                assert not obj.property("thrown") and obj.property("rage")<=0,trace[-1]
+                assert any(r["mode"]=="land" for r in trace),scene
+                assert max(abs(r["spinAngle"]) for r in trace)>360,scene
+                assert abs(trace[-1]["spinAngle"])<.1 and abs(trace[-1]["vy"])<.5,trace[-1]
+            if scene=="wallImpact":assert any(r["mode"]=="rage" for r in trace),scene
+            if scene in ("ball","fish"):
+                assert obj.property("toyKind")=="",(scene,trace[-1])
+                assert abs(trace[-1]["vy"])<.5 and abs(trace[-1]["py"]-obj.property("floorY"))<.5,(scene,trace[-1])
         halves.append((frames,durations));view.close();view.deleteLater();QTest.qWait(20);path.unlink()
     combined=[]
     for i,(a,b) in enumerate(zip(halves[0][0],halves[1][0])):
-        # Downsample only the screenshot's viewport presentation, never the source sprites.
-        crop=(0,0,820,460)
-        sheet=Image.new("RGB",(820,260),"#1d2124")
-        sheet.paste(a.crop(crop).resize((410,230),Image.Resampling.NEAREST),(0,28))
-        sheet.paste(b.crop(crop).resize((410,230),Image.Resampling.NEAREST),(410,28))
-        draw=ImageDraw.Draw(sheet);draw.text((8,8),"BEFORE  /  "+scene,fill="white");draw.text((418,8),"AFTER  /  "+scene,fill="white")
+        # Crop empty space; keep actual rendered sprites at 1:1.
+        crop={"walk":(0,300,350,460),"jitter":(0,300,350,460),"run":(0,295,570,460),"jump":(0,175,350,460),"platform":(0,110,350,270),"ball":(0,170,350,460),"fish":(0,170,350,460)}.get(scene,(0,0,820,460))
+        w,h=crop[2]-crop[0],crop[3]-crop[1]
+        sheet=Image.new("RGB",(2*w,h+28),"#1d2124")
+        sheet.paste(a.crop(crop),(0,28));sheet.paste(b.crop(crop),(w,28))
+        draw=ImageDraw.Draw(sheet);draw.text((8,8),"BEFORE  /  "+scene,fill="white");draw.text((w+8,8),"AFTER  /  "+scene,fill="white")
         combined.append(sheet)
     combined[0].save(out/(scene+".gif"),save_all=True,append_images=combined[1:],duration=halves[1][1],loop=0,disposal=2)
     print("OK: real Qt scene",scene)
