@@ -5,7 +5,7 @@ import QtQuick
 ShellRoot {
  PanelWindow {
  id: win
- screen: Quickshell.screens.find(s => s.name === "HDMI-A-1") || Quickshell.screens[0]
+ screen: Quickshell.screens.find(s => s.name === win.monitorName) || Quickshell.screens.find(s => s.name === "HDMI-A-1") || Quickshell.screens[0]
  anchors { top: true; bottom: true; left: true; right: true }
  exclusionMode: ExclusionMode.Ignore
  WlrLayershell.layer: WlrLayer.Overlay
@@ -57,6 +57,14 @@ ShellRoot {
  property real snowTargetX: 0
  property real snowTargetY: 0
  property bool menuOpen: false
+ property string wardrobeEvent: ""
+ property string actualWeather: "none"
+ property string monitorName: ""
+ property real companionX: 0
+ property bool companionLeft: false
+ property real companionY: 0
+ property real companionPhase: 0
+ property string companionAction: "walk"
  property string lifePath: Qt.resolvedUrl("life.py").toString().replace("file://", "")
  function danceSlot(seconds) {
      if(seconds<0)return false
@@ -73,6 +81,11 @@ ShellRoot {
      try {
          var d=JSON.parse(line)
          lifeSettings=d.settings
+         actualWeather=d.weather_mode||"none"
+         if(d.wardrobe && d.wardrobe!==wardrobeEvent){
+             wardrobeEvent=d.wardrobe
+             if(Date.now()-profileLoadedAt>1500)menuOpen=true
+         }
          var justCharged=!batteryCharging && d.battery.charging && batteryLevel>=0
          batteryLevel=d.battery.level
          batteryCharging=d.battery.charging
@@ -106,6 +119,16 @@ ShellRoot {
  }
  function playSound(kind) {
      if(lifeSettings.sounds && !lifeSound.running){lifeSound.command=["python3",lifePath,"sound",kind];lifeSound.running=true}
+ }
+ function companionStep(dt) {
+     if(!lifeSettings.companion)return
+     companionPhase+=dt
+     var target=Math.max(0,Math.min(rightX,px+(leftward?155:-155)))
+     var delta=target-companionX
+     companionLeft=delta<0
+     if(Math.abs(delta)>18){companionAction="walk";companionX+=Math.sign(delta)*Math.min(Math.abs(delta),80*dt)}
+     else companionAction=(mode==="sleep"?"sleep":(Math.floor(companionPhase/8)%2?"idle":"look"))
+     companionY=floorY
  }
  function lifeStep(dt) {
      dancing=musicPlaying && lifeSettings.music && !lifeSettings.performance
@@ -177,7 +200,13 @@ ShellRoot {
  function grounded(){return Math.abs(py-surface())<2 && vy>=0}
  function choosePlatform(){var best=null;var score=1e9;for(var i=0;i<platforms.length;i++){var w=platforms[i];var edge=wallLeft?w.x:w.x+w.w;var dist=Math.abs(edge-(wallLeft?0:width));if(w.y<100||w.y>floorY+90||dist>850)continue;var v=dist+Math.abs(w.y-100-py);if(v<score){score=v;best=w}}return best}
 
- Process { id: world; command: ["python3", Qt.resolvedUrl("toy.py").toString().replace("file://", "")]; stdout: StdioCollector { onStreamFinished: { try { var d=JSON.parse(text); if(d.windows){win.platforms=d.windows;win.cursorValid=true;win.cursorX=d.x;win.cursorY=d.y; if(d.toy&&String(d.toy.id)!==win.toyId){win.toyId=String(d.toy.id);win.reach="";win.toyKind=d.toy.kind;win.toyX=Math.max(15,Math.min(win.width-15,d.toy.x-d.ox));win.toyY=Math.max(15,Math.min(win.floorY+90,d.toy.y-d.oy));win.toyVy=0;win.toyVx=d.toy.kind==="ball"?(d.toy.x-d.ox>win.width/2?-260:260):0;win.toyAge=0;win.huntAttempts=0;win.huntAnchorX=-9999;win.toyHeld=false;win.pickupDelay=.4;win.carrying=false;win.quiet=0;if(win.mode==="sleep")win.state("wake")}} } catch(e){} } } }
+ Process { id: world; command: ["python3", Qt.resolvedUrl("toy.py").toString().replace("file://", ""), "--world", win.lifeSettings.follow_monitor && win.passiveLife() && !win.menuOpen ? "follow" : (win.monitorName || "default")]; stdout: StdioCollector { onStreamFinished: { try { var d=JSON.parse(text); if(d.windows){
+ if(d.monitor && d.monitor!==win.monitorName && (!win.monitorName || (win.lifeSettings.follow_monitor && win.passiveLife() && !win.menuOpen))){
+     if(win.monitorName){win.platformId="";win.vx=0;win.vy=0;win.ready=false;win.px=100}
+     win.monitorName=d.monitor
+ } 
+ if(d.monitor && win.monitorName!==d.monitor)return
+ win.platforms=d.windows;win.cursorValid=true;win.cursorX=d.x;win.cursorY=d.y; if(d.toy&&String(d.toy.id)!==win.toyId){win.toyId=String(d.toy.id);win.reach="";win.toyKind=d.toy.kind;win.toyX=Math.max(15,Math.min(win.width-15,d.toy.x-d.ox));win.toyY=Math.max(15,Math.min(win.floorY+90,d.toy.y-d.oy));win.toyVy=0;win.toyVx=d.toy.kind==="ball"?(d.toy.x-d.ox>win.width/2?-260:260):0;win.toyAge=0;win.huntAttempts=0;win.huntAnchorX=-9999;win.toyHeld=false;win.pickupDelay=.4;win.carrying=false;win.quiet=0;if(win.mode==="sleep")win.state("wake")}} } catch(e){} } } }
  Timer { interval: win.carrying || win.toyHeld ? 110 : win.lifeSettings.performance ? 650 : 350; running:true; repeat:true; triggeredOnStart:true; onTriggered: if(!world.running)world.running=true }
  function gapJump(dt){
  if(!platformId || Math.abs(vx)<15 || huntDrop>0)return false;
@@ -369,6 +398,7 @@ ShellRoot {
  }
  if(reaction!==""){reactionTime+=dt;quiet=0;vx=0;vy=0;py=surface();if(reactionTime>=((reaction==="win")?94/30:5)){reaction="";state("idle");age=0;nextAction=.8}else return;}
  if(eat>0&&grounded()&&rage<=0){vx=0;state("idle");return}if(toys(dt))return;
+ companionStep(dt)
  if(lifeStep(dt))return;
  if(rage>0){
  rage-=dt;state("rage");if(Math.hypot(targetX-px,targetY-py)<100)target()
@@ -448,8 +478,39 @@ ShellRoot {
  Text {visible:win.activity!==""&&win.passiveLife()&&!win.dancing;text:win.activity==="phone"?"📱":win.activity==="book"?"📖":win.activity==="laptop"?"💻":"FEED ME";font.pixelSize:win.activity==="feed"?14:27;color:"white";x:65;y:45}
  Text {visible:win.batteryLevel>=0&&win.batteryLevel<=15&&!win.batteryCharging&&win.lifeSettings.battery&&win.reaction==="";font.pixelSize:18;text:"🪫";x:88;y:4}
  Text {visible:win.batteryLevel>=0&&win.batteryCharging&&win.lifeSettings.battery&&!win.reaction;text:"⚡";font.pixelSize:18;color:"#f4dc70";x:93;y:5}
- Text {visible:win.lifeSettings.accessory!=="none"&&!win.reaction&&win.mode==="idle"&&win.happy<=0;text:win.lifeSettings.accessory==="glasses"?"🕶️":win.lifeSettings.accessory==="hat"?"🎩":"🎧";font.pixelSize:26;x:48;y:win.lifeSettings.accessory==="hat"?0:20}
- Text {visible:win.lifeSettings.weather!=="none"&&!win.reaction&&win.mode==="idle";text:win.lifeSettings.weather==="rain"?"☂":win.lifeSettings.weather==="cold"?"❄":"☀";font.pixelSize:25;color:"#9de3ff";x:90;y:0}
+ // Vector accessories remain crisp and follow the pet. Only fitted for its upright pose.
+ Canvas {
+     id: outfit
+     anchors.fill:parent
+     visible:win.lifeSettings.accessory!=="none" && win.reaction==="" && win.mode==="idle" && win.happy<=0 && win.rage<=0 && !win.held
+     onVisibleChanged:requestPaint()
+     Connections {target:win;function onLifeSettingsChanged(){outfit.requestPaint()}}
+     onPaint:{
+         var c=getContext("2d");c.clearRect(0,0,width,height)
+         var a=win.lifeSettings.accessory
+         c.lineCap="round";c.lineJoin="round"
+         if(a==="glasses"||a==="monocle"){
+             c.strokeStyle="#151a23";c.lineWidth=3;c.fillStyle="#99303b50"
+             c.beginPath();c.arc(54,35,8,0,2*Math.PI);c.fill();c.stroke()
+             if(a==="glasses"){c.beginPath();c.arc(74,35,8,0,2*Math.PI);c.fill();c.stroke();c.beginPath();c.moveTo(62,34);c.lineTo(66,34);c.stroke()}
+             else {c.beginPath();c.moveTo(50,42);c.lineTo(43,68);c.stroke()}
+         }else if(a==="headphones"){
+             c.strokeStyle="#252b39";c.lineWidth=6;c.beginPath();c.arc(64,31,20,Math.PI,2*Math.PI);c.stroke()
+             c.fillStyle="#65c4e8";c.fillRect(41,27,9,18);c.fillRect(78,27,9,18)
+         }else if(a==="hat"||a==="cap"){
+             c.fillStyle=a==="cap"?"#de4659":"#242936";c.fillRect(48,7,32,18);c.fillRect(39,24,50,5)
+             c.fillStyle="#d5b56a";c.fillRect(48,19,32,4)
+         }else if(a==="crown"){
+             c.fillStyle="#f6c94f";c.beginPath();c.moveTo(43,25);c.lineTo(40,8);c.lineTo(53,17);c.lineTo(64,4);c.lineTo(75,17);c.lineTo(88,8);c.lineTo(85,25);c.closePath();c.fill()
+             c.fillStyle="#e85b6c";c.fillRect(61,17,6,6)
+         }else if(a==="scarf"||a==="bowtie"){
+             c.fillStyle="#ce394b";c.beginPath()
+             if(a==="scarf"){c.fillRect(44,56,40,9);c.fillRect(72,64,9,24)}
+             else {c.moveTo(48,52);c.lineTo(64,59);c.lineTo(48,66);c.closePath();c.fill();c.beginPath();c.moveTo(80,52);c.lineTo(64,59);c.lineTo(80,66);c.closePath();c.fill();c.fillRect(60,55,8,8)}
+         }
+     }
+ }
+ Text {visible:win.actualWeather!=="none"&&win.reaction===""&&win.mode==="idle";text:win.actualWeather==="rain"?"☂":win.actualWeather==="cold"?"❄":"☀";font.pixelSize:25;color:"#9de3ff";x:90;y:0}
  Item {id:hitbox;x:0;y:20;width:128;height:108
  MouseArea {anchors.fill:parent;acceptedButtons:Qt.LeftButton|Qt.RightButton|Qt.MiddleButton
  property real lx:0;property real ly:0;property real ox:0;property real oy:0;property real stamp:0;property int samples:0;property real travel:0
@@ -472,35 +533,59 @@ ShellRoot {
  Rectangle {
      id: lifeMenu
      visible: win.menuOpen
-     width:visible?218:0;height:visible?342:0
+     width:visible?300:0;height:visible?Math.min(win.height,508):0
      x:Math.max(0,Math.min(win.width-width,win.px+128))
      y:Math.max(0,Math.min(win.height-height,win.py-height+90))
      radius:12;color:"#ee20232a";border.color:"#657185"
-     Column {
-         anchors.fill:parent;anchors.margins:8;spacing:3
-         Text {text:"Tux • Settings (middle click)";color:"white";font.pixelSize:13}
-         Repeater {
-             model:["music","battery","terminal","cursor","snow","activities","sounds","performance"]
-             Rectangle {
-                 required property string modelData
-                 width:202;height:24;radius:5;color:"#404754"
-                 Text {anchors.centerIn:parent;text:parent.modelData+": "+(win.lifeSettings[parent.modelData]?"ON":"OFF");color:"white";font.pixelSize:12}
-                 MouseArea {anchors.fill:parent;onClicked:win.setLife(parent.modelData,!win.lifeSettings[parent.modelData])}
+     z:50
+     Flickable {
+         anchors.fill:parent;anchors.margins:10;clip:true
+         contentWidth:width;contentHeight:menuColumn.implicitHeight
+         Column {
+             id:menuColumn
+             width:parent.width;spacing:5
+             Text {text:"TUX / WARDROBE";color:"#9de3ff";font.pixelSize:19;font.bold:true}
+             Text {text:"Choose an outfit • Win + Alt + A";color:"#d1d5db";font.pixelSize:12}
+             Grid {
+                 columns:3;spacing:5
+                 Repeater {
+                     model:["none","glasses","headphones","hat","scarf","crown","bowtie","cap","monocle"]
+                     Rectangle {
+                         required property string modelData
+                         width:89;height:42;radius:6
+                         color:win.lifeSettings.accessory===modelData?"#3a6a82":"#39414e"
+                         border.color:win.lifeSettings.accessory===modelData?"#9de3ff":"#505969"
+                         Text {anchors.centerIn:parent;text:parent.modelData;color:"white";font.pixelSize:11}
+                         MouseArea {anchors.fill:parent;onClicked:win.setLife("accessory",parent.modelData)}
+                     }
+                 }
+             }
+             Text {text:"BEHAVIOUR";color:"#9de3ff";font.pixelSize:14;font.bold:true}
+             Repeater {
+                 model:["music","battery","terminal","cursor","snow","activities","sounds","performance","companion","follow_monitor"]
+                 Rectangle {
+                     required property string modelData
+                     width:menuColumn.width;height:24;radius:5;color:"#404754"
+                     Text {anchors.centerIn:parent;text:parent.modelData+": "+(win.lifeSettings[parent.modelData]?"ON":"OFF");color:"white";font.pixelSize:12}
+                     MouseArea {anchors.fill:parent;onClicked:win.setLife(parent.modelData,!win.lifeSettings[parent.modelData])}
+                 }
+             }
+             Rectangle {width:menuColumn.width;height:27;radius:5;color:"#404754"
+                 Text {anchors.centerIn:parent;text:"Weather: "+win.lifeSettings.weather;color:"white"}
+                 MouseArea {anchors.fill:parent;onClicked:{var a=["none","rain","cold","sun","auto"];win.setLife("weather",a[(a.indexOf(win.lifeSettings.weather)+1)%a.length])}}
+             }
+             Rectangle {width:menuColumn.width;height:30;radius:5;color:"#3a6a82"
+                 Text {anchors.centerIn:parent;text:"Close";color:"white"}
+                 MouseArea {anchors.fill:parent;onClicked:win.menuOpen=false}
              }
          }
-         Rectangle {width:202;height:25;radius:5;color:"#404754"
-             Text {anchors.centerIn:parent;text:"Accessory: "+win.lifeSettings.accessory;color:"white"}
-             MouseArea {anchors.fill:parent;onClicked:{var a=["none","glasses","headphones","hat"];win.setLife("accessory",a[(a.indexOf(win.lifeSettings.accessory)+1)%a.length])}}
-         }
-         Rectangle {width:202;height:25;radius:5;color:"#404754"
-             Text {anchors.centerIn:parent;text:"Weather (manual): "+win.lifeSettings.weather;color:"white"}
-             MouseArea {anchors.fill:parent;onClicked:{var a=["none","rain","cold","sun"];win.setLife("weather",a[(a.indexOf(win.lifeSettings.weather)+1)%a.length])}}
-         }
-         Rectangle {width:202;height:24;radius:5;color:"#404754"
-             Text {anchors.centerIn:parent;text:"Close";color:"white"}
-             MouseArea {anchors.fill:parent;onClicked:win.menuOpen=false}
-         }
      }
+ }
+ Image {
+     visible:!!win.lifeSettings.companion
+     x:win.companionX;y:win.companionY;width:128;height:128
+     source:"frames/"+(win.companionAction==="walk"?"walk"+(Math.floor(win.companionPhase*7)%7):win.companionAction==="sleep"?"sleep4":win.companionAction==="look"?"blink"+(Math.floor(win.companionPhase*3)%4):"idle"+(Math.floor(win.companionPhase*3)%8))+".png"
+     mirror:win.companionLeft;smooth:true;cache:true;opacity:.96
  }
  Rectangle {
      readonly property real flight: (win.clock-win.snowStart)/.55
