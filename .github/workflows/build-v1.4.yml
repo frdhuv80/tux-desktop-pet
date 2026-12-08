@@ -48,6 +48,7 @@ jobs:
           bash "$root/install.sh" "$RUNNER_TEMP/test-install"
           printf '\ncustom local test phrase\n' >> "$RUNNER_TEMP/test-install/outcomes.txt"
           bash "$root/install.sh" "$RUNNER_TEMP/test-install"
+          diff -qr art "$RUNNER_TEMP/test-install/art"
           (cd "$RUNNER_TEMP/test-install" && python3 -B -c "import gamewatch as g; assert g.classify('custom local test phrase') == 'loss'; assert g.classify('Брошен игроком ROMBI352') == 'loss'")
           python3 - "$RUNNER_TEMP/build" "$PWD/dist/tux-desktop-pet.zip" <<'PY'
           import sys, zipfile
