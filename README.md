@@ -276,3 +276,5 @@ Each supported original pose has independent head, eye and neck landmarks. Walki
 
 ### Motion branch
 Physics runs at a fixed 120 Hz independently of the timer cadence, with bounded catch-up and suspension protection. Walking and running select original frames from actual travelled distance; normal jump/fall use vertical velocity and thrown flight uses rigid rotation with directional angular impulse and landing recovery. Window contact is consistent with the 112 px source-foot baseline. No new interpolated or morphed frames. Original toy, reaction, rage and wardrobe logic is preserved. Live Hyprland validation and the exact historical v38 code comparison remain separate.
+
+When outputs temporarily disappear, physics pauses and Tux recovers to a visible position on return. Normal idle sleep remains, and nearby pointer movement wakes him. Qt tests simulate output loss; live Hyprland DPMS is not covered.

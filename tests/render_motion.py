@@ -46,6 +46,7 @@ def adapt(source,modern):
     assert "PanelWindow {" not in s
     s=s.rstrip();assert s.endswith("}");s=s[:-1]
     s=re.sub(r"^ (?:screen:|anchors \{|exclusionMode:|WlrLayershell\.|mask:).*$","",s,flags=re.M)
+    s=s.replace("readonly property bool outputAvailable: Quickshell.screens.length > 0","property bool outputAvailable: true")
     s=isolate_processes(s)
     s=re.sub(r"^ Timer \{.*$","",s,flags=re.M)
     # Item.state exists on the mock root but not on the original PanelWindow.
@@ -139,6 +140,30 @@ for scene,(seconds,period) in scenes.items():
         combined.append(sheet)
     combined[0].save(out/(scene+".gif"),save_all=True,append_images=combined[1:],duration=halves[1][1],loop=0,disposal=2)
     print("OK: real Qt scene",scene)
+# Exercise sleep and temporary loss of output on the same actual shell scene.
+path=root/"test_resume.qml";path.write_text(adapt(after,True))
+view=QQuickView();view.setResizeMode(QQuickView.SizeRootObjectToView)
+view.setSource(QUrl.fromLocalFile(str(path)));assert view.status()==QQuickView.Ready,[e.toString() for e in view.errors()]
+view.resize(820,460);view.show();QTest.qWait(100)
+obj=view.rootObject();obj.setProperty("testScenario","sleep")
+def advance(ms=40):
+    obj.setProperty("testNow",obj.property("testNow")+ms)
+    assert QMetaObject.invokeMethod(obj,"testStep",Qt.DirectConnection)
+obj.setProperty("quiet",120);advance();assert obj.property("mode")=="sleep"
+for _ in range(100):advance()
+assert obj.property("mode")=="sleep"
+QTest.qWait(80);assert view.grabWindow().save(str(out/"idle-sleep.png"))
+pos=(obj.property("px"),obj.property("py"))
+obj.setProperty("outputAvailable",False);advance(5000)
+assert obj.property("outputInterrupted") and pos==(obj.property("px"),obj.property("py"))
+view.resize(640,400);QTest.qWait(80)
+obj.setProperty("outputAvailable",True);advance(100)
+assert not obj.property("outputInterrupted")
+assert obj.property("mode")=="idle" and obj.property("py")==obj.property("floorY")
+assert 0<=obj.property("px")<=512
+QTest.qWait(80);assert view.grabWindow().save(str(out/"idle-resumed.png"))
+view.close();view.deleteLater();path.unlink()
+print("OK: sleep stays in bounds, display absence pauses physics and output return restores a visible idle position")
 (out/"motion-traces.json").write_text(json.dumps(all_stats,indent=2))
 bad=[s for s in messages if any(k in s for k in ("ReferenceError","TypeError","Binding loop","Cannot assign","Unable to assign","Cannot open:","Error loading","QML Image: Cannot open","is not a type","Required property"))]
 assert not bad,bad

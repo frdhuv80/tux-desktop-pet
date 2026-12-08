@@ -93,3 +93,10 @@ function rotationContactOffset(raw,angle,mirrored,clearance) {
     var correction=(112-bottom)*Math.max(0,1-clearance/32)
     return Math.min(correction,clearance+112-bottom)
 }
+
+function restorePosition(x,y,width,floor,oldFloor,interrupted,platform) {
+    var nx=Math.max(0,Math.min(Math.max(0,width-128),isFinite(x)?x:100))
+    var invalid=!isFinite(y)||y<0||y>floor
+    var reset=interrupted||invalid||platform
+    return {x:nx,y:reset||Math.abs(y-oldFloor)<2?floor:y,reset:reset}
+}

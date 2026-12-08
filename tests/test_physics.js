@@ -41,3 +41,10 @@ assert.equal(m.rotationContactOffset('frames/fall2.png',90,false,100),0);
 assert(Number.isFinite(m.rotationContactOffset('frames/fall2.png',179,true,0)));
 assert(qml.includes('Math.abs(py-surface())<.5 && Math.abs(vy)<.5'));
 console.log('OK: stable grounded contact and rigid-rotation support correction');
+
+assert.equal(m.restorePosition(1800,900,800,500,900,true,false).x,672)
+assert.equal(m.restorePosition(1800,900,800,500,900,true,false).y,500)
+assert.equal(m.restorePosition(200,500,1200,800,500,false,false).y,800)
+assert.equal(m.restorePosition(200,250,1200,800,500,false,false).y,250)
+assert(m.restorePosition(200,250,1200,800,500,true,true).reset)
+console.log('OK: lost output, smaller display, floor reanchor and active-flight preservation')

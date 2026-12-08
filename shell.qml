@@ -6,7 +6,9 @@ import "motion.js" as Motion
 ShellRoot {
  PanelWindow {
  id: win
- screen: Quickshell.screens.find(s => s.name === win.monitorName) || Quickshell.screens.find(s => s.name === "HDMI-A-1") || Quickshell.screens[0]
+ screen: Quickshell.screens.find(s => s.name === win.monitorName) || Quickshell.screens.find(s => s.name === "HDMI-A-1") || Quickshell.screens[0] || null
+ readonly property bool outputAvailable: Quickshell.screens.length > 0
+ visible: outputAvailable
  anchors { top: true; bottom: true; left: true; right: true }
  exclusionMode: ExclusionMode.Ignore
  WlrLayershell.layer: WlrLayer.Overlay
@@ -279,6 +281,9 @@ ShellRoot {
  property real cursorPreviousY: 0
  property bool cursorValid: false
  property real toyFloor: floorY+95
+ function noticePointer(x,y){
+     if(mode==="sleep" && cursorValid && grounded() && Math.hypot(x-cursorX,y-cursorY)>8 && Math.hypot(x-px-64,y-py-72)<145){quiet=0;state("wake")}
+ }
  function grounded(){return Math.abs(py-surface())<.5 && Math.abs(vy)<.5}
  function choosePlatform(){var best=null;var score=1e9;for(var i=0;i<platforms.length;i++){var w=platforms[i];var edge=wallLeft?w.x:w.x+w.w;var dist=Math.abs(edge-(wallLeft?0:width));if(w.y<112||w.y>floorY+90||dist>850)continue;var v=dist+Math.abs(w.y-112-py);if(v<score){score=v;best=w}}return best}
 
@@ -288,7 +293,7 @@ ShellRoot {
      win.monitorName=d.monitor
  } 
  if(d.monitor && win.monitorName!==d.monitor){if(!Quickshell.screens.some(s=>s.name===win.monitorName)){win.monitorName=d.monitor;win.platformId="";win.ready=false;win.px=100;win.vx=0;win.vy=0}else return}
- win.platforms=d.windows;win.cursorValid=true;win.cursorX=d.x;win.cursorY=d.y; if(d.toy&&String(d.toy.id)!==win.toyId){win.toyId=String(d.toy.id);win.reach="";win.toyKind=d.toy.kind;win.toyX=Math.max(15,Math.min(win.width-15,d.toy.x-d.ox));win.toyY=Math.max(15,Math.min(win.floorY+90,d.toy.y-d.oy));win.toyVy=0;win.toyVx=d.toy.kind==="ball"?(d.toy.x-d.ox>win.width/2?-260:260):0;win.toyAge=0;win.huntAttempts=0;win.huntAnchorX=-9999;win.toyHeld=false;win.pickupDelay=.4;win.carrying=false;win.quiet=0;if(win.mode==="sleep")win.state("wake")}} } catch(e){} } } }
+ win.platforms=d.windows;win.noticePointer(d.x,d.y);win.cursorValid=true;win.cursorX=d.x;win.cursorY=d.y; if(d.toy&&String(d.toy.id)!==win.toyId){win.toyId=String(d.toy.id);win.reach="";win.toyKind=d.toy.kind;win.toyX=Math.max(15,Math.min(win.width-15,d.toy.x-d.ox));win.toyY=Math.max(15,Math.min(win.floorY+90,d.toy.y-d.oy));win.toyVy=0;win.toyVx=d.toy.kind==="ball"?(d.toy.x-d.ox>win.width/2?-260:260):0;win.toyAge=0;win.huntAttempts=0;win.huntAnchorX=-9999;win.toyHeld=false;win.pickupDelay=.4;win.carrying=false;win.quiet=0;if(win.mode==="sleep")win.state("wake")}} } catch(e){} } } }
  Timer { interval: win.carrying || win.toyHeld ? 110 : win.lifeSettings.performance ? 650 : 350; running:true; repeat:true; triggeredOnStart:true; onTriggered: if(!world.running)world.running=true }
  function gapJump(dt){
  if(!platformId || Math.abs(vx)<15 || huntDrop>0)return false;
@@ -434,6 +439,10 @@ ShellRoot {
  property real targetX: 300
  property real lastTick: 0
  property real physicsRemainder: 0
+ property bool outputInterrupted: false
+ property real viewportWidth: 0
+ property real viewportHeight: 0
+ property real viewportFloor: 0
  property real gaitPhase: 0
  property real companionGait: 0
  property real spinAngle: 0
@@ -470,6 +479,27 @@ ShellRoot {
  }
  function step(){
      var now=Date.now();var elapsed=lastTick?(now-lastTick)/1000:.016;lastTick=now
+     if(!outputAvailable || width<128 || height<150){
+         outputInterrupted=true;physicsRemainder=0;return
+     }
+     if(outputInterrupted || (viewportWidth>0 && (viewportWidth!==width || viewportHeight!==height))){
+         var oldFloor=viewportFloor
+         var restored=outputInterrupted
+         outputInterrupted=false
+         var p=Motion.restorePosition(px,py,width,floorY,oldFloor,restored,platformId!=="")
+         px=p.x;py=p.y
+         if(restored || p.reset){
+             if(reaction)enqueueResult(reaction,true)
+             reaction="";reactionTime=0;platformId="";platforms=[];cursorValid=false
+             held=false;thrown=false;reach="";vx=0;vy=0;rage=0;happy=0;petWall=false;petPhase=0
+             spinAngle=0;spinVelocity=0;recoveryAge=1;quiet=0;state("idle");nextAction=1
+             if(toyKind){toyHeld=false;toyX=Math.max(15,Math.min(width-15,toyX));toyY=Math.max(15,Math.min(toyFloor,toyY))}
+             companionX=Math.max(0,Math.min(rightX,companionX));companionY=floorY;companionVy=0
+             ready=true
+         }
+         physicsRemainder=0;elapsed=0
+     }
+     viewportWidth=width;viewportHeight=height;viewportFloor=floorY
      var budget=Motion.clockBudget(elapsed,physicsRemainder);physicsRemainder=budget.remainder
      for(var n=0;n<budget.steps;n++){
          var oldX=px,oldY=py,oldCompanionX=companionX,oldMode=mode
@@ -529,12 +559,12 @@ ShellRoot {
  if(mode==="wake" && age<2.1)return
  if(mode==="wake"){state("idle")}
  if(happy>0){vx=0;state("idle");return}
- if(mode==="sleep"){if(age>(new Date().getHours()>=23||new Date().getHours()<6?65:25)){quiet=0;state("wake")}return}
+ if(mode==="sleep"){px=Math.max(0,Math.min(Math.max(0,width-128),px));if(age>(new Date().getHours()>=23||new Date().getHours()<6?65:25)){quiet=0;state("wake")}return}
  if(mode==="land"){if(age<.22)return;state("idle");nextAction=.6}
  if(sulk>0){vx=0;leftward=cursorX>px+64;state("sulk");return}if(mode==="sulk"){state("idle");nextAction=.7}
  if(mode==="look"){vx=0;if(Math.abs(cursorX-px-64)>28)leftward=cursorX<px+64;if(age<2)return;lookCooldown=8;state("idle");nextAction=.6}
  if(mode==="idle"&&lookCooldown<=0&&cursorValid&&Math.abs(cursorX-px-64)<180&&Math.abs(cursorY-py-64)<150){state("look");return}
- if(happy<=0&&quiet>((batteryLevel>=0&&batteryLevel<=15&&!batteryCharging)?18:((new Date().getHours()<6||new Date().getHours()>=23)?22:65))+mood*.5){vx=0;state("sleep");return}
+ if(happy<=0&&quiet>((batteryLevel>=0&&batteryLevel<=15&&!batteryCharging)?18:((new Date().getHours()<6||new Date().getHours()>=23)?22:65))+mood*.5){vx=0;px=Math.max(0,Math.min(Math.max(0,width-128),px));state("sleep");return}
  if(mode==="slide"){
  vx*=Math.exp(-1.5*dt);px+=vx*dt;if(px<=leftX||px>=rightX){slide=0;grabNearbyWall();return}if(age>2.2){slide=0;vx=0;state("idle");nextAction=.8}
  }else if(mode==="parkourRun"){
