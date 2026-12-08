@@ -7,13 +7,17 @@ import shutil
 import subprocess
 import tempfile
 import time
+import math
+import urllib.request
+import urllib.parse
 
 CONFIG = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home()/'.config')/'tux-desktop-pet'
 RUNTIME = Path(os.environ.get('XDG_RUNTIME_DIR') or (CONFIG/'runtime'))
 DEFAULTS = dict(music=True, battery=True, terminal=True, cursor=True, snow=True,
-                activities=True, sounds=False, performance=False, accessory='none', weather='none')
-ACCESSORIES = ('none','glasses','headphones','hat')
-WEATHER = ('none','rain','cold','sun')
+                activities=True, sounds=False, performance=False, accessory='none', weather='none', companion=False,
+                follow_monitor=False, weather_lat='', weather_lon='')
+ACCESSORIES = ('none','glasses','headphones','hat','scarf','crown','bowtie','cap','monocle')
+WEATHER = ('none','rain','cold','sun','auto')
 
 def load_settings():
     try:
@@ -29,6 +33,8 @@ def load_settings():
         elif key=='accessory' and value in ACCESSORIES:
             result[key]=value
         elif key=='weather' and value in WEATHER:
+            result[key]=value
+        elif key in ('weather_lat','weather_lon') and isinstance(value,str):
             result[key]=value
     return result
 
@@ -94,11 +100,51 @@ def read_profile():
     except (OSError,ValueError,TypeError,OverflowError):
         return 0
 
+def menu_event():
+    try:
+        d=json.loads((RUNTIME/'tux-wardrobe.json').read_text())
+        return str(d['id']) if 0<=time.time()-d['time']<30 else ''
+    except (OSError,ValueError,TypeError,KeyError):
+        return ''
+
+def weather_mode(settings):
+    mode=settings['weather']
+    if mode!='auto':
+        return mode
+    try:
+        lat,lon=float(settings['weather_lat']),float(settings['weather_lon'])
+        if not (-90<=lat<=90 and -180<=lon<=180):return 'none'
+    except (ValueError,TypeError):
+        return 'none'
+    cache=CONFIG/'weather-cache.json'
+    try:
+        data=json.loads(cache.read_text())
+        if data['coords']==[lat,lon] and 0<=time.time()-data['time']<1800:
+            return data['mode']
+    except (OSError,ValueError,TypeError,KeyError):
+        pass
+    # Cache failures as well, to avoid repeated requests. No location lookup.
+    mode='none'
+    try:
+        query=urllib.parse.urlencode(dict(latitude=lat,longitude=lon,current='temperature_2m,weather_code'))
+        with urllib.request.urlopen('https://api.open-meteo.com/v1/forecast?'+query,timeout=3) as response:
+            current=json.loads(response.read(65536))['current']
+        code=int(current['weather_code'])
+        mode='cold' if current['temperature_2m']<=5 or code in (71,73,75,77,85,86) else 'rain' if code>=51 else 'sun' if code<=1 else 'none'
+    except (OSError,ValueError,TypeError,KeyError):
+        pass
+    try:
+        atomic_json(cache,dict(coords=[lat,lon],time=time.time(),mode=mode))
+    except OSError:
+        pass
+    return mode
+
 def snapshot():
     settings=load_settings()
     return {'settings':settings,'playing':settings['music'] and music_playing(),
             'battery':battery_info() if settings['battery'] else {'level':-1,'charging':False},
-            'terminal':terminal_event() if settings['terminal'] else None,'mood':read_profile()}
+            'terminal':terminal_event() if settings['terminal'] else None,'mood':read_profile(),
+            'wardrobe':menu_event(),'weather_mode':weather_mode(settings)}
 
 def sound(kind):
     if not load_settings()['sounds']:
@@ -117,8 +163,11 @@ def main():
     setp=sub.add_parser('set');setp.add_argument('key',choices=DEFAULTS);setp.add_argument('value')
     profile=sub.add_parser('mood');profile.add_argument('value',type=int)
     snd=sub.add_parser('sound');snd.add_argument('kind',choices=('win','loss','pet'))
+    sub.add_parser('wardrobe')
     args=p.parse_args()
-    if args.action=='terminal':
+    if args.action=='wardrobe':
+        atomic_json(RUNTIME/'tux-wardrobe.json',{'id':str(time.time_ns()),'time':time.time()})
+    elif args.action=='terminal':
         if load_settings()['terminal']:
             atomic_json(RUNTIME/'tux-terminal-event.json',{'kind':'win' if args.status==0 else 'loss','id':str(time.time_ns()),'time':time.time()})
     elif args.action=='set':
@@ -127,6 +176,11 @@ def main():
         if isinstance(DEFAULTS[key],bool):
             if value not in ('true','false'):p.error('expected true or false')
             value=value=='true'
+        elif key in ('weather_lat','weather_lon'):
+            try:
+                n=float(value)
+                if not math.isfinite(n) or abs(n)>(90 if key=='weather_lat' else 180):raise ValueError()
+            except ValueError:p.error('invalid coordinates')
         elif value not in (ACCESSORIES if key=='accessory' else WEATHER):
             p.error('invalid choice')
         settings[key]=value
