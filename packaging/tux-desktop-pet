@@ -16,6 +16,9 @@ for name in games.json outcomes.txt; do
     fi
   fi
 done
+if [[ "${1:-}" == --wardrobe ]]; then
+  exec python3 "$root/life.py" wardrobe
+fi
 if [[ "${1:-}" == --toy ]]; then
   [[ $# == 2 && ( "$2" == ball || "$2" == fish ) ]] || { echo 'Usage: tux-desktop-pet --toy ball|fish' >&2; exit 2; }
   exec python3 "$root/toy.py" "$2"
