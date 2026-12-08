@@ -74,7 +74,7 @@ click('tab-Behaviour');assert panel().property('page')=='Behaviour'
 click('setting-music');assert not settings()['music']
 shot('05-behaviour')
 click('setting-ocr');assert not settings()['ocr']
-for key in ('work','cursor','snow','activities','companion','terminal','battery','sounds','performance'):
+for key in ('work','cursor','companion','terminal','battery','sounds','performance'):
     before=settings()[key];click('setting-'+key);assert settings()[key]!=before,key
 for mode in ('rain','cold','sun','auto','none'):
     click('weather-'+mode);assert settings()['weather']==mode,mode

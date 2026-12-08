@@ -14,8 +14,8 @@ import urllib.parse
 
 CONFIG = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home()/'.config')/'tux-desktop-pet'
 RUNTIME = Path(os.environ.get('XDG_RUNTIME_DIR') or (CONFIG/'runtime'))
-DEFAULTS = dict(music=True, battery=True, terminal=True, cursor=True, snow=True,
-                activities=True, sounds=False, performance=False, outfit={}, weather='none', companion=False,
+DEFAULTS = dict(music=True, battery=True, terminal=True, cursor=True,
+                sounds=False, performance=False, outfit={}, weather='none', companion=False,
                 follow_monitor=False, work=True, ocr=True, onboarding_seen=False, ui_theme='dark', weather_lat='', weather_lon='')
 ACCESSORIES = ('none','glasses','headphones','hat','scarf','crown','bowtie','cap')
 WEATHER = ('none','rain','cold','sun','auto')

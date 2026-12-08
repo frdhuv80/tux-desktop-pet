@@ -43,8 +43,6 @@ Rectangle {
             {key:"music",name:"Dance to music",desc:"Four 10-second bursts per five minutes",icon:"music"},
             {key:"work",name:"Work together",desc:"Laptop animation while a terminal or editor is focused",icon:"terminal"},
             {key:"cursor",name:"Cursor interaction",desc:"Follow or avoid the pointer depending on mood",icon:"cursor"},
-            {key:"snow",name:"Snowballs",desc:"Visual snowballs during rage mode",icon:"snow"},
-            {key:"activities",name:"Food reminders",desc:"Occasionally ask for a fish",icon:"fish"},
             {key:"companion",name:"Second penguin",desc:"A companion to keep Tux company",icon:"people"}]},
         {title:"System & privacy",rows:[
             {key:"ocr",name:"Game recognition",desc:"Local game-window capture and OCR. No uploads.",icon:"scan"},

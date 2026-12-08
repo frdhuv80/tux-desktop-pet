@@ -63,7 +63,7 @@ def adapt(source,modern):
  property string testScenario: ""
  onTestScenarioChanged: {
      ready=true;lastTick=testNow;clock=0;age=0;quiet=0
-     lifeSettings={music:false,battery:false,terminal:false,cursor:false,snow:true,activities:false,sounds:false,performance:false,work:false,ocr:true,companion:false,outfit:{head:"crown",face:"glasses",neck:"scarf"}}
+     lifeSettings={music:false,battery:false,terminal:false,cursor:false,sounds:false,performance:false,work:false,ocr:true,companion:false,outfit:{head:"crown",face:"glasses",neck:"scarf"}}
      profileLoaded=true;px=55;py=floorY;vx=0;vy=0;leftward=false
      mode="idle";nextAction=99;held=false;thrown=false;rage=0;happy=0;sulk=0;eat=0;slide=0
      carrying=false;toyKind="";toyHeld=false;reach="";cursorValid=false;platformId="";platforms=[];resultQueue=[];reaction=""
@@ -79,8 +79,7 @@ def adapt(source,modern):
  }
  function testStep(){step()}
  '''
-    extra=extra.replace("MODERN",'''physicsRemainder=0;gaitPhase=0;spinAngle=0;spinVelocity=0;recoveryAge=1
-     if(thrown)spinVelocity=Motion.throwAngularVelocity(vx,vy,0)''' if modern else "")
+    extra=extra.replace("MODERN",'''physicsRemainder=0;gaitPhase=0''' if modern else "")
     return s.rstrip()[:-1]+extra+"\n}\n"
 
 messages=[]
@@ -112,7 +111,6 @@ for scene,(seconds,period) in scenes.items():
             pic=Image.frombytes("RGBA",(im.width(),im.height()),bytes(buf)).convert("RGB")
             frames.append(pic);durations.append(dt)
             trace.append({k:obj.property(k) for k in ("px","py","vx","vy","mode","carrying","toyKind","reaction")})
-            if modern:trace[-1]["spinAngle"]=obj.property("spinAngle")
             elapsed+=dt
         all_stats[scene+"-"+label]=trace
         if modern:
@@ -122,8 +120,6 @@ for scene,(seconds,period) in scenes.items():
             if scene in ("tumble","throwLeft"):
                 assert not obj.property("thrown") and obj.property("rage")<=0,trace[-1]
                 assert any(r["mode"]=="land" for r in trace),scene
-                assert max(abs(r["spinAngle"]) for r in trace)>360,scene
-                assert abs(trace[-1]["spinAngle"])<.1 and abs(trace[-1]["vy"])<.5,trace[-1]
             if scene=="wallImpact":assert any(r["mode"]=="rage" for r in trace),scene
             if scene in ("ball","fish"):
                 assert obj.property("toyKind")=="",(scene,trace[-1])
@@ -149,6 +145,20 @@ obj=view.rootObject();obj.setProperty("testScenario","sleep")
 def advance(ms=40):
     obj.setProperty("testNow",obj.property("testNow")+ms)
     assert QMetaObject.invokeMethod(obj,"testStep",Qt.DirectConnection)
+# Short left click must pet without entering drag mode.
+from PySide6.QtCore import QPoint, QPointF
+# Locate actual MouseArea recursively through visual children.
+def visual_find(item,name):
+    if item.objectName()==name:return item
+    for child in item.childItems():
+        found=visual_find(child,name)
+        if found:return found
+mouse=visual_find(obj,"petMouse")
+assert mouse is not None
+point=mouse.mapToScene(QPointF(mouse.width()/2,mouse.height()/2))
+QTest.mouseClick(view,Qt.LeftButton,Qt.NoModifier,QPoint(round(point.x()),round(point.y())))
+assert obj.property("happy")>0 and not obj.property("held")
+obj.setProperty("happy",0);obj.setProperty("petPhase",0)
 obj.setProperty("quiet",120);advance();assert obj.property("mode")=="sleep"
 for _ in range(100):advance()
 assert obj.property("mode")=="sleep"
