@@ -28,6 +28,10 @@ jobs:
           python3 -B tests/test_art.py
           node tests/test_life.js
           for file in start.sh install.sh packaging/tux-desktop-pet PKGBUILD; do bash -n "$file" || exit; done
+      - name: Install headless Qt system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libopengl0 libxkbcommon0 libfontconfig1 libdbus-1-3 libxcb-cursor0
       - run: python3 -m pip install Pillow PySide6==6.8.3
       - name: Build verified ZIP
         shell: bash
