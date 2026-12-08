@@ -22,3 +22,17 @@ const check=overrides=>vm.runInNewContext(guard+'\npassiveLife()', {...base,...o
 assert(check({}));
 for(const overrides of [{mode:'jump'},{mode:'sleep'},{held:true},{toyKind:'ball'},{rage:1},{reaction:'win'},{resultQueue:['loss']},{grounded:()=>false}])assert(!check(overrides));
 console.log('OK: 10 second dance slots, 40 seconds per rolling five minutes, physics guards');
+
+const companion=qml.match(/function companionStep\(dt\) \{[\s\S]*?\n \}/)[0];
+const pet=vm.createContext({lifeSettings:{companion:true,performance:false},companionX:100,companionY:500,companionVy:0,companionPhase:0,companionAction:'idle',companionPetUntil:0,companionJumpAt:5,companionReaction:'',companionReactionTime:0,floorY:500,rightX:800,clock:10,px:255,leftward:false,mode:'idle',toyKind:'',toyX:0,carrying:false,toyHeld:false});
+vm.runInContext(companion+'\ncompanionStep(0.016)',pet);
+assert(pet.companionVy<0);
+for(let i=0;i<60;i++)vm.runInContext('companionStep(0.016)',pet);
+assert.equal(pet.companionY,500);assert.equal(pet.companionVy,0);
+pet.companionReaction='win';pet.companionReactionTime=0;
+vm.runInContext('companionStep(0.016)',pet);
+assert.equal(pet.companionReaction,'win');
+pet.lifeSettings.companion=false;
+vm.runInContext('companionStep(0.016)',pet);
+assert.equal(pet.companionReaction,'');
+console.log('OK: companion jump, landing, reaction, disable reset');
