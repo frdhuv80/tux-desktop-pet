@@ -73,8 +73,10 @@ ShellRoot {
      try {
          var d=JSON.parse(line)
          lifeSettings=d.settings
+         var justCharged=!batteryCharging && d.battery.charging && batteryLevel>=0
          batteryLevel=d.battery.level
          batteryCharging=d.battery.charging
+         if(justCharged && mode==="sleep" && grounded() && !held && rage<=0){quiet=0;state("wake")}
          if(!profileLoaded){mood=d.mood;profileLoaded=true}
          if(d.playing && musicEpoch===0)musicEpoch=Date.now()
          musicPlaying=!!d.playing
@@ -394,7 +396,7 @@ ShellRoot {
  if(mode==="look"){vx=0;if(Math.abs(cursorX-px-64)>28)leftward=cursorX<px+64;if(age<2)return;lookCooldown=8;state("idle");nextAction=.6}
  if(mode==="idle"&&lookCooldown<=0&&cursorValid&&Math.abs(cursorX-px-64)<180&&Math.abs(cursorY-py-64)<150){state("look");return}
  if(mode==="land"&&age<.22)return
- if(happy<=0&&quiet>((new Date().getHours()<6||new Date().getHours()>=23)?22:65)+mood*.5){vx=0;state("sleep");return}
+ if(happy<=0&&quiet>((batteryLevel>=0&&batteryLevel<=15&&!batteryCharging)?18:((new Date().getHours()<6||new Date().getHours()>=23)?22:65))+mood*.5){vx=0;state("sleep");return}
  if(mode==="slide"){
  vx*=Math.exp(-1.5*dt);px+=vx*dt;if(px<=leftX||px>=rightX){slide=0;grabNearbyWall();return}if(age>2.2){slide=0;vx=0;state("idle");nextAction=.8}
  }else if(mode==="parkourRun"){
