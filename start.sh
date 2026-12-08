@@ -2,9 +2,10 @@
 set -euo pipefail
 cd -- "$(dirname -- "$0")"
 action=${1:-play}
+if [[ "$action" == --wardrobe ]]; then exec python3 life.py wardrobe; fi
 case "$action" in
   play|--demo|--check) ;;
-  *) echo "Запуск / Usage: bash start.sh [--demo | --check]" >&2; exit 2 ;;
+  *) echo "Запуск / Usage: bash start.sh [--demo | --check | --wardrobe]" >&2; exit 2 ;;
 esac
 tools=(python3)
 if [[ "$action" != --check ]]; then tools+=(qs); fi
