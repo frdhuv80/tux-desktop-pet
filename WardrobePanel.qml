@@ -152,6 +152,7 @@ Rectangle {
         property bool quiet: false
         implicitWidth: Math.max(34,buttonRow.implicitWidth+20)
         implicitHeight: 34
+        leftPadding:10;rightPadding:10;topPadding:4;bottomPadding:4
         hoverEnabled:true
         focusPolicy:Qt.StrongFocus
         Accessible.name:text
@@ -191,7 +192,8 @@ Rectangle {
         checked:!!panel.prefs[entry.key]
         hoverEnabled:true
         focusPolicy:Qt.StrongFocus
-        implicitHeight:Math.max(62,rowText.implicitHeight+20)
+        implicitHeight:Math.max(54,rowText.implicitHeight+16)
+        leftPadding:8;rightPadding:8;topPadding:6;bottomPadding:6
         Accessible.name:entry.name
         Accessible.description:entry.desc
         onClicked:panel.setting(entry.key,!panel.prefs[entry.key])
@@ -221,11 +223,11 @@ Rectangle {
         anchors.fill:parent;anchors.margins:1;spacing:0
         RowLayout {
             Layout.fillWidth:true;Layout.preferredHeight:52;Layout.leftMargin:16;Layout.rightMargin:12;spacing:10
-            Image{source:"frames/idle0.png";Layout.preferredWidth:32;Layout.preferredHeight:32;fillMode:Image.PreserveAspectFit;smooth:true}
+            Image{source:panel.reactionTicks>8?"frames/blink"+(12-panel.reactionTicks)%4+".png":"frames/idle0.png";Layout.preferredWidth:32;Layout.preferredHeight:32;fillMode:Image.PreserveAspectFit;smooth:true}
             Label{text:"Tux Desktop Pet";font.pixelSize:15;font.weight:Font.DemiBold}
             Label{text:"1.4";color:panel.muted;font.pixelSize:11;visible:panel.width>390}
             Item{Layout.fillWidth:true}
-            Label{text:"SUPER  ALT  A";color:panel.muted;font.pixelSize:11;visible:panel.width>600}
+            Label{text:panel.reactionTicks>0?panel.reactionText:"SUPER  ALT  A";color:panel.reactionTicks>0?panel.accent:panel.muted;font.pixelSize:11;visible:panel.width>600}
             Button{objectName:"helpButton";glyph:"help";quiet:true;implicitWidth:34;Accessible.name:"Quick guide";onClicked:panel.openGuide()}
             Button{objectName:"closeButton";glyph:"close";quiet:true;implicitWidth:34;Accessible.name:"Close panel";onClicked:panel.controller.menuOpen=false}
         }
@@ -276,13 +278,14 @@ Rectangle {
                         Layout.fillWidth:true;Layout.preferredWidth:panel.compact?body.width:body.width*.43;spacing:8
                         Rectangle {
                             id:stage
-                            Layout.fillWidth:true;Layout.preferredHeight:panel.compact?202:282
+                            Layout.fillWidth:true;Layout.preferredHeight:panel.compact?152:234
                             color:panel.well;radius:8;clip:true
                             Rectangle{width:parent.width*.62;height:1;anchors.horizontalCenter:parent.horizontalCenter;y:parent.height-32;color:panel.line}
                             Preview{
                                 objectName:"livePreview"
                                 raw:panel.rawPreview()
-                                width:Math.min(parent.width-20,parent.height-12)>=256?256:128
+                                width:panel.compact?128:Math.min(216,parent.width-24,parent.height-12)
+                                pixelPerfect:panel.compact
                                 height:width;anchors.horizontalCenter:parent.horizontalCenter;anchors.bottom:parent.bottom;anchors.bottomMargin:9
                             }
                             Label{anchors.left:parent.left;anchors.top:parent.top;anchors.margins:12;text:"FITTING ROOM";color:panel.muted;font.pixelSize:10;font.letterSpacing:1.1}
@@ -295,9 +298,10 @@ Rectangle {
                                 Button{required property string modelData;objectName:"preview-"+modelData;text:modelData;selected:panel.previewMode===modelData;quiet:true;implicitHeight:28;onClicked:{panel.previewMode=modelData;panel.tick=0}}
                             }
                         }
-                        Label{text:"Equipped";font.weight:Font.DemiBold;Layout.topMargin:4}
+                        Label{text:"Equipped";font.weight:Font.DemiBold;Layout.topMargin:4;visible:!panel.compact}
+                        Label{visible:panel.compact;Layout.fillWidth:true;text:"Equipped: "+(controller.outfitOrder.filter(s=>!!panel.prefs.outfit[s]).map(s=>panel.itemName(panel.prefs.outfit[s])).join(" · ")||"None");color:panel.muted;font.pixelSize:11;elide:Text.ElideRight}
                         GridLayout {
-                            Layout.fillWidth:true;columns:2;columnSpacing:8;rowSpacing:5
+                            visible:!panel.compact;Layout.fillWidth:true;columns:2;columnSpacing:5;rowSpacing:3
                             Repeater{
                                 model:[{key:"head",name:"Head"},{key:"face",name:"Face"},{key:"neck",name:"Neck"},{key:"audio",name:"Audio"}]
                                 Button{
@@ -329,7 +333,7 @@ Rectangle {
                         GridLayout{
                             id:inventory
                             Layout.fillWidth:true
-                            columns:Math.max(2,Math.min(4,Math.floor(width/100)))
+                            columns:Math.max(2,Math.min(4,Math.floor(width/137)))
                             columnSpacing:8;rowSpacing:8
                             Repeater{
                                 model:panel.items.filter(x=>panel.category==="All"||x.cat===panel.category)
@@ -338,7 +342,7 @@ Rectangle {
                                     required property var modelData
                                     readonly property bool worn:controller.equipped(modelData.key)
                                     objectName:"item-"+modelData.key
-                                    Layout.fillWidth:true;Layout.preferredHeight:104;Layout.preferredWidth:90
+                                    Layout.fillWidth:true;Layout.preferredHeight:92;Layout.preferredWidth:90
                                     hoverEnabled:true;focusPolicy:Qt.StrongFocus
                                     Accessible.name:modelData.name+(worn?", equipped":"")
                                     onClicked:panel.selectItem(modelData.key)
@@ -348,10 +352,10 @@ Rectangle {
                                         Behavior on color{ColorAnimation{duration:panel.prefs.performance?0:90}}
                                     }
                                     contentItem:Item{
-                                        Image{source:"art/"+tile.modelData.key+".png";width:54;height:54;anchors.horizontalCenter:parent.horizontalCenter;y:6;fillMode:Image.PreserveAspectFit;smooth:true}
+                                        Image{source:"art/"+tile.modelData.key+".png";width:48;height:48;anchors.horizontalCenter:parent.horizontalCenter;y:3;fillMode:Image.PreserveAspectFit;smooth:true}
                                         Glyph{kind:"check";tint:panel.accent;visible:tile.worn;width:15;height:15;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:4}
-                                        Label{width:parent.width;text:tile.modelData.name;font.pixelSize:12;font.weight:Font.DemiBold;horizontalAlignment:Text.AlignHCenter;elide:Text.ElideRight;y:65}
-                                        Label{width:parent.width;text:tile.modelData.slot;color:panel.muted;font.pixelSize:10;horizontalAlignment:Text.AlignHCenter;y:81}
+                                        Label{width:parent.width;text:tile.modelData.name;font.pixelSize:12;font.weight:Font.DemiBold;horizontalAlignment:Text.AlignHCenter;elide:Text.ElideRight;y:57}
+                                        Label{width:parent.width;text:tile.modelData.slot;color:panel.muted;font.pixelSize:10;horizontalAlignment:Text.AlignHCenter;y:73}
                                     }
                                 }
                             }
@@ -366,18 +370,21 @@ Rectangle {
                 Label{text:panel.page;font.pixelSize:23;font.weight:Font.DemiBold}
                 ColumnLayout{
                     visible:panel.page==="Behaviour";Layout.fillWidth:true;spacing:16
-                    Repeater{
+                    GridLayout {
+                      Layout.fillWidth:true;columns:panel.compact?1:2;columnSpacing:22;rowSpacing:12
+                      Repeater{
                         model:panel.groups
                         ColumnLayout{
                             id:groupSection
                             required property var modelData
-                            Layout.fillWidth:true;spacing:2
+                            Layout.fillWidth:true;Layout.preferredWidth:panel.compact?otherBody.width:(otherBody.width-22)/2;Layout.alignment:Qt.AlignTop;spacing:2
                             Label{text:modelData.title;color:panel.muted;font.pixelSize:12;font.weight:Font.DemiBold;Layout.bottomMargin:4}
                             Repeater{
                                 model:groupSection.modelData.rows
                                 ToggleRow{required property var modelData;entry:modelData;objectName:"setting-"+modelData.key;Layout.fillWidth:true}
                             }
                         }
+                      }
                     }
                     Label{text:"Weather";font.weight:Font.DemiBold}
                     Label{text:"Auto uses only coordinates you explicitly configure. No location lookup.";color:panel.muted;wrapMode:Text.Wrap;Layout.fillWidth:true;font.pixelSize:12}
@@ -457,13 +464,17 @@ Rectangle {
                 Repeater{model:3;Rectangle{required property int index;Layout.fillWidth:true;height:3;radius:1.5;color:index<=panel.guideStep?panel.accent:panel.line}}
             }
             Flickable{
-                Layout.fillWidth:true;Layout.fillHeight:true;clip:true;contentWidth:width;contentHeight:guideColumn.implicitHeight+12
+                Layout.fillWidth:true;Layout.fillHeight:true;clip:true;contentWidth:width;contentHeight:Math.max(height,guideColumn.implicitHeight+20)
                 C.ScrollBar.vertical:C.ScrollBar{policy:C.ScrollBar.AsNeeded}
                 ColumnLayout{
-                    id:guideColumn;width:parent.width;spacing:10
-                    Preview{Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:128;Layout.preferredHeight:128;raw:"frames/idle"+Math.floor(panel.tick/4)%8+".png";outfit:panel.guideStep===1?({head:"crown",face:"glasses",neck:"scarf"}):({})}
+                    id:guideColumn;width:Math.min(parent.width,540);x:(parent.width-width)/2;y:Math.max(0,(parent.height-implicitHeight)/2);spacing:13
+                    Preview{Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:panel.compact?128:192;Layout.preferredHeight:panel.compact?128:192;pixelPerfect:panel.compact;raw:"frames/idle"+Math.floor(panel.tick/4)%8+".png";outfit:panel.guideStep===1?({head:"crown",face:"glasses",neck:"scarf"}):({})}
                     Label{Layout.fillWidth:true;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.Wrap;font.pixelSize:25;font.weight:Font.DemiBold;text:["Meet your Tux","Find your style","Make yourself at home"][panel.guideStep]}
                     Label{Layout.fillWidth:true;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.Wrap;color:panel.muted;font.pixelSize:14;text:["A little companion for your Linux desktop. Middle-click him to open this panel, or configure Super + Alt + A in Hyprland.","Combine a hat, glasses, neckwear and headphones. A new piece replaces only its own slot. Tap an equipped piece to remove it.","Choose how Tux plays, works and reacts. Game recognition uses local screenshots and can be disabled in Behaviour. Your choices are saved locally."][panel.guideStep]}
+                    Rectangle {
+                        Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:Math.min(guideColumn.width,360);Layout.preferredHeight:46;radius:6;color:panel.well
+                        Label {anchors.fill:parent;anchors.margins:8;verticalAlignment:Text.AlignVCenter;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.Wrap;color:panel.accent;font.pixelSize:12;font.weight:Font.DemiBold;text:["Middle-click   /   Super + Alt + A","Head  +  Face  +  Neck  +  Audio","Behaviour   /   Game recognition"][panel.guideStep]}
+                    }
                 }
             }
             RowLayout{

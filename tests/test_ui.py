@@ -43,7 +43,7 @@ def shot(name):
 def click(name):
     item=find(name)
     pt=item.mapToScene(QPointF(item.width()/2,item.height()/2))
-    if pt.y()>view.height()-38 and name not in ('skipGuide','nextGuide','backGuide'):
+    if (pt.y()>view.height()-38 or pt.y()<100) and name not in ('skipGuide','nextGuide','backGuide','helpButton','closeButton') and not name.startswith('tab-'):
         scroll=find('contentScroll')
         scroll.setProperty('contentY',max(0,min(scroll.property('contentHeight')-scroll.height(),scroll.property('contentY')+pt.y()-view.height()/2)))
         QTest.qWait(120)
@@ -74,6 +74,10 @@ click('tab-Behaviour');assert panel().property('page')=='Behaviour'
 click('setting-music');assert not settings()['music']
 shot('05-behaviour')
 click('setting-ocr');assert not settings()['ocr']
+for key in ('work','cursor','snow','activities','companion','terminal','battery','sounds','performance'):
+    before=settings()[key];click('setting-'+key);assert settings()[key]!=before,key
+for mode in ('rain','cold','sun','auto','none'):
+    click('weather-'+mode);assert settings()['weather']==mode,mode
 click('tab-Displays');click('setting-follow_monitor');assert settings()['follow_monitor']
 shot('06-displays')
 click('tab-Appearance')
@@ -85,6 +89,10 @@ click('tab-Wardrobe');click('clearOutfit');assert settings()['outfit']=={}
 click('helpButton');assert panel().property('showGuide')
 click('skipGuide');assert not panel().property('showGuide')
 view.resize(440,560);QTest.qWait(250);shot('08-compact')
+click('item-crown');assert settings()['outfit']=={'head':'crown'}
+click('item-glasses');assert settings()['outfit']['face']=='glasses'
+view.resize(900,620);QTest.qWait(180)
+click('clearOutfit');assert settings()['outfit']=={}
 control_panel=panel()
 click('closeButton');assert not control_panel.isVisible()
 view.close()
