@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=/usr/share/tux-desktop-pet
+config="${XDG_CONFIG_HOME:-$HOME/.config}/tux-desktop-pet"
+legacy="${XDG_DATA_HOME:-$HOME/.local/share}/tux-desktop-pet"
+mkdir -p -- "$config"
+# First run: retain settings from the old per-user install, never overwrite edits.
+for name in games.json outcomes.txt; do
+  if [[ ! -e "$config/$name" ]]; then
+    if [[ -f "$legacy/$name" ]]; then
+      cp -n -- "$legacy/$name" "$config/$name"
+    elif [[ "$name" == games.json ]]; then
+      (set -o noclobber; printf '{}\n' > "$config/$name") || [[ -f "$config/$name" ]]
+    else
+      (set -o noclobber; printf '[win]\n\n[loss]\n' > "$config/$name") || [[ -f "$config/$name" ]]
+    fi
+  fi
+done
+if [[ "${1:-}" == --toy ]]; then
+  [[ $# == 2 && ( "$2" == ball || "$2" == fish || "$2" == delete ) ]] || { echo 'Usage: tux-desktop-pet --toy ball|fish|delete' >&2; exit 2; }
+  exec python3 "$root/toy.py" "$2"
+fi
+exec bash "$root/start.sh" "$@"

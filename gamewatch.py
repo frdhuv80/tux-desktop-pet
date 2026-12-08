@@ -2,6 +2,7 @@
 import argparse
 import concurrent.futures
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -12,7 +13,24 @@ import time
 import unicodedata
 
 ROOT = Path(__file__).resolve().parent
-CFG = json.loads((ROOT / 'games.json').read_text(encoding='utf-8'))
+CONFIG = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'tux-desktop-pet'
+
+def load_config(root=ROOT, config=CONFIG):
+    merged = {}
+    for path in (root / 'games.json.dist', root / 'games.json', config / 'games.json'):
+        if not path.is_file():
+            continue
+        data = json.loads(path.read_text(encoding='utf-8'))
+        if not isinstance(data, dict):
+            raise ValueError(f'{path}: expected a JSON object')
+        for key, value in data.items():
+            if key == 'game_regions' and isinstance(value, dict):
+                merged[key] = {**merged.get(key, {}), **value}
+            else:
+                merged[key] = value
+    return merged
+
+CFG = load_config()
 PRIMARY = [lang for lang in CFG['languages'] if lang in ('eng', 'rus')]
 EXTRA = [lang for lang in CFG['languages'] if lang not in PRIMARY]
 CJK = re.compile(r'[\u3040-\u30ff\u3400-\u9fff]')
@@ -31,7 +49,7 @@ def norm(text):
 def load_results():
     results = {}
     # Merge updated defaults with the user's saved custom phrases.
-    for path in (ROOT / 'outcomes.txt.dist', ROOT / 'outcomes.txt'):
+    for path in (ROOT / 'outcomes.txt.dist', ROOT / 'outcomes.txt', CONFIG / 'outcomes.txt'):
         if not path.is_file():
             continue
         kind = None
@@ -163,19 +181,81 @@ def outputs():
 
 
 # Match compositor application classes, not browser page titles.
-DEFAULT_GAME_CLASSES = {'org.vinegarhq.sober', 'sober', 'roblox', 'robloxplayerbeta.exe',
-                        'minecraft', 'minecraft.exe', 'cs2', 'cs2.exe', 'dota2', 'dota2.exe',
-                        'org.prismlauncher.prismlauncher.game', 'net.minecraft.client.main.main'}
+DEFAULT_GAME_CLASSES = {
+    'org.vinegarhq.sober', 'sober', 'roblox', 'robloxplayerbeta.exe',
+    'minecraft', 'minecraft.exe', 'cs2', 'cs2.exe', 'dota2', 'dota2.exe',
+    'org.prismlauncher.prismlauncher.game', 'net.minecraft.client.main.main',
+    'csgo', 'csgo.exe', 'hl2', 'hl2.exe', 'tf2', 'tf_win64.exe',
+    'dota 2', 'counter-strike 2', 'rocketleague', 'rocketleague.exe',
+    'fortniteclient-win64-shipping.exe', 'fortnite',
+    'overwatch', 'overwatch.exe', 'apex legends', 'r5apex.exe',
+    'league of legends.exe', 'league of legends', 'valorant-win64-shipping.exe',
+    'gta5.exe', 'gta5', 'gta5_enhanced.exe', 'rdr2.exe',
+    'eldenring.exe', 'eldenring', 'darksoulsiii.exe', 'sekiro.exe',
+    'terraria', 'terraria.exe', 'stardewvalley', 'stardew valley.exe',
+    'com.terraria.terraria', 'com.valvesoftware.steamlink',
+    'factorio', 'factorio.exe', 'rimworldlinux', 'rimworldwin64.exe',
+    'hollow_knight', 'hollow_knight.exe', 'hades.exe', 'hades2.exe',
+    'celeste', 'celeste.exe', 'dead cells', 'deadcells.exe',
+    'osu!', 'osu!.exe', 'osu!lazer', 'osu', 'sh.ppy.osu',
+    'org.supertuxkart.supertuxkart', 'supertuxkart', 'xonotic', 'xonotic-glx',
+    'openarena', 'openra', '0ad', 'pyrogenesis', 'mindustry', 'mindustry.exe',
+    'org.luanti.luanti', 'luanti', 'minetest', 'com.mojang.minecraft',
+    'warframe.x64.exe', 'destiny2.exe', 'rainbowsix.exe', 'pubg.exe',
+    'tslgame.exe', 'helldivers2.exe', 'palworld-win64-shipping.exe',
+    'brawlhalla.exe', 'brawlhalla', 'war-thunder', 'aces.exe',
+    'worldoftanks.exe', 'worldofwarships.exe', 'starcraft ii.exe',
+    'sc2_x64.exe', 'diablo iv.exe', 'pathofexile_x64.exe',
+    'cyberpunk2077.exe', 'baldursgate3.exe', 'bg3.exe', 'bg3_dx11.exe',
+    'among us.exe', 'amongus', 'fallguys_client_game.exe',
+    'geometrydash.exe', 'geometrydash', 'ultrakill.exe', 'ultrakill',
+    'lethal company.exe', 'content warning.exe', 'phasmophobia.exe',
+    'valheim', 'valheim.exe', 'rustclient.exe', 'theforest.exe',
+    'satisfactory', 'factorygame-win64-shipping.exe',
+}
 
+def window_classes(active):
+    return [str(active.get(key) or '').strip().casefold()
+            for key in ('class', 'initialClass')]
+
+def custom_classes():
+    extra = CFG.get('game_window_classes', [])
+    if not isinstance(extra, (list, dict)):
+        return set()
+    return {x.strip().casefold() for x in extra if isinstance(x, str) and x.strip()}
 
 def is_game_window(active):
-    extra = CFG.get('game_window_classes', [])
-    allowed = DEFAULT_GAME_CLASSES | {str(x).strip().casefold() for x in extra if str(x).strip()}
-    for key in ('class', 'initialClass'):
-        cls = str(active.get(key) or '').strip().casefold()
-        if cls in allowed or re.fullmatch(r'steam_app_\d+', cls) or re.fullmatch(r'minecraft(?:[ _.-].+)?', cls):
-            return True
-    return False
+    allowed = DEFAULT_GAME_CLASSES | custom_classes()
+    return any(cls in allowed or re.fullmatch(r'steam_app_\d+', cls)
+               or re.fullmatch(r'minecraft(?:[ _.-].+)?', cls)
+               for cls in window_classes(active))
+
+def game_crop(active):
+    # Explicit game_regions take precedence over the older list / optional mapping.
+    regions = {}
+    for mapping in (CFG.get('game_window_classes'), CFG.get('game_regions')):
+        if isinstance(mapping, dict):
+            regions.update({str(k).strip().casefold(): v for k, v in mapping.items()})
+    for cls in window_classes(active):
+        if cls in regions:
+            return regions[cls]
+    return None
+
+def region_geometry(x, y, w, h, region=None):
+    # Hyprland and grim use logical coordinates, including negative monitor offsets.
+    # Bad user regions never stop the watcher: fall back to the whole game window.
+    valid = (isinstance(region, (list, tuple)) and len(region) == 4
+             and all(type(v) in (int, float) and math.isfinite(v) and 0 <= v <= 1
+                     for v in region))
+    if valid:
+        rx, ry, rw, rh = region
+        if rw > 0 and rh > 0 and rx + rw <= 1 + 1e-9 and ry + rh <= 1 + 1e-9:
+            left, top = math.floor(w * rx), math.floor(h * ry)
+            right = min(w, math.ceil(w * (rx + rw) - 1e-9))
+            bottom = min(h, math.ceil(h * (ry + rh) - 1e-9))
+            if right > left and bottom > top:
+                return f'{x+left},{y+top} {right-left}x{bottom-top}'
+    return f'{x},{y} {w}x{h}'
 
 
 def active_game():
@@ -188,7 +268,7 @@ def active_game():
     w, h = active.get('size', (0, 0))
     if w <= 0 or h <= 0:
         return None
-    return active['address'], f'{x},{y} {w}x{h}'
+    return active['address'], region_geometry(x, y, w, h, game_crop(active))
 
 
 def capture(monitor):

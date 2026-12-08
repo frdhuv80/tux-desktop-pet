@@ -11,7 +11,7 @@ ShellRoot {
  WlrLayershell.layer: WlrLayer.Overlay
  color: "transparent"
  mask: Region { item: pet; Region { item: toyHit } }
- Component.onCompleted: console.log("Tux Desktop Pet 1.2.1 запущен / started")
+ Component.onCompleted: console.log("Tux Desktop Pet 1.3-dev запущен / started")
 
  property string reaction: ""
  property real reactionTime: 0
@@ -233,6 +233,13 @@ ShellRoot {
  function target(){targetX=40+Math.random()*Math.max(1,rightX-80);targetY=40+Math.random()*Math.max(1,floorY-100)}
  function angry(){platformId="";sulk=15;mood=Math.max(-10,mood-2);happy=0;petWall=false;held=false;rage=10;thrown=false;throwCount=0;state("rage");target();vy=-320;quiet=0}
  Timer {interval:16;running:true;repeat:true;onTriggered:win.step()}
+ // Only interrupt passive ground animations. Never cancel an airborne/parkour/toy action.
+ function reactionReady() {
+     return !reaction && resultQueue.length > 0
+         && (mode==="idle" || mode==="walk" || mode==="sleep" || mode==="look")
+         && grounded() && Math.abs(vy)<.5 && rage<=0 && happy<=0 && eat<=0
+         && !held && !thrown && !toyKind && !carrying && !toyHeld && !reach;
+ }
  function step(){
  var now=Date.now();var dt=lastTick?Math.min(.04,(now-lastTick)/1000):.016;lastTick=now;clock+=dt;age+=dt;detachCooldown=Math.max(0,detachCooldown-dt);bite=Math.max(0,bite-dt);escapeLock=Math.max(0,escapeLock-dt)
  if(!ready && height>150){py=floorY;ready=true} if(!ready)return
@@ -246,8 +253,8 @@ ShellRoot {
  return;
  }
  if(happy<=0&&petPhase>0){petPhase=0;if(petWall){petWall=false;state("climb")}else if(resumeMode==="walk"||resumeMode==="run"){vx=resumeVx;state(resumeMode)}else state("idle")}
- if(!reaction && resultQueue.length && grounded() && rage<=0 && happy<=0 && eat<=0 && !carrying && !toyHeld && !reach) {
-     reaction=resultQueue.shift();reactionTime=0;vx=0;vy=0;state("idle")
+ if(reactionReady()) {
+     reaction=resultQueue.shift();reactionTime=0;quiet=0;vx=0;vy=0;state("idle")
  }
  if(reaction!==""){reactionTime+=dt;quiet=0;vx=0;vy=0;py=surface();if(reactionTime>=((reaction==="win")?94/30:5)){reaction="";state("idle")}else return;}
  if(eat>0&&grounded()&&rage<=0){vx=0;state("idle");return}if(toys(dt))return;

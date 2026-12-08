@@ -18,3 +18,36 @@ assert g.active_game() == ('0x123','10,20 800x600')
 g.run = lambda args: args
 assert g.capture({'game_region':'10,20 800x600'}) == ['grim','-g','10,20 800x600','-t','png','-']
 print('OK:', len(g.RESULTS), 'dictionary phrases; death messages, game window filtering, region capture')
+
+# Region configuration: full window by default, case insensitive, exact classes.
+for cls in ('rocketleague.exe','r5apex.exe','eldenring.exe','osu!','terraria','valheim','steam_app_1091500'):
+    assert g.is_game_window({'class':cls}), cls
+for cls in ('discord','code','java','wine','steam','heroic','org.mozilla.firefox'):
+    assert not g.is_game_window({'class':cls,'title':'Victory'}), cls
+assert g.region_geometry(-1920,20,800,600,[.25,.1,.5,.3]) == '-1720,80 400x180'
+assert g.region_geometry(0,0,801,601,[.25,.1,.5,.3]) == '200,60 401x181'
+for bad in (None, [], [0,0,0,1], [.8,0,.3,1], [0,0,1.1,1], [True,0,1,1], [0,0,float('nan'),1], ['0',0,1,1]):
+    assert g.region_geometry(10,20,800,600,bad) == '10,20 800x600', bad
+original = g.CFG
+try:
+    g.CFG = {'game_window_classes':['my-game'], 'game_regions':{'MY-GAME':[.25,.1,.5,.3]}}
+    g.run = lambda args: json.dumps({'class':'My-Game','address':'0x123','at':[10,20],'size':[800,600]}).encode()
+    assert g.active_game() == ('0x123','210,80 400x180')
+    g.CFG = {'game_window_classes':{'my-game':[0,0,.5,.5]}}
+    assert g.active_game() == ('0x123','10,20 400x300')
+    g.CFG['game_regions']={'my-game':None}
+    assert g.active_game() == ('0x123','10,20 800x600')
+finally:
+    g.CFG = original
+import tempfile
+with tempfile.TemporaryDirectory() as d:
+    root=Path(d)/'root'; config=Path(d)/'config'
+    root.mkdir();config.mkdir()
+    (root/'games.json.dist').write_text('{"languages":["eng","rus"],"game_regions":{"cs2":[0,0,1,1]}}')
+    (root/'games.json').write_text('{"game_window_classes":["custom"]}')
+    (config/'games.json').write_text('{"game_regions":{"minecraft":[0,0,0.5,0.5]}}')
+    merged=g.load_config(root,config)
+    assert merged['languages']==['eng','rus']
+    assert merged['game_window_classes']==['custom']
+    assert len(merged['game_regions'])==2
+print('OK: extra classes, custom crop, fallback and config precedence')

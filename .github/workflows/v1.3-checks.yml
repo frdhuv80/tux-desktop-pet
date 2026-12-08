@@ -1,0 +1,26 @@
+name: v1.3 regression checks
+on:
+  push:
+    branches: ['feat/v1.3-performance']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    env:
+      XDG_CONFIG_HOME: ${{ runner.temp }}/tux-test-config
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -B tests/test_gamewatch.py
+      - run: node tests/test_reaction.js
+      - run: bash -n start.sh install.sh packaging/tux-desktop-pet PKGBUILD
+      - name: Verify unchanged sprites and existing install/update workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash install.sh "$RUNNER_TEMP/tux-test"
+          printf '\ncustom local test phrase\n' >> "$RUNNER_TEMP/tux-test/outcomes.txt"
+          bash install.sh "$RUNNER_TEMP/tux-test"
+          (cd "$RUNNER_TEMP/tux-test" && python3 -B -c "import gamewatch as g; assert g.classify('custom local test phrase') == 'loss'; assert g.classify('Брошен игроком ROMBI352') == 'loss'")

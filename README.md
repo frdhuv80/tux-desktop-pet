@@ -206,3 +206,23 @@ Keep any other languages or game classes you already configured, and restart Tux
 ## License
 
 Released under the [MIT License](LICENSE).
+
+## v1.3 development preview
+
+Game detection still scans the full focused game window by default. Steam game classes (`steam_app_<id>`) are supported, along with additional exact aliases for native and Proton games. Exact classes vary between launchers; inspect `hyprctl -j clients` to add yours. Detection is based on OCR text, not a guarantee for every game or HUD.
+
+Optional crop (logical window-relative fractions, not pixels):
+
+```json
+{
+  "game_window_classes": ["my-game"],
+  "game_regions": {
+    "cs2": [0.25, 0.1, 0.5, 0.3],
+    "my-game": [0.2, 0.2, 0.6, 0.4]
+  }
+}
+```
+
+The four values are x, y, width, height, all between 0 and 1. The rectangle must fit within the window. Missing, null or invalid regions use the full window. Keys are case-insensitive. Regions don't automatically allow a non-game app; add its exact class to the allowlist. Restart the pet after edits. Passive idle/walk/sleep/look can be interrupted; active physics, wake/landing and toys finish first.
+
+**Arch package recipe (not yet published on AUR):** `PKGBUILD` builds from main by default. To test this development branch, set `_branch=feat/v1.3-performance` in a local copy of the recipe, then run `makepkg -si` as a normal user. Start using `tux-desktop-pet`; use `tux-desktop-pet --demo` or `tux-desktop-pet --check` for tests. For toy keybindings use `tux-desktop-pet --toy ball` and `tux-desktop-pet --toy fish`. Package files live in `/usr/share/tux-desktop-pet`. User overrides live in `${XDG_CONFIG_HOME:-$HOME/.config}/tux-desktop-pet/`; the packaged launcher imports legacy local settings on first run without overwriting existing files.
