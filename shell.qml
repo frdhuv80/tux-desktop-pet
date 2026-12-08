@@ -66,6 +66,10 @@ ShellRoot {
  property real companionPhase: 0
  property string companionAction: "walk"
  property real companionPetUntil: 0
+ property real companionVy: 0
+ property real companionJumpAt: 8
+ property real companionReactionTime: 0
+ property string companionReaction: ""
  property string lifePath: Qt.resolvedUrl("life.py").toString().replace("file://", "")
  function danceSlot(seconds) {
      if(seconds<0)return false
@@ -122,15 +126,30 @@ ShellRoot {
      if(lifeSettings.sounds && !lifeSound.running){lifeSound.command=["python3",lifePath,"sound",kind];lifeSound.running=true}
  }
  function companionStep(dt) {
-     if(!lifeSettings.companion)return
+     if(!lifeSettings.companion){companionReaction="";companionVy=0;companionY=floorY;return}
      companionPhase+=dt
+     companionX=Math.max(0,Math.min(rightX,companionX))
+     if(companionY<floorY || companionVy<0){
+         companionVy+=720*dt;companionY+=companionVy*dt
+         if(companionY>=floorY){companionY=floorY;companionVy=0}
+         else {companionAction=companionVy<0?"jump":"fall";return}
+     }
+     companionY=floorY
+     if(companionReaction){
+         companionReactionTime+=dt
+         if(companionReactionTime>=(companionReaction==="win"?94/30:5))companionReaction=""
+         else return
+     }
      if(clock<companionPetUntil){companionAction="look";return}
      var target=Math.max(0,Math.min(rightX,px+(leftward?155:-155)))
+     if(toyKind!=="" && !carrying && !toyHeld)target=Math.max(0,Math.min(rightX,toyX-64))
      var delta=target-companionX
-     companionLeft=delta<0
-     if(Math.abs(delta)>18){companionAction="walk";companionX+=Math.sign(delta)*Math.min(Math.abs(delta),80*dt)}
-     else companionAction=(mode==="sleep"?"sleep":(Math.floor(companionPhase/8)%2?"idle":"look"))
-     companionX=Math.max(0,Math.min(rightX,companionX));companionY=floorY
+     if(Math.abs(delta)>18){
+         companionLeft=delta<0;companionAction="walk";companionX+=Math.sign(delta)*Math.min(Math.abs(delta),80*dt)
+     } else if(mode==="sleep")companionAction="sleep"
+     else if(clock>=companionJumpAt && !lifeSettings.performance){
+         companionJumpAt=clock+12+Math.random()*14;companionVy=-250;companionAction="jump"
+     }else companionAction=Math.floor(companionPhase/8)%2?"idle":"look"
  }
  function lifeStep(dt) {
      dancing=musicPlaying && lifeSettings.music && !lifeSettings.performance
@@ -397,7 +416,7 @@ ShellRoot {
  }
  if(happy<=0&&petPhase>0){petPhase=0;if(petWall){petWall=false;state("climb")}else if(resumeMode==="walk"||resumeMode==="run"){vx=resumeVx;state(resumeMode)}else state("idle")}
  if(reactionReady()) {
-     reaction=resultQueue.shift();reactionTime=0;quiet=0;vx=0;vy=0;state("idle");playSound(reaction)
+     reaction=resultQueue.shift();reactionTime=0;quiet=0;vx=0;vy=0;state("idle");playSound(reaction);if(lifeSettings.companion && companionY>=floorY && companionVy===0){companionReaction=reaction;companionReactionTime=0}
  }
  if(reaction!==""){reactionTime+=dt;quiet=0;vx=0;vy=0;py=surface();if(reactionTime>=((reaction==="win")?94/30:5)){reaction="";state("idle");age=0;nextAction=.8}else return;}
  if(eat>0&&grounded()&&rage<=0){vx=0;state("idle");return}if(toys(dt))return;
@@ -547,9 +566,9 @@ ShellRoot {
  Rectangle {
      id: lifeMenu
      visible: win.menuOpen
-     width:visible?300:0;height:visible?Math.min(win.height,508):0
-     x:Math.max(0,Math.min(win.width-width,win.px+128))
-     y:Math.max(0,Math.min(win.height-height,win.py-height+90))
+     width:visible?Math.min(300,win.width):0;height:visible?Math.min(win.height,508):0
+     x:Math.max(0,(win.width-width)/2)
+     y:Math.max(0,(win.height-height)/2)
      radius:12;color:"#ee20232a";border.color:"#657185"
      z:50
      Flickable {
@@ -557,7 +576,7 @@ ShellRoot {
          contentWidth:width;contentHeight:menuColumn.implicitHeight
          Column {
              id:menuColumn
-             width:parent.width;spacing:5
+             width:Math.max(0,lifeMenu.width-20);spacing:5
              Text {text:"TUX / WARDROBE";color:"#9de3ff";font.pixelSize:19;font.bold:true}
              Text {text:"Choose an outfit • Win + Alt + A";color:"#d1d5db";font.pixelSize:12}
              Grid {
@@ -566,7 +585,7 @@ ShellRoot {
                      model:["none","glasses","headphones","hat","scarf","crown","bowtie","cap","monocle"]
                      Rectangle {
                          required property string modelData
-                         width:89;height:42;radius:6
+                         width:Math.max(1,(menuColumn.width-10)/3);height:42;radius:6
                          color:win.lifeSettings.accessory===modelData?"#3a6a82":"#39414e"
                          border.color:win.lifeSettings.accessory===modelData?"#9de3ff":"#505969"
                          Text {anchors.centerIn:parent;text:parent.modelData;color:"white";font.pixelSize:11}
@@ -599,9 +618,15 @@ ShellRoot {
      id:companionPet
      visible:!!win.lifeSettings.companion
      x:win.companionX;y:win.companionY;width:visible?128:0;height:visible?128:0
-     Image {anchors.fill:parent
-     source:"frames/"+(win.companionAction==="walk"?"walk"+(Math.floor(win.companionPhase*7)%7):win.companionAction==="sleep"?"sleep4":win.companionAction==="look"?"blink"+(Math.floor(win.companionPhase*3)%4):"idle"+(Math.floor(win.companionPhase*3)%8))+".png"
+     Image {anchors.fill:parent;visible:win.companionReaction===""
+     source:"frames/"+(win.companionAction==="walk"?"walk"+(Math.floor(win.companionPhase*7)%7):win.companionAction==="sleep"?"sleep4":win.companionAction==="look"?"blink"+(Math.floor(win.companionPhase*3)%4):win.companionAction==="jump"?"jump"+Math.min(3,Math.floor(win.companionPhase*10)%4):win.companionAction==="fall"?"fall"+(Math.floor(win.companionPhase*8)%4):"idle"+(Math.floor(win.companionPhase*3)%8))+".png"
      mirror:win.companionLeft;smooth:true;cache:true;opacity:.96
+     }
+     Item {
+         anchors.fill:parent;clip:true;visible:win.companionReaction!==""
+         readonly property bool victory:win.companionReaction==="win"
+         readonly property int frame:Math.min(victory?93:149,Math.floor(win.companionReactionTime*30))
+         Image {source:parent.victory?"frames/victory-30.png":"frames/laugh-30.png";width:1280;height:parent.victory?1280:1920;x:-(parent.frame%10)*128;y:-Math.floor(parent.frame/10)*128;smooth:false}
      }
      Text {visible:win.clock<win.companionPetUntil;text:"♥";color:"#ff75a8";font.pixelSize:24;x:76;y:6}
      MouseArea {anchors.fill:parent;acceptedButtons:Qt.LeftButton|Qt.RightButton;onClicked:{win.companionPetUntil=win.clock+3;win.playSound("pet")}}
