@@ -72,3 +72,20 @@ with patch.object(life.subprocess,'run') as run:
     assert life.work_focused()
     run.assert_called_once_with(['hyprctl','-j','activewindow'],capture_output=True,text=True,timeout=1,check=True)
 print('OK: exact editor/terminal class matching without reading titles or keys')
+
+with tempfile.TemporaryDirectory() as d:
+    root=Path(d)
+    with patch.object(life,'CONFIG',root):
+        assert life.load_settings()['onboarding_seen'] is False
+        assert life.load_settings()['ocr'] is True
+        for key,value in [('accessory','crown'),('accessory','crown'),('accessory','scarf'),('accessory','bowtie'),('onboarding_seen','true'),('ocr','false')]:
+            with patch.object(sys,'argv',['life.py','set',key,value]):
+                life.main()
+        settings=life.load_settings()
+        assert settings['accessory']=='bowtie'
+        assert settings['onboarding_seen'] and not settings['ocr']
+        with patch.object(sys,'argv',['life.py','set','accessory','none']):life.main()
+        assert life.load_settings()['accessory']=='none'
+        life.atomic_json(root/'life.json',{'accessory':['crown','scarf','bowtie']})
+        assert life.load_settings()['accessory']=='none'
+print('OK: single accessory, replacement, removal, onboarding persistence and OCR preferences')

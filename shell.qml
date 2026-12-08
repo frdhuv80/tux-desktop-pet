@@ -27,6 +27,7 @@ ShellRoot {
      }
  }
  function receiveResult(line) {
+     if(!lifeSettings.ocr)return
      try {
          var kind=JSON.parse(line).kind
          if(kind==="win" || kind==="loss")enqueueResult(kind)
@@ -34,12 +35,12 @@ ShellRoot {
  }
  Process {
      id: gamewatch
-     running: true
+     running: win.profileLoaded && win.lifeSettings.ocr
      command: ["python3", Qt.resolvedUrl("gamewatch.py").toString().replace("file://", "")]
      stdout: SplitParser { onRead: data => win.receiveResult(data) }
  }
  // Local optional features: leave the existing physics and sprite sheets intact.
- property var lifeSettings: ({music:true,battery:true,terminal:true,cursor:true,snow:true,activities:true,sounds:false,performance:false,accessory:"none",weather:"none",companion:false,follow_monitor:false,work:true})
+ property var lifeSettings: ({music:true,battery:true,terminal:true,cursor:true,snow:true,activities:true,sounds:false,performance:false,accessory:"none",weather:"none",companion:false,follow_monitor:false,work:true,ocr:true,onboarding_seen:false})
  property bool profileLoaded: false
  property bool musicPlaying: false
  property real musicEpoch: 0
@@ -62,6 +63,10 @@ ShellRoot {
  property real snowTargetX: 0
  property real snowTargetY: 0
  property bool menuOpen: false
+ property int settingsEpoch: 0
+ property int pollEpoch: 0
+ property string settingsError: ""
+ onMenuOpenChanged: if(menuOpen){lifeMenu.page="Wardrobe";lifeMenu.category="All";lifeMenu.guideStep=0;lifeMenu.manualGuide=false}
  property string wardrobeEvent: ""
  property string actualWeather: "none"
  property string monitorName: ""
@@ -94,7 +99,7 @@ ShellRoot {
  function applyLife(line) {
      try {
          var d=JSON.parse(line)
-         if(!lifeSet.running)lifeSettings=d.settings
+         if(!lifeSet.running && pollEpoch===settingsEpoch)lifeSettings=d.settings
          actualWeather=d.weather_mode||"none"
          workFocused=!!d.working
          if(workFocused && workEpoch<0)workEpoch=Date.now()
@@ -124,13 +129,22 @@ ShellRoot {
      command: ["python3",win.lifePath]
      stdout: StdioCollector { onStreamFinished: win.applyLife(text) }
  }
- Timer { interval: win.lifeSettings.performance?5000:1500; running:true; repeat:true; triggeredOnStart:true; onTriggered: if(!lifePoll.running)lifePoll.running=true }
+ Timer { interval: win.lifeSettings.performance?5000:1500; running:true; repeat:true; triggeredOnStart:true; onTriggered: if(!lifePoll.running && !lifeSet.running){win.pollEpoch=win.settingsEpoch;lifePoll.running=true} }
  Process { id: lifeSave; command: ["python3",win.lifePath,"mood",String(Math.round(win.mood))] }
  Timer { interval: 10000; repeat:true; running:win.profileLoaded; onTriggered: if(!lifeSave.running)lifeSave.running=true }
- Process { id: lifeSet }
+ Process {
+     id: lifeSet
+     onExited: (code,status) => {
+         win.settingsEpoch++
+         if(code!==0)win.settingsError="Could not save settings. Please try again."
+         else win.settingsError=""
+     }
+ }
  Process { id: lifeSound }
  function setLife(key,value) {
-     if(lifeSet.running)return
+     if(lifeSet.running || lifeSettings[key]===value)return
+     settingsEpoch++
+     settingsError=""
      var copy=Object.assign({},lifeSettings);copy[key]=value;lifeSettings=copy
      lifeSet.command=["python3",lifePath,"set",key,String(value)];lifeSet.running=true
  }
@@ -518,7 +532,7 @@ ShellRoot {
  Image {visible:win.batteryLevel>=0&&win.batteryCharging&&win.lifeSettings.battery&&win.reaction==="";source:"art/charge.png";width:24;height:24;x:93;y:5;fillMode:Image.PreserveAspectFit}
  // Licensed PNG artwork, shared by pet and wardrobe preview.
  Image {
-     visible:win.lifeSettings.accessory!=="none" && win.lifeSettings.accessory!=="monocle" && win.reaction==="" && win.mode==="idle" && win.happy<=0 && win.rage<=0 && !win.held
+     visible:win.lifeSettings.accessory!=="none" && !win.workVisible && !win.dancing && win.reaction==="" && win.mode==="idle" && win.happy<=0 && win.rage<=0 && !win.held
      source:visible?"art/worn-"+win.lifeSettings.accessory+".png":""
      readonly property var fit: win.accessoryFit(win.lifeSettings.accessory)
      x:fit[0];y:fit[1];width:fit[2];height:fit[3]
@@ -555,6 +569,10 @@ ShellRoot {
      clip: true
      property string page: "Wardrobe"
      property string category: "All"
+     property int guideStep: 0
+     property bool manualGuide: false
+     readonly property bool showGuide: win.profileLoaded && (!win.lifeSettings.onboarding_seen || manualGuide)
+     function finishGuide(){if(lifeSet.running)return;manualGuide=false;win.setLife("onboarding_seen",true)}
      property var items: [
          {key:"none",name:"None",symbol:"×",category:"All"},
          {key:"glasses",name:"Glasses",symbol:"👓",category:"Face"},
@@ -567,6 +585,7 @@ ShellRoot {
      ]
      property var shownItems: items.filter(i=>category==="All" || i.category===category || i.key==="none")
      property var toggles:[
+         {key:"ocr",name:"Game screen recognition (OCR)",desc:"Local game capture; switch off to stop automatic OCR"},
          {key:"music",name:"Dance to music",desc:"10 seconds per minute, four minutes out of five"},
          {key:"battery",name:"Battery reactions",desc:"React to battery level and charging"},
          {key:"terminal",name:"Terminal reactions",desc:"React to explicitly reported command results"},
@@ -623,6 +642,7 @@ ShellRoot {
                      onActivated:lifeMenu.page=modelData
                  }
              }
+             NavButton {width:sidebar.width-16;label:"Quick guide";onActivated:{lifeMenu.guideStep=0;lifeMenu.manualGuide=true}}
              Rectangle {width:sidebar.width-16;height:1;color:"#363f57"}
              Text {width:sidebar.width-16;text:"v1.4 · Life";color:"#969fbc";font.pixelSize:11;horizontalAlignment:Text.AlignHCenter}
          }
@@ -653,7 +673,7 @@ ShellRoot {
                      anchors.left:petPreview.right;anchors.right:parent.right;anchors.margins:14;anchors.verticalCenter:parent.verticalCenter;spacing:8
                      Text {width:parent.width;text:"YOUR TUX";font.pixelSize:11;font.bold:true;color:"#b1a0ff"}
                      Text {width:parent.width;text:lifeMenu.itemName(win.lifeSettings.accessory);font.pixelSize:20;font.bold:true;color:"#f5f1ff";wrapMode:Text.Wrap}
-                     Text {width:parent.width;text:"Changes saved automatically";font.pixelSize:12;color:"#a9b1cd";wrapMode:Text.Wrap}
+                     Text {width:parent.width;text:win.settingsError!==""?win.settingsError:lifeSet.running?"Saving...":"One item at a time · auto-saved";font.pixelSize:12;color:"#a9b1cd";wrapMode:Text.Wrap}
                      ActionButton {width:Math.min(120,parent.width);height:34;label:"Remove item";onActivated:win.setLife("accessory","none")}
                  }
              }
@@ -731,6 +751,31 @@ ShellRoot {
              }
          }
      }
+     Rectangle {
+         id: guideOverlay
+         anchors.fill:parent;radius:18;color:"#ed101522";z:100;visible:lifeMenu.showGuide
+         MouseArea {anchors.fill:parent;acceptedButtons:Qt.AllButtons}
+         Rectangle {
+             width:Math.min(parent.width-24,480);height:Math.min(parent.height-24,400);anchors.centerIn:parent
+             radius:16;color:"#20263a";border.color:"#7764b7";clip:true
+             Flickable {
+                 anchors.fill:parent;anchors.margins:16;clip:true;contentWidth:width;contentHeight:guideContent.implicitHeight
+                 Column {
+                     id:guideContent;width:parent.width;spacing:10
+                     Text {text:"QUICK START  •  "+(lifeMenu.guideStep+1)+" / 3";color:"#b6a3ff";font.pixelSize:12;font.bold:true}
+                     Image {anchors.horizontalCenter:parent.horizontalCenter;width:112;height:112;source:"frames/idle0.png";fillMode:Image.PreserveAspectFit}
+                     Text {width:parent.width;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;color:"#f5f2ff";font.pixelSize:22;font.bold:true;text:["Welcome to Tux!","Dress your penguin","Make it yours"][lifeMenu.guideStep]}
+                     Text {width:parent.width;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;color:"#c5cce1";font.pixelSize:14;text:["Open the wardrobe with Super + Alt + A (after adding the binding), or middle-click Tux.","Pick one accessory. Selecting another replaces the old one. Use None or Remove item to undress Tux.","Behaviour controls music, working, food reminders and local game OCR. You can switch OCR off at any time."][lifeMenu.guideStep]}
+                     Row {
+                         anchors.horizontalCenter:parent.horizontalCenter;spacing:10
+                         ActionButton {width:85;height:36;label:"Skip";onActivated:lifeMenu.finishGuide()}
+                         ActionButton {width:120;height:36;active:true;label:lifeMenu.guideStep===2?"Get started":"Next";onActivated:{if(lifeMenu.guideStep<2)lifeMenu.guideStep++;else lifeMenu.finishGuide()}}
+                     }
+                 }
+             }
+         }
+     }
+
  }
  Item {
      id:companionPet

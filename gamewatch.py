@@ -369,16 +369,21 @@ class ReaderCache:
 
 
 def watch(langs):
+    from life import load_settings
     cache = ReaderCache(langs)
     while True:
         try:
+            if not load_settings()['ocr']:
+                cache.entries.clear()
+                time.sleep(0.85)
+                continue
             focused = active_game()
             if focused:
                 address, region = focused
                 reader = cache.get(address, time.monotonic())
                 event = reader.scan({'game_region': region})
                 # Never emit stale OCR when the player has switched apps or moved the window.
-                if active_game() == focused and reader.edge.update(event):
+                if load_settings()['ocr'] and active_game() == focused and reader.edge.update(event):
                     emit(event)
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             warn('active game', exc)
