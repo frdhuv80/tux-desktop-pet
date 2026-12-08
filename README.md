@@ -228,3 +228,21 @@ The four values are x, y, width, height, all between 0 and 1. The rectangle must
 **Arch package recipe (not yet published on AUR):** `PKGBUILD` builds from main by default. To test this development branch, set `_branch=feat/v1.3-performance` in a local copy of the recipe, then run `makepkg -si` as a normal user. Start using `tux-desktop-pet`; use `tux-desktop-pet --demo` or `tux-desktop-pet --check` for tests. For toy keybindings use `tux-desktop-pet --toy ball` and `tux-desktop-pet --toy fish`. Package files live in `/usr/share/tux-desktop-pet`. User overrides live in `${XDG_CONFIG_HOME:-$HOME/.config}/tux-desktop-pet/`; the packaged launcher imports legacy local settings on first run without overwriting existing files.
 
 Malformed user configuration is ignored with a diagnostic; defaults remain available. The reaction queue holds at most eight pending events.
+
+## v1.4 Life (development branch)
+
+Optional music detection uses MPRIS through `playerctl`. While playback is reported as Playing, Tux can dance during seconds 0–9 of each of the first four minutes of a five-minute cycle, with the fifth minute reserved for rest. The cycle does not restart on pause; game reactions, toys, physics and petting take priority. This is a timed sprite dance, not audio beat analysis.
+
+Middle-click Tux to open the settings menu. Settings and mood are stored locally in `${XDG_CONFIG_HOME:-$HOME/.config}/tux-desktop-pet/`. A low laptop battery encourages sleep; charging wakes a sleeping pet. Cursor reactions depend on mood. Snowballs are visual only. Accessories, random activities and manual weather modes use temporary emoji overlays. Sounds are off by default and optionally use the desktop sound theme via `canberra-gtk-play`. Performance mode slows optional polling and disables optional dance/activity/snow effects; it does not disable game OCR or change physics.
+
+Terminal reactions are explicit: no shell history is read. Example Bash/Zsh wrapper (replace the path for a package installation):
+```bash
+tuxrun() {
+  local rc=0
+  "$@" || rc=$?
+  python3 "$HOME/.local/share/tux-desktop-pet/life.py" terminal "$rc"
+  return "$rc"
+}
+# tuxrun make
+```
+The terminal helper sends only the exit status category, locally. Multiple pets, automatic weather, dedicated activity sprite sheets and cross-monitor travel are not implemented in this prototype.
