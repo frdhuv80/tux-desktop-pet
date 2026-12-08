@@ -40,7 +40,7 @@ ShellRoot {
      stdout: SplitParser { onRead: data => win.receiveResult(data) }
  }
  // Local optional features: leave the existing physics and sprite sheets intact.
- property var lifeSettings: ({music:true,battery:true,terminal:true,cursor:true,snow:true,activities:true,sounds:false,performance:false,outfit:{},weather:"none",companion:false,follow_monitor:false,work:true,ocr:true,onboarding_seen:false})
+ property var lifeSettings: ({music:true,battery:true,terminal:true,cursor:true,snow:true,activities:true,sounds:false,performance:false,outfit:{},weather:"none",companion:false,follow_monitor:false,work:true,ocr:true,onboarding_seen:false,ui_theme:"dark"})
  property bool profileLoaded: false
  property bool musicPlaying: false
  property real musicEpoch: 0
@@ -67,7 +67,8 @@ ShellRoot {
  property int pollEpoch: 0
  property string settingsError: ""
  property var pendingSettings: ({})
- onMenuOpenChanged: if(menuOpen){lifeMenu.page="Wardrobe";lifeMenu.category="All";lifeMenu.guideStep=0;lifeMenu.manualGuide=false}
+ readonly property bool saving:lifeSet.running || Object.keys(pendingSettings).length>0
+ onMenuOpenChanged: if(menuOpen)lifeMenu.reset()
  property string wardrobeEvent: ""
  property string actualWeather: "none"
  property string monitorName: ""
@@ -588,223 +589,13 @@ ShellRoot {
  onCanceled:{win.toyHeld=false;win.pickupDelay=.35;win.toyVx=0;win.toyVy=0}
  }}
  // Wardrobe: live controls, not a promotional mockup.
- Rectangle {
-     id: lifeMenu
-     visible: win.menuOpen
-     width: visible ? Math.min(760,win.width-16) : 0
-     height: visible ? Math.min(558,win.height-16) : 0
-     x: (win.width-width)/2; y: (win.height-height)/2
-     radius: 18; color: "#121724"; border.color: "#566287"; z: 50
-     clip: true
-     property string page: "Wardrobe"
-     property string category: "All"
-     property int guideStep: 0
-     property bool manualGuide: false
-     readonly property bool showGuide: win.profileLoaded && (!win.lifeSettings.onboarding_seen || manualGuide)
-     function finishGuide(){if(lifeSet.running)return;manualGuide=false;win.setLife("onboarding_seen",true)}
-     property var items: [
-         {key:"none",name:"None",symbol:"×",category:"All"},
-         {key:"glasses",name:"Glasses",symbol:"👓",category:"Face"},
-         {key:"headphones",name:"Headphones",symbol:"🎧",category:"Audio"},
-         {key:"hat",name:"Top hat",symbol:"🎩",category:"Hats"},
-         {key:"cap",name:"Cap",symbol:"🧢",category:"Hats"},
-         {key:"crown",name:"Crown",symbol:"👑",category:"Hats"},
-         {key:"scarf",name:"Scarf",symbol:"🧣",category:"Neck"},
-         {key:"bowtie",name:"Bow tie",symbol:"🎀",category:"Neck"}
-     ]
-     property var shownItems: items.filter(i=>category==="All" || i.category===category || i.key==="none")
-     property var toggles:[
-         {key:"ocr",name:"Game screen recognition (OCR)",desc:"Local game capture; switch off to stop automatic OCR"},
-         {key:"music",name:"Dance to music",desc:"10 seconds per minute, four minutes out of five"},
-         {key:"battery",name:"Battery reactions",desc:"React to battery level and charging"},
-         {key:"terminal",name:"Terminal reactions",desc:"React to explicitly reported command results"},
-         {key:"cursor",name:"Cursor interaction",desc:"Follow or avoid the pointer depending on mood"},
-         {key:"snow",name:"Snowballs",desc:"Throw snowballs during rage mode"},
-         {key:"work",name:"Work together",desc:"Type on a laptop for up to 30 seconds per 3 minutes"},
-         {key:"activities",name:"Food reminders",desc:"Occasionally asks for a fish"},
-         {key:"sounds",name:"Sounds",desc:"Play optional desktop sounds"},
-         {key:"performance",name:"Performance mode",desc:"Reduce optional effects and polling"},
-         {key:"companion",name:"Second penguin",desc:"Enable a companion"},
-         {key:"follow_monitor",name:"Follow across displays",desc:"Move to the monitor under the cursor when idle"}
-     ]
-     function itemName(key){var v=items.find(i=>i.key===key);return v?v.name:"None"}
-     function itemSymbol(key){var v=items.find(i=>i.key===key);return v?v.symbol:"×"}
-     component NavButton: Rectangle {
-         property string label: ""
-         property bool selected: false
-         signal activated()
-         radius:8;color:selected?"#6950cb":(navMouse.containsMouse?"#292f45":"transparent")
-         border.color:selected?"#9b83ff":"transparent"
-         height:40
-         Text {anchors.fill:parent;anchors.leftMargin:12;verticalAlignment:Text.AlignVCenter;text:parent.label;color:"#f1effa";font.pixelSize:13;font.bold:parent.selected;elide:Text.ElideRight}
-         MouseArea {id:navMouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:parent.activated()}
-     }
-     component ActionButton: Rectangle {
-         property string label: ""
-         property bool active: false
-         signal activated()
-         radius:8; color:active?"#7251d5":(actionMouse.containsMouse?"#313955":"#242b40")
-         border.color:active?"#ac94ff":"#48526d"
-         Text {anchors.centerIn:parent;text:parent.label;color:"white";font.pixelSize:12;font.bold:parent.active}
-         MouseArea {id:actionMouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:parent.activated()}
-     }
-     // Absorb clicks in the panel, not across the whole screen.
-     MouseArea {anchors.fill:parent;acceptedButtons:Qt.AllButtons}
-     Rectangle {
-         id: titleBar
-         x:1;y:1;width:parent.width-2;height:54;radius:17;color:"#1b2134"
-         Text {x:20;anchors.verticalCenter:parent.verticalCenter;text:"Tux  /  "+lifeMenu.page;color:"#f5f4ff";font.pixelSize:21;font.bold:true}
-         Text {anchors.right:closeButton.left;anchors.rightMargin:15;anchors.verticalCenter:parent.verticalCenter;text:"SUPER + ALT + A";color:"#a1a9c2";font.pixelSize:11;visible:lifeMenu.width>480}
-         ActionButton {id:closeButton;anchors.right:parent.right;anchors.rightMargin:12;anchors.verticalCenter:parent.verticalCenter;width:34;height:32;label:"×";onActivated:win.menuOpen=false}
-     }
-     Rectangle {
-         id: sidebar
-         x:12;y:64;width:lifeMenu.width>=600?150:108;height:Math.max(0,parent.height-76);radius:12;color:"#181e30"
-         Column {
-             anchors.fill:parent;anchors.margins:8;spacing:6
-             Text {text:"DESKTOP PET";color:"#929ab7";font.pixelSize:10;font.bold:true;leftPadding:6}
-             Repeater {
-                 model:["Wardrobe","Behaviour","Displays"]
-                 NavButton {
-                     required property string modelData
-                     width:sidebar.width-16;label:modelData;selected:lifeMenu.page===modelData
-                     onActivated:lifeMenu.page=modelData
-                 }
-             }
-             NavButton {width:sidebar.width-16;label:"Quick guide";onActivated:{lifeMenu.guideStep=0;lifeMenu.manualGuide=true}}
-             Rectangle {width:sidebar.width-16;height:1;color:"#363f57"}
-             Text {width:sidebar.width-16;text:"v1.4 · Life";color:"#969fbc";font.pixelSize:11;horizontalAlignment:Text.AlignHCenter}
-         }
-     }
-     Flickable {
-         id: wardrobeScroll
-         x:sidebar.x+sidebar.width+12;y:64
-         width:Math.max(0,lifeMenu.width-x-12);height:Math.max(0,lifeMenu.height-y-12)
-         visible:lifeMenu.page==="Wardrobe";clip:true;contentWidth:width;contentHeight:wardrobeColumn.implicitHeight+2
-         Column {
-             id:wardrobeColumn;width:wardrobeScroll.width;spacing:10
-             Rectangle {
-                 width:parent.width;height:190;radius:12;border.color:"#3f4867"
-                 gradient:Gradient {GradientStop {position:0;color:"#262343"} GradientStop {position:1;color:"#161c2d"}}
-                 Item {
-                     id: petPreview
-                     width:Math.min(164,parent.width*.48);height:164;anchors.left:parent.left;anchors.leftMargin:12;anchors.verticalCenter:parent.verticalCenter
-                     Image {anchors.fill:parent;source:"frames/idle0.png";fillMode:Image.PreserveAspectFit;smooth:true}
-                     Repeater {
-                         model:win.outfitOrder
-                         Image {required property string modelData;anchors.fill:parent;source:win.outfitLayer("frames/idle0.png",win.lifeSettings.outfit[modelData]);fillMode:Image.PreserveAspectFit;smooth:true;visible:source.toString()!==""}
-                     }
-                 }
-                 Column {
-                     anchors.left:petPreview.right;anchors.right:parent.right;anchors.margins:14;anchors.verticalCenter:parent.verticalCenter;spacing:8
-                     Text {width:parent.width;text:"YOUR TUX";font.pixelSize:11;font.bold:true;color:"#b1a0ff"}
-                     Text {width:parent.width;text:win.outfitOrder.filter(s=>!!win.lifeSettings.outfit[s]).map(s=>lifeMenu.itemName(win.lifeSettings.outfit[s])).join(" + ")||"None";font.pixelSize:16;font.bold:true;color:"#f5f1ff";wrapMode:Text.Wrap}
-                     Text {width:parent.width;text:win.settingsError!==""?win.settingsError:lifeSet.running||Object.keys(win.pendingSettings).length?"Saving...":"One per slot · auto-saved";font.pixelSize:12;color:"#a9b1cd";wrapMode:Text.Wrap}
-                     ActionButton {width:Math.min(120,parent.width);height:34;label:"Clear outfit";onActivated:win.chooseAccessory("none")}
-                 }
-             }
-             Text {text:"Accessories";font.pixelSize:17;font.bold:true;color:"#f3f2ff"}
-             Flow {
-                 width:parent.width;spacing:5
-                 Repeater {
-                     model:["All","Hats","Face","Neck","Audio"]
-                     ActionButton {
-                         required property string modelData
-                         width:Math.max(48,modelData.length*7+18);height:28;label:modelData;active:lifeMenu.category===modelData
-                         onActivated:lifeMenu.category=modelData
-                     }
-                 }
-             }
-             Grid {
-                 id: itemGrid
-                 width:parent.width;columns:Math.max(2,Math.min(4,Math.floor(width/95)));spacing:7
-                 Repeater {
-                     model:lifeMenu.shownItems
-                     Rectangle {
-                         required property var modelData
-                         width:(itemGrid.width-(itemGrid.columns-1)*itemGrid.spacing)/itemGrid.columns;height:88;radius:9
-                         property bool equipped:win.equipped(modelData.key)
-                         color:equipped?"#34264f":(tileMouse.containsMouse?"#2b3349":"#20263a")
-                         border.color:equipped?"#b095ff":"#404963";border.width:equipped?2:1
-                         Item {
-                             anchors.horizontalCenter:parent.horizontalCenter;y:3;width:54;height:54
-                             Image {anchors.fill:parent;source:"frames/idle0.png";fillMode:Image.PreserveAspectFit}
-                             Image {anchors.fill:parent;source:win.outfitLayer("frames/idle0.png",parent.parent.modelData.key);fillMode:Image.PreserveAspectFit;visible:source.toString()!==""}
-                         }
-                         Text {anchors.left:parent.left;anchors.right:parent.right;anchors.margins:5;y:57;text:parent.modelData.name;color:"#f1efff";font.pixelSize:11;horizontalAlignment:Text.AlignHCenter;elide:Text.ElideRight}
-                         Text {anchors.right:parent.right;anchors.top:parent.top;anchors.margins:5;visible:parent.equipped;text:"✓";font.pixelSize:14;font.bold:true;color:"#cfbaff"}
-                         MouseArea {id:tileMouse;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:win.chooseAccessory(parent.modelData.key)}
-                     }
-                 }
-             }
-         }
-     }
-     Flickable {
-         id: settingsScroll
-         x:wardrobeScroll.x;y:wardrobeScroll.y;width:wardrobeScroll.width;height:wardrobeScroll.height
-         visible:lifeMenu.page!=="Wardrobe";clip:true;contentWidth:width;contentHeight:settingsColumn.implicitHeight+2
-         Column {
-             id:settingsColumn;width:settingsScroll.width;spacing:9
-             Text {text:lifeMenu.page==="Displays"?"Monitor preferences":"Behaviour & effects";font.pixelSize:19;font.bold:true;color:"#f4f1ff"}
-             Text {width:parent.width;visible:lifeMenu.page==="Displays";text:"Current display: "+(win.monitorName||"Default");font.pixelSize:13;color:"#b3bcdb";wrapMode:Text.Wrap}
-             Repeater {
-                 model:lifeMenu.toggles.filter(t=>lifeMenu.page==="Displays"?t.key==="follow_monitor":t.key!=="follow_monitor")
-                 Rectangle {
-                     required property var modelData
-                     width:settingsColumn.width;height:66;radius:9;color:"#20263a";border.color:"#3a435b"
-                     Column {
-                         anchors.left:parent.left;anchors.leftMargin:10;anchors.right:toggleTrack.left;anchors.rightMargin:9;anchors.verticalCenter:parent.verticalCenter;spacing:4
-                         Text {width:parent.width;text:parent.parent.modelData.name;color:"#f3f1ff";font.pixelSize:13;font.bold:true;wrapMode:Text.Wrap}
-                         Text {width:parent.width;text:parent.parent.modelData.desc;color:"#a6afca";font.pixelSize:11;wrapMode:Text.Wrap}
-                     }
-                     Rectangle {
-                         id:toggleTrack;anchors.right:parent.right;anchors.rightMargin:12;anchors.verticalCenter:parent.verticalCenter;width:42;height:24;radius:12;color:win.lifeSettings[parent.modelData.key]?"#8060de":"#414b62"
-                         Rectangle {width:18;height:18;radius:9;y:3;x:win.lifeSettings[toggleTrack.parent.modelData.key]?21:3;color:"#f7f3ff";Behavior on x{NumberAnimation{duration:130}}}
-                     }
-                     MouseArea {anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:win.setLife(parent.modelData.key,!win.lifeSettings[parent.modelData.key])}
-                 }
-             }
-             Rectangle {
-                 visible:lifeMenu.page==="Behaviour";width:parent.width;height:visible?85:0;radius:9;color:"#20263a";border.color:"#3a435b"
-                 Column {
-                     anchors.fill:parent;anchors.margins:10;spacing:8
-                     Text {text:"Weather";color:"#f2efff";font.pixelSize:13;font.bold:true}
-                     Flow {
-                         width:parent.width;spacing:5
-                         Repeater {
-                             model:["none","rain","cold","sun","auto"]
-                             ActionButton {required property string modelData;width:46;height:27;label:modelData;active:win.lifeSettings.weather===modelData;onActivated:win.setLife("weather",modelData)}
-                         }
-                     }
-                 }
-             }
-         }
-     }
-     Rectangle {
-         id: guideOverlay
-         anchors.fill:parent;radius:18;color:"#ed101522";z:100;visible:lifeMenu.showGuide
-         MouseArea {anchors.fill:parent;acceptedButtons:Qt.AllButtons}
-         Rectangle {
-             width:Math.min(parent.width-24,480);height:Math.min(parent.height-24,400);anchors.centerIn:parent
-             radius:16;color:"#20263a";border.color:"#7764b7";clip:true
-             Flickable {
-                 anchors.fill:parent;anchors.margins:16;clip:true;contentWidth:width;contentHeight:guideContent.implicitHeight
-                 Column {
-                     id:guideContent;width:parent.width;spacing:10
-                     Text {text:"QUICK START  •  "+(lifeMenu.guideStep+1)+" / 3";color:"#b6a3ff";font.pixelSize:12;font.bold:true}
-                     Image {anchors.horizontalCenter:parent.horizontalCenter;width:112;height:112;source:"frames/idle0.png";fillMode:Image.PreserveAspectFit}
-                     Text {width:parent.width;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;color:"#f5f2ff";font.pixelSize:22;font.bold:true;text:["Welcome to Tux!","Dress your penguin","Make it yours"][lifeMenu.guideStep]}
-                     Text {width:parent.width;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;color:"#c5cce1";font.pixelSize:14;text:["Open the wardrobe with Super + Alt + A (after adding the binding), or middle-click Tux.","Mix headwear, glasses, neckwear and headphones. One per slot. Tap an equipped item to remove it; Clear outfit removes everything.","Behaviour controls music, working, food reminders and local game OCR. You can switch OCR off at any time."][lifeMenu.guideStep]}
-                     Row {
-                         anchors.horizontalCenter:parent.horizontalCenter;spacing:10
-                         ActionButton {width:85;height:36;label:"Skip";onActivated:lifeMenu.finishGuide()}
-                         ActionButton {width:120;height:36;active:true;label:lifeMenu.guideStep===2?"Get started":"Next";onActivated:{if(lifeMenu.guideStep<2)lifeMenu.guideStep++;else lifeMenu.finishGuide()}}
-                     }
-                 }
-             }
-         }
-     }
-
+ WardrobePanel {
+     id:lifeMenu
+     controller:win
+     visible:win.menuOpen
+     width:visible?Math.max(0,Math.min(900,win.width-16)):0
+     height:visible?Math.max(0,Math.min(620,win.height-16)):0
+     x:(win.width-width)/2;y:(win.height-height)/2;z:50
  }
  Item {
      id:companionPet

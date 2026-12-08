@@ -16,7 +16,7 @@ CONFIG = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home()/'.config')/'tux-d
 RUNTIME = Path(os.environ.get('XDG_RUNTIME_DIR') or (CONFIG/'runtime'))
 DEFAULTS = dict(music=True, battery=True, terminal=True, cursor=True, snow=True,
                 activities=True, sounds=False, performance=False, outfit={}, weather='none', companion=False,
-                follow_monitor=False, work=True, ocr=True, onboarding_seen=False, weather_lat='', weather_lon='')
+                follow_monitor=False, work=True, ocr=True, onboarding_seen=False, ui_theme='dark', weather_lat='', weather_lon='')
 ACCESSORIES = ('none','glasses','headphones','hat','scarf','crown','bowtie','cap')
 WEATHER = ('none','rain','cold','sun','auto')
 SLOTS = {'head': ('hat','cap','crown'), 'face': ('glasses',),
@@ -48,6 +48,8 @@ def load_settings():
             result[key]=value
         elif key=='outfit':
             result[key]=normalize_outfit(value)
+        elif key=='ui_theme' and value in ('dark','light','oled'):
+            result[key]=value
         elif key=='weather' and value in WEATHER:
             result[key]=value
         elif key in ('weather_lat','weather_lon') and isinstance(value,str):
@@ -89,6 +91,7 @@ def update_settings(changes):
                     n=float(value)
                     if not math.isfinite(n) or abs(n)>(90 if key=='weather_lat' else 180):raise ValueError('invalid coordinates')
             elif key=='weather' and value not in WEATHER:raise ValueError('invalid weather')
+            elif key=='ui_theme' and value not in ('dark','light','oled'):raise ValueError('invalid theme')
             settings[key]=value
         atomic_json(CONFIG/'life.json',settings)
         return settings
