@@ -17,6 +17,7 @@ jobs:
       - run: python3 -B tests/test_life.py
       - run: node tests/test_life.js
       - run: for file in start.sh install.sh packaging/tux-desktop-pet PKGBUILD; do bash -n "$file" || exit; done
+      - run: python3 -m pip install Pillow
       - name: Verify unchanged sprites and existing install/update workflow
         shell: bash
         run: |
