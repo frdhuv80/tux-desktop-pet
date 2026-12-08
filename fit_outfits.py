@@ -10,7 +10,12 @@ def load(name):
 def fit(im,w,h):return im.resize((round(w*S),round(h*S)),Image.Resampling.LANCZOS)
 def place(dst,im,x,y,w,h):dst.alpha_composite(fit(im,w,h),(round(x*S),round(y*S)))
 def layer():return Image.new('RGBA',(128*S,128*S))
-def save(name,im):im.save(ART/('worn-'+name+'.png'),optimize=True)
+def save(name,im):
+    # Lower the already fitted clothes on the original 128 px sprite.
+    offset = {'glasses':2,'headphones':3,'hat':3,'cap':3,'crown':3,'scarf':3,'bowtie':3}[name]
+    shifted=layer()
+    shifted.alpha_composite(im,(0,offset*S))
+    shifted.save(ART/('worn-'+name+'.png'),optimize=True)
 im=load('glasses');p=im.load()
 for y in range(im.height):
     for x in range(im.width):

@@ -1,7 +1,7 @@
 from pathlib import Path
 import struct
 import zlib
-names = 'glasses headphones hat cap scarf crown bowtie phone book laptop rain snow sun battery charge music'.split()
+names = 'glasses headphones hat cap scarf crown bowtie rain snow sun battery charge music'.split()
 for name in names:
     p=Path('art')/(name+'.png')
     raw=p.read_bytes()
@@ -21,4 +21,4 @@ for name in names:
     w,h=struct.unpack_from('>II',raw,16)
     assert w>0 and h>0,p
 assert 'Microsoft' in Path('art/LICENSE').read_text()
-print('OK: all 16 PNG names, dimensions and chunk CRCs; attribution present')
+print('OK: all 13 PNG names, dimensions and chunk CRCs; attribution present')

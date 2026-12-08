@@ -162,9 +162,8 @@ ShellRoot {
      if(!lifeSettings.activities || lifeSettings.performance || !passiveLife())activity=""
      else if(clock>activityUntil)activity=""
      if(!activity && lifeSettings.activities && !lifeSettings.performance && passiveLife() && clock>=nextActivityAt){
-         var choices=mood<0?["feed","book"]:["phone","book","laptop","feed"]
-         activity=choices[Math.floor(Math.random()*choices.length)]
-         activityUntil=clock+4;nextActivityAt=clock+45+Math.random()*45
+         activity="feed"
+         activityUntil=clock+3;nextActivityAt=clock+90+Math.random()*90
      }
      if(activity){vx=0;quiet=0;state("idle");return true}
      if(lifeSettings.cursor && passiveLife() && cursorValid && !platformId && mode==="look" && age>.6){
@@ -497,7 +496,6 @@ ShellRoot {
  Text {visible:win.bite>0;text:Qt.locale().name.startsWith("ru")?"КУСЬ!":"SNAP!";color:"#ff5040";font.bold:true;font.pixelSize:17;x:win.leftward?5:83;y:22;rotation:Math.sin(win.clock*35)*12}
  Text {visible:win.happy>0&&win.petPhase>.65;text:"♥";color:"#ff75a8";font.pixelSize:24;x:75+8*Math.sin(win.clock*4);y:5-15*((win.clock*0.7)%1);opacity:0.8}
  Image {visible:win.dancing&&win.passiveLife();source:"art/music.png";width:25;height:25;x:95;y:6;fillMode:Image.PreserveAspectFit}
- Image {visible:win.activity!==""&&win.activity!=="feed"&&win.passiveLife()&&!win.dancing;source:visible?"art/"+win.activity+".png":"";width:46;height:46;x:49;y:49;fillMode:Image.PreserveAspectFit}
  Text {visible:win.activity==="feed"&&win.passiveLife()&&!win.dancing;text:"FEED ME";color:"white";style:Text.Outline;styleColor:"#222";font.bold:true;font.pixelSize:15;x:35;y:3}
  Image {visible:win.batteryLevel>=0&&win.batteryLevel<=15&&!win.batteryCharging&&win.lifeSettings.battery&&win.reaction==="";source:"art/battery.png";width:24;height:24;x:89;y:4;fillMode:Image.PreserveAspectFit}
  Image {visible:win.batteryLevel>=0&&win.batteryCharging&&win.lifeSettings.battery&&win.reaction==="";source:"art/charge.png";width:24;height:24;x:93;y:5;fillMode:Image.PreserveAspectFit}
@@ -557,7 +555,7 @@ ShellRoot {
          {key:"terminal",name:"Terminal reactions",desc:"React to explicitly reported command results"},
          {key:"cursor",name:"Cursor interaction",desc:"Follow or avoid the pointer depending on mood"},
          {key:"snow",name:"Snowballs",desc:"Throw snowballs during rage mode"},
-         {key:"activities",name:"Random activities",desc:"Read, use a phone or laptop, ask for food"},
+         {key:"activities",name:"Food reminders",desc:"Occasionally asks for a fish"},
          {key:"sounds",name:"Sounds",desc:"Play optional desktop sounds"},
          {key:"performance",name:"Performance mode",desc:"Reduce optional effects and polling"},
          {key:"companion",name:"Second penguin",desc:"Enable a companion"},

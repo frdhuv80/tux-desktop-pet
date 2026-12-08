@@ -16,7 +16,7 @@ RUNTIME = Path(os.environ.get('XDG_RUNTIME_DIR') or (CONFIG/'runtime'))
 DEFAULTS = dict(music=True, battery=True, terminal=True, cursor=True, snow=True,
                 activities=True, sounds=False, performance=False, accessory='none', weather='none', companion=False,
                 follow_monitor=False, weather_lat='', weather_lon='')
-ACCESSORIES = ('none','glasses','headphones','hat','scarf','crown','bowtie','cap','monocle')
+ACCESSORIES = ('none','glasses','headphones','hat','scarf','crown','bowtie','cap')
 WEATHER = ('none','rain','cold','sun','auto')
 
 def load_settings():
