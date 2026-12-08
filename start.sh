@@ -6,7 +6,8 @@ case "$action" in
   play|--demo|--check) ;;
   *) echo "Запуск / Usage: bash start.sh [--demo | --check]" >&2; exit 2 ;;
 esac
-tools=(python3 qs)
+tools=(python3)
+if [[ "$action" != --check ]]; then tools+=(qs); fi
 if [[ "$action" != --demo ]]; then tools+=(grim hyprctl tesseract); fi
 missing=()
 for tool in "${tools[@]}"; do
