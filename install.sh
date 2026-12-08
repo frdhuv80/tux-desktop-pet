@@ -19,7 +19,7 @@ from urllib.request import urlopen
 
 source, destination = (Path(p).resolve() for p in sys.argv[1:])
 files = ('install.sh', 'start.sh', 'shell.qml', 'shell.nix', 'gamewatch.py',
-         'toy.py', 'life.py', 'fit_outfits.py', 'outcomes.txt', 'games.json', 'README.md', 'README.ru.md', 'LICENSE', 'frames.sha256')
+         'toy.py', 'life.py', 'fit_outfits.py', 'make_work.py', 'outcomes.txt', 'games.json', 'README.md', 'README.ru.md', 'LICENSE', 'frames.sha256')
 configs = ('outcomes.txt', 'games.json')
 release_url = 'https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2/tux-desktop-pet.zip'
 release_size = 5169173
@@ -67,6 +67,12 @@ try:
                 subprocess.run([sys.executable, str(stage / 'fit_outfits.py')], check=True)
             except subprocess.CalledProcessError:
                 raise ValueError('Install Pillow (python-pillow) to prepare wardrobe assets from source')
+        if not all((art / f'work-{n:02}.png').is_file() for n in range(36)):
+            import subprocess
+            try:
+                subprocess.run([sys.executable, str(stage / 'make_work.py')], check=True)
+            except subprocess.CalledProcessError:
+                raise ValueError('Install Pillow (python-pillow) to prepare typing sprites from source')
         destination.mkdir(parents=True, exist_ok=True)
         (destination / 'frames').mkdir(exist_ok=True)
         (destination / 'art').mkdir(exist_ok=True)

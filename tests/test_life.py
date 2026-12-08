@@ -60,3 +60,15 @@ with tempfile.TemporaryDirectory() as d:
         settings.update(weather_lat='999')
         assert life.weather_mode(settings)=='none'
 print('OK: wardrobe events, scaled and rotated monitors, opt-in weather and cache')
+
+for app in ['kitty','Alacritty','com.mitchellh.ghostty','code','dev.zed.Zed','jetbrains-idea','foot']:
+    assert life.is_work_window({'class':app})
+assert life.is_work_window({'class':'unknown','initialClass':'kitty'})
+for app in ['firefox','steam','discord','not-a-kitty','']:
+    assert not life.is_work_window({'class':app,'title':'kitty terminal'})
+assert not life.is_work_window(None)
+with patch.object(life.subprocess,'run') as run:
+    run.return_value.stdout='{"class":"kitty","title":"private command"}'
+    assert life.work_focused()
+    run.assert_called_once_with(['hyprctl','-j','activewindow'],capture_output=True,text=True,timeout=1,check=True)
+print('OK: exact editor/terminal class matching without reading titles or keys')

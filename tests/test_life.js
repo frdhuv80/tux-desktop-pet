@@ -36,3 +36,17 @@ pet.lifeSettings.companion=false;
 vm.runInContext('companionStep(0.016)',pet);
 assert.equal(pet.companionReaction,'');
 console.log('OK: companion jump, landing, reaction, disable reset');
+
+const work=qml.match(/function workSlot\(seconds\) \{[\s\S]*?\n \}/)[0];
+vm.runInContext(work,context);
+assert(!context.workSlot(-1));
+assert(context.workSlot(0));
+assert(context.workSlot(29.999));
+assert(!context.workSlot(30));
+assert(context.workSlot(180));
+for(let offset=0;offset<360;offset++){
+    let count=0;
+    for(let s=offset;s<offset+180;s++)if(context.workSlot(s))count++;
+    assert.equal(count,30);
+}
+console.log('OK: work animation limited to 30 seconds per 180-second window');

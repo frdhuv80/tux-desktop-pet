@@ -44,9 +44,22 @@ jobs:
                   (dest / name).write_bytes(data)
           PY
           root="$RUNNER_TEMP/build/tux-desktop-pet"
-          cp install.sh start.sh shell.qml shell.nix gamewatch.py toy.py life.py fit_outfits.py outcomes.txt games.json README.md README.ru.md frames.sha256 LICENSE "$root/"
+          cp install.sh start.sh shell.qml shell.nix gamewatch.py toy.py life.py fit_outfits.py make_work.py outcomes.txt games.json README.md README.ru.md frames.sha256 LICENSE "$root/"
           cp -r art "$root/art"
           python3 "$root/fit_outfits.py"
+          python3 "$root/make_work.py"
+          python3 - "$root/art" <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import sys,hashlib
+          files=sorted(Path(sys.argv[1]).glob("work-*.png"))
+          assert len(files)==36
+          assert len({hashlib.sha256(p.read_bytes()).digest() for p in files})>=12
+          for p in files:
+              with Image.open(p) as im:
+                  assert im.size==(128,128) and im.mode=="RGBA"
+                  im.verify()
+          PY
           bash "$root/install.sh" "$RUNNER_TEMP/test-install"
           printf '\ncustom local test phrase\n' >> "$RUNNER_TEMP/test-install/outcomes.txt"
           bash "$root/install.sh" "$RUNNER_TEMP/test-install"
