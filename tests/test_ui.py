@@ -85,7 +85,8 @@ click('tab-Wardrobe');click('clearOutfit');assert settings()['outfit']=={}
 click('helpButton');assert panel().property('showGuide')
 click('skipGuide');assert not panel().property('showGuide')
 view.resize(440,560);QTest.qWait(250);shot('08-compact')
-click('closeButton');assert not panel().isVisible()
+control_panel=panel()
+click('closeButton');assert not control_panel.isVisible()
 view.close()
 harness.unlink()
 bad=[s for s in messages if any(k in s for k in ('ReferenceError','TypeError','Binding loop','Cannot assign','Unable to assign','Cannot anchor','Cannot open:','Error loading','QML Image: Cannot open','is not a type','Required property'))]
