@@ -28,3 +28,35 @@ with tempfile.TemporaryDirectory() as d:
 with patch.object(life.shutil,'which',return_value=None):
     assert not life.music_playing()
 print('OK: preferences, battery, profile, terminal expiration, missing music dependency')
+
+import toy
+monitors=[
+    {'name':'HDMI-A-1','x':0,'y':0,'width':1920,'height':1080,'scale':1},
+    {'name':'DP-1','x':-1280,'y':0,'width':2560,'height':1440,'scale':2},
+    {'name':'DP-2','x':1920,'y':0,'width':1920,'height':1080,'scale':1,'transform':1},
+]
+assert toy.select_monitor(monitors,{'x':-100,'y':300},'follow')['name']=='DP-1'
+assert toy.select_monitor(monitors,{'x':2000,'y':1800},'follow')['name']=='DP-2'
+assert toy.select_monitor(monitors,{'x':-100,'y':300},'HDMI-A-1')['name']=='HDMI-A-1'
+assert toy.select_monitor([],{'x':0,'y':0},'follow') is None
+from io import BytesIO
+with tempfile.TemporaryDirectory() as d:
+    root=Path(d)
+    with patch.object(life,'CONFIG',root),patch.object(life,'RUNTIME',root):
+        assert life.menu_event()==''
+        life.atomic_json(root/'tux-wardrobe.json',{'id':'wardrobe1','time':life.time.time()})
+        assert life.menu_event()=='wardrobe1'
+        settings=life.DEFAULTS.copy()
+        with patch.object(life.urllib.request,'urlopen') as request:
+            assert life.weather_mode(settings)=='none'
+            settings['weather']='auto'
+            assert life.weather_mode(settings)=='none'
+            request.assert_not_called()
+        settings.update(weather_lat='50',weather_lon='20')
+        with patch.object(life.urllib.request,'urlopen',return_value=BytesIO(b'{"current":{"weather_code":61,"temperature_2m":12}}')) as request:
+            assert life.weather_mode(settings)=='rain'
+            assert life.weather_mode(settings)=='rain'
+            assert request.call_count==1
+        settings.update(weather_lat='999')
+        assert life.weather_mode(settings)=='none'
+print('OK: wardrobe events, scaled and rotated monitors, opt-in weather and cache')
