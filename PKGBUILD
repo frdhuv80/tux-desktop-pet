@@ -37,6 +37,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
 PY
   python3 fit_outfits.py
   python3 make_work.py
+  python3 motion_art.py
 }
 check() {
   cd "$srcdir/tux-desktop-pet"
@@ -47,7 +48,7 @@ package() {
   cd "$srcdir/tux-desktop-pet"
   local dest="$pkgdir/usr/share/tux-desktop-pet"
   install -dm755 "$dest/frames" "$dest/art"
-  install -m644 shell.qml gamewatch.py toy.py life.py fit_outfits.py make_work.py outcomes.txt games.json shell.nix README.md README.ru.md SECURITY.md PRIVACY.md ASSET_CREDITS.md frames.sha256 "$dest/"
+  install -m644 shell.qml gamewatch.py toy.py life.py fit_outfits.py make_work.py motion_art.py outcomes.txt games.json shell.nix README.md README.ru.md SECURITY.md PRIVACY.md ASSET_CREDITS.md frames.sha256 "$dest/"
   install -m755 start.sh "$dest/start.sh"
   install -m644 frames/*.png "$dest/frames/"
   install -m644 art/*.png art/LICENSE art/README.md "$dest/art/"

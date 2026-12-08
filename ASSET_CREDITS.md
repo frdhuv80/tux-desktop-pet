@@ -4,3 +4,5 @@
 - Original pet animation frames: preserved byte-for-byte from this project's v1.2 archive, listed in frames.sha256. The upstream authorship and redistribution terms for every original sprite have not yet been independently established. The repository's MIT license alone does not establish third-party asset rights. Verify original provenance before public distribution.
 - Work animation: make_work.py derives frames from the existing pet sprite and draws a laptop. Its underlying sprite has the same provenance limitation.
 - AI-generated promotional mockups are not application assets and should not be represented as live screenshots.
+
+- motion_art.py derives clothing composites and dance frames from the existing original frames and fitted Fluent PNGs. The original sprite provenance limitation still applies.

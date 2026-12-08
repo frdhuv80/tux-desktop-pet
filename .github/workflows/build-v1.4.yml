@@ -46,10 +46,12 @@ jobs:
                   (dest / name).write_bytes(data)
           PY
           root="$RUNNER_TEMP/build/tux-desktop-pet"
-          cp install.sh start.sh shell.qml shell.nix gamewatch.py toy.py life.py fit_outfits.py make_work.py outcomes.txt games.json README.md README.ru.md SECURITY.md PRIVACY.md ASSET_CREDITS.md frames.sha256 LICENSE "$root/"
+          cp install.sh start.sh shell.qml shell.nix gamewatch.py toy.py life.py fit_outfits.py make_work.py motion_art.py outcomes.txt games.json README.md README.ru.md SECURITY.md PRIVACY.md ASSET_CREDITS.md frames.sha256 LICENSE "$root/"
           cp -r art "$root/art"
           python3 "$root/fit_outfits.py"
           python3 "$root/make_work.py"
+          python3 "$root/motion_art.py"
+          python3 tests/test_motion.py "$root"
           python3 - "$root/art" <<'PY'
           from pathlib import Path
           from PIL import Image

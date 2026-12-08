@@ -19,7 +19,7 @@ from urllib.request import urlopen
 
 source, destination = (Path(p).resolve() for p in sys.argv[1:])
 files = ('install.sh', 'start.sh', 'shell.qml', 'shell.nix', 'gamewatch.py',
-         'toy.py', 'life.py', 'fit_outfits.py', 'make_work.py', 'outcomes.txt', 'games.json', 'README.md', 'README.ru.md', 'SECURITY.md', 'PRIVACY.md', 'ASSET_CREDITS.md', 'LICENSE', 'frames.sha256')
+         'toy.py', 'life.py', 'fit_outfits.py', 'make_work.py', 'motion_art.py', 'outcomes.txt', 'games.json', 'README.md', 'README.ru.md', 'SECURITY.md', 'PRIVACY.md', 'ASSET_CREDITS.md', 'LICENSE', 'frames.sha256')
 configs = ('outcomes.txt', 'games.json')
 release_url = 'https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2/tux-desktop-pet.zip'
 release_size = 5169173
@@ -73,6 +73,22 @@ try:
                 subprocess.run([sys.executable, str(stage / 'make_work.py')], check=True)
             except subprocess.CalledProcessError:
                 raise ValueError('Install Pillow (python-pillow) to prepare typing sprites from source')
+        # Check every expected dressed frame, not just a sentinel file.
+        import re
+        names = [p.stem for p in [*frames.glob('*.png'), *art.glob('work-*.png')]
+                 if re.fullmatch(r'(?:(?:idle|blink|petlove|v29_chew|v29_sulk|v29_stretch|walk|v29_carry|run|jump|fall|fly)[0-9]+|sleep[01]|work-[0-9]{2})', p.stem)]
+        dances = [f'dance-{n:02}' for n in range(48)]
+        expected = [f'{name}.png' for name in dances] + [
+            f'dress-{key}-{name}.png' for key in ('glasses','headphones','hat','cap','crown','scarf','bowtie')
+            for name in names+dances]
+        if not all((art / name).is_file() for name in expected):
+            import subprocess
+            try:
+                subprocess.run([sys.executable, str(stage / 'motion_art.py')], check=True)
+            except subprocess.CalledProcessError:
+                raise ValueError('Install Pillow (python-pillow) to prepare moving wardrobe sprites')
+        if not all((art / name).is_file() for name in expected):
+            raise ValueError('Moving wardrobe frames are incomplete')
         destination.mkdir(parents=True, exist_ok=True)
         (destination / 'frames').mkdir(exist_ok=True)
         (destination / 'art').mkdir(exist_ok=True)

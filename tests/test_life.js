@@ -50,3 +50,16 @@ for(let offset=0;offset<360;offset++){
     assert.equal(count,30);
 }
 console.log('OK: work animation limited to 30 seconds per 180-second window');
+
+const dressed=qml.match(/function dressedSource\(raw\) \{[\s\S]*?\n \}/)[0];
+const wear=vm.createContext({lifeSettings:{accessory:'crown'}});
+vm.runInContext(dressed,wear);
+for(const n of ['idle0','walk0','walk6','run3','jump2','fly4','v29_carry23','work-12','dance-47']) {
+    assert.equal(wear.dressedSource('frames/'+n+'.png'),'art/dress-crown-'+n+'.png');
+}
+for(const n of ['sleep4','climb2','v29_slide2','v29_fan0','laugh-30'])assert.equal(wear.dressedSource('frames/'+n+'.png'),'frames/'+n+'.png');
+wear.lifeSettings.accessory='none';
+assert.equal(wear.dressedSource('frames/walk0.png'),'frames/walk0.png');
+wear.lifeSettings.accessory='scarf';
+assert.equal(wear.dressedSource('frames/walk0.png'),'art/dress-scarf-walk0.png');
+console.log('OK: movement wardrobe selection, replacement and safe pose fallback');
