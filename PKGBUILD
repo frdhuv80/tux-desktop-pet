@@ -7,7 +7,7 @@ arch=('any')
 url='https://github.com/trinadcatyi/tux-desktop-pet'
 license=('MIT')
 depends=('bash' 'python' 'quickshell' 'hyprland' 'grim' 'tesseract' 'tesseract-data-eng' 'tesseract-data-rus')
-makedepends=('git')
+makedepends=('git' 'python-pillow')
 optdepends=('playerctl: music reactions' 'libcanberra: optional desktop sounds' 'tesseract-data-deu: German OCR' 'tesseract-data-spa: Spanish OCR' 'tesseract-data-jpn: Japanese OCR' 'tesseract-data-chi_sim: Chinese OCR')
 provides=('tux-desktop-pet')
 conflicts=('tux-desktop-pet')
@@ -35,6 +35,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
         assert hashlib.sha256(data).hexdigest()==digest, name
         (frames/name).write_bytes(data)
 PY
+  python3 fit_outfits.py
 }
 check() {
   cd "$srcdir/tux-desktop-pet"
@@ -45,7 +46,7 @@ package() {
   cd "$srcdir/tux-desktop-pet"
   local dest="$pkgdir/usr/share/tux-desktop-pet"
   install -dm755 "$dest/frames" "$dest/art"
-  install -m644 shell.qml gamewatch.py toy.py life.py outcomes.txt games.json shell.nix README.md README.ru.md frames.sha256 "$dest/"
+  install -m644 shell.qml gamewatch.py toy.py life.py fit_outfits.py outcomes.txt games.json shell.nix README.md README.ru.md frames.sha256 "$dest/"
   install -m755 start.sh "$dest/start.sh"
   install -m644 frames/*.png "$dest/frames/"
   install -m644 art/*.png art/LICENSE art/README.md "$dest/art/"

@@ -19,7 +19,7 @@ from urllib.request import urlopen
 
 source, destination = (Path(p).resolve() for p in sys.argv[1:])
 files = ('install.sh', 'start.sh', 'shell.qml', 'shell.nix', 'gamewatch.py',
-         'toy.py', 'life.py', 'outcomes.txt', 'games.json', 'README.md', 'README.ru.md', 'LICENSE', 'frames.sha256')
+         'toy.py', 'life.py', 'fit_outfits.py', 'outcomes.txt', 'games.json', 'README.md', 'README.ru.md', 'LICENSE', 'frames.sha256')
 configs = ('outcomes.txt', 'games.json')
 release_url = 'https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2/tux-desktop-pet.zip'
 release_size = 5169173
@@ -60,6 +60,13 @@ try:
                 raise ValueError('Отсутствует кадр / Missing frame: ' + name)
             if hashlib.sha256((frames / name).read_bytes()).hexdigest() != digest:
                 raise ValueError('Повреждён кадр / Damaged frame: ' + name)
+        # Release ZIPs already carry the prepared PNGs. Clones generate them once.
+        if not all((art / ('worn-' + k + '.png')).is_file() for k in ('glasses','headphones','hat','cap','crown','scarf','bowtie')):
+            import subprocess
+            try:
+                subprocess.run([sys.executable, str(stage / 'fit_outfits.py')], check=True)
+            except subprocess.CalledProcessError:
+                raise ValueError('Install Pillow (python-pillow) to prepare wardrobe assets from source')
         destination.mkdir(parents=True, exist_ok=True)
         (destination / 'frames').mkdir(exist_ok=True)
         (destination / 'art').mkdir(exist_ok=True)

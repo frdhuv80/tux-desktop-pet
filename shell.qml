@@ -71,10 +71,7 @@ ShellRoot {
  property real companionReactionTime: 0
  property string companionReaction: ""
  property string lifePath: Qt.resolvedUrl("life.py").toString().replace("file://", "")
- function accessoryFit(key) {
-     var map={glasses:[43,19,43,43],headphones:[37,8,56,56],hat:[38,-8,53,53],cap:[38,-6,52,52],crown:[39,-10,50,50],scarf:[42,37,49,49],bowtie:[51,48,29,29]}
-     return map[key]||[0,0,0,0]
- }
+ function accessoryFit(key) { return [0,0,128,128] }
  function danceSlot(seconds) {
      if(seconds<0)return false
      var cycle=seconds%300
@@ -507,7 +504,7 @@ ShellRoot {
  // Licensed PNG artwork, shared by pet and wardrobe preview.
  Image {
      visible:win.lifeSettings.accessory!=="none" && win.lifeSettings.accessory!=="monocle" && win.reaction==="" && win.mode==="idle" && win.happy<=0 && win.rage<=0 && !win.held
-     source:visible?"art/"+win.lifeSettings.accessory+".png":""
+     source:visible?"art/worn-"+win.lifeSettings.accessory+".png":""
      readonly property var fit: win.accessoryFit(win.lifeSettings.accessory)
      x:fit[0];y:fit[1];width:fit[2];height:fit[3]
      fillMode:Image.PreserveAspectFit;smooth:true
@@ -630,7 +627,7 @@ ShellRoot {
                      Image {anchors.fill:parent;source:"frames/idle0.png";fillMode:Image.PreserveAspectFit;smooth:true}
                      Image {
                          visible:win.lifeSettings.accessory!=="none"&&win.lifeSettings.accessory!=="monocle"
-                         source:visible?"art/"+win.lifeSettings.accessory+".png":""
+                         source:visible?"art/worn-"+win.lifeSettings.accessory+".png":""
                          readonly property var fit:win.accessoryFit(win.lifeSettings.accessory)
                          readonly property real k:Math.min(petPreview.width,petPreview.height)/128
                          x:(petPreview.width-128*k)/2+fit[0]*k;y:(petPreview.height-128*k)/2+fit[1]*k;width:fit[2]*k;height:fit[3]*k;fillMode:Image.PreserveAspectFit
