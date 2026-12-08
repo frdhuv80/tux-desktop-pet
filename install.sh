@@ -19,7 +19,7 @@ from urllib.request import urlopen
 
 source, destination = (Path(p).resolve() for p in sys.argv[1:])
 files = ('install.sh', 'start.sh', 'shell.qml', 'WardrobePanel.qml', 'shell.nix', 'gamewatch.py',
-         'toy.py', 'life.py', 'fit_outfits.py', 'make_work.py', 'motion_art.py', 'outcomes.txt', 'games.json', 'README.md', 'README.ru.md', 'SECURITY.md', 'PRIVACY.md', 'ASSET_CREDITS.md', 'LICENSE', 'frames.sha256')
+         'toy.py', 'life.py', 'fit_outfits.py', 'make_work.py', 'motion_art.py', 'attachment.py', 'outcomes.txt', 'games.json', 'README.md', 'README.ru.md', 'SECURITY.md', 'PRIVACY.md', 'ASSET_CREDITS.md', 'LICENSE', 'frames.sha256')
 configs = ('outcomes.txt', 'games.json')
 release_url = 'https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2/tux-desktop-pet.zip'
 release_size = 5169173
@@ -81,7 +81,7 @@ try:
         expected = [f'{name}.png' for name in dances] + [
             f'layer-{key}-{name}.png' for key in ('glasses','headphones','hat','cap','crown','scarf','bowtie')
             for name in names+dances]
-        if not all((art / name).is_file() for name in expected):
+        if not all((art / name).is_file() for name in expected) or not (art / 'attachment-v2.txt').is_file():
             import subprocess
             try:
                 subprocess.run([sys.executable, str(stage / 'motion_art.py')], check=True)
