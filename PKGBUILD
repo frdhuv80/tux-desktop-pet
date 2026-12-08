@@ -11,7 +11,7 @@ makedepends=('git')
 optdepends=('playerctl: music reactions' 'libcanberra: optional desktop sounds' 'tesseract-data-deu: German OCR' 'tesseract-data-spa: Spanish OCR' 'tesseract-data-jpn: Japanese OCR' 'tesseract-data-chi_sim: Chinese OCR')
 provides=('tux-desktop-pet')
 conflicts=('tux-desktop-pet')
-_branch=main
+_branch=feat/v1.4-life
 source=("tux-desktop-pet::git+https://github.com/trinadcatyi/tux-desktop-pet.git#branch=${_branch}"
         'tux-frames-v1.2.zip::https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2/tux-desktop-pet.zip')
 noextract=('tux-frames-v1.2.zip')
@@ -44,10 +44,11 @@ check() {
 package() {
   cd "$srcdir/tux-desktop-pet"
   local dest="$pkgdir/usr/share/tux-desktop-pet"
-  install -dm755 "$dest/frames"
+  install -dm755 "$dest/frames" "$dest/art"
   install -m644 shell.qml gamewatch.py toy.py life.py outcomes.txt games.json shell.nix README.md README.ru.md frames.sha256 "$dest/"
   install -m755 start.sh "$dest/start.sh"
   install -m644 frames/*.png "$dest/frames/"
+  install -m644 art/*.png art/LICENSE art/README.md "$dest/art/"
   install -Dm755 packaging/tux-desktop-pet "$pkgdir/usr/bin/tux-desktop-pet"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
