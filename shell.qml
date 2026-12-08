@@ -10,7 +10,7 @@ ShellRoot {
  exclusionMode: ExclusionMode.Ignore
  WlrLayershell.layer: WlrLayer.Overlay
  color: "transparent"
- mask: Region { item: pet; Region { item: toyHit } Region { item: lifeMenu } }
+ mask: Region { item: pet; Region { item: toyHit } Region { item: lifeMenu } Region { item: companionPet } }
 
 
  property string reaction: ""
@@ -65,6 +65,7 @@ ShellRoot {
  property real companionY: 0
  property real companionPhase: 0
  property string companionAction: "walk"
+ property real companionPetUntil: 0
  property string lifePath: Qt.resolvedUrl("life.py").toString().replace("file://", "")
  function danceSlot(seconds) {
      if(seconds<0)return false
@@ -80,7 +81,7 @@ ShellRoot {
  function applyLife(line) {
      try {
          var d=JSON.parse(line)
-         lifeSettings=d.settings
+         if(!lifeSet.running)lifeSettings=d.settings
          actualWeather=d.weather_mode||"none"
          if(d.wardrobe && d.wardrobe!==wardrobeEvent){
              wardrobeEvent=d.wardrobe
@@ -123,6 +124,7 @@ ShellRoot {
  function companionStep(dt) {
      if(!lifeSettings.companion)return
      companionPhase+=dt
+     if(clock<companionPetUntil){companionAction="look";return}
      var target=Math.max(0,Math.min(rightX,px+(leftward?155:-155)))
      var delta=target-companionX
      companionLeft=delta<0
@@ -140,7 +142,7 @@ ShellRoot {
      if(!lifeSettings.activities || lifeSettings.performance || !passiveLife())activity=""
      else if(clock>activityUntil)activity=""
      if(!activity && lifeSettings.activities && !lifeSettings.performance && passiveLife() && clock>=nextActivityAt){
-         var choices=["phone","book","laptop","feed"]
+         var choices=mood<0?["feed","book"]:["phone","book","laptop","feed"]
          activity=choices[Math.floor(Math.random()*choices.length)]
          activityUntil=clock+4;nextActivityAt=clock+45+Math.random()*45
      }
@@ -384,6 +386,7 @@ ShellRoot {
      enqueueResult(reaction,true);reaction="";reactionTime=0
      if(py<surface()-.5)state("fall")
  }
+ companionStep(dt)
  if(held){reach="";if(reaction)enqueueResult(reaction,true);reaction="";reactionTime=0;if(carrying){carrying=false;toyX=px+64;toyY=py+55;toyVx=vx;toyVy=vy;pickupDelay=.7}platformId="";happy=Math.max(0,happy-dt);return}
  happy=Math.max(0,happy-dt); if(happy>0)quiet=0;else quiet+=dt;if(quiet>15)throwCount=0
  if(happy>0 && rage<=0 && (petWall||py>=surface()-.5)){
@@ -398,7 +401,6 @@ ShellRoot {
  }
  if(reaction!==""){reactionTime+=dt;quiet=0;vx=0;vy=0;py=surface();if(reactionTime>=((reaction==="win")?94/30:5)){reaction="";state("idle");age=0;nextAction=.8}else return;}
  if(eat>0&&grounded()&&rage<=0){vx=0;state("idle");return}if(toys(dt))return;
- companionStep(dt)
  if(lifeStep(dt))return;
  if(rage>0){
  rage-=dt;state("rage");if(Math.hypot(targetX-px,targetY-py)<100)target()
@@ -475,7 +477,19 @@ ShellRoot {
  Text {visible:win.bite>0;text:Qt.locale().name.startsWith("ru")?"КУСЬ!":"SNAP!";color:"#ff5040";font.bold:true;font.pixelSize:17;x:win.leftward?5:83;y:22;rotation:Math.sin(win.clock*35)*12}
  Text {visible:win.happy>0&&win.petPhase>.65;text:"♥";color:"#ff75a8";font.pixelSize:24;x:75+8*Math.sin(win.clock*4);y:5-15*((win.clock*0.7)%1);opacity:0.8}
  Text {visible:win.dancing&&win.passiveLife();text:"♫";font.pixelSize:24;color:"#8bf5bd";x:95;y:10+5*Math.sin(win.dancePhase*6)}
- Text {visible:win.activity!==""&&win.passiveLife()&&!win.dancing;text:win.activity==="phone"?"📱":win.activity==="book"?"📖":win.activity==="laptop"?"💻":"FEED ME";font.pixelSize:win.activity==="feed"?14:27;color:"white";x:65;y:45}
+ Canvas {
+     id:activityProp;anchors.fill:parent
+     visible:win.activity!==""&&win.passiveLife()&&!win.dancing
+     onVisibleChanged:requestPaint()
+     Connections {target:win;function onActivityChanged(){activityProp.requestPaint()}}
+     onPaint:{
+         var c=getContext("2d");c.clearRect(0,0,width,height)
+         if(win.activity==="phone"){c.fillStyle="#252b39";c.fillRect(77,56,17,28);c.fillStyle="#77b9d1";c.fillRect(79,59,13,20)}
+         else if(win.activity==="book"){c.fillStyle="#a76b45";c.fillRect(43,61,42,23);c.fillStyle="#f5e9d3";c.fillRect(45,63,18,18);c.fillRect(65,63,18,18);c.strokeStyle="#98836a";for(var i=0;i<3;i++){c.beginPath();c.moveTo(48,67+i*4);c.lineTo(60,67+i*4);c.moveTo(68,67+i*4);c.lineTo(80,67+i*4);c.stroke()}}
+         else if(win.activity==="laptop"){c.fillStyle="#303848";c.fillRect(47,54,39,24);c.fillStyle="#8bc9da";c.fillRect(50,57,33,18);c.fillStyle="#b7bdc6";c.fillRect(43,78,47,5)}
+         else if(win.activity==="feed"){c.fillStyle="#d8b17d";c.fillRect(43,55,45,24);c.fillStyle="#242936";c.font="bold 10px sans-serif";c.fillText("FEED ME",45,70)}
+     }
+ }
  Text {visible:win.batteryLevel>=0&&win.batteryLevel<=15&&!win.batteryCharging&&win.lifeSettings.battery&&win.reaction==="";font.pixelSize:18;text:"🪫";x:88;y:4}
  Text {visible:win.batteryLevel>=0&&win.batteryCharging&&win.lifeSettings.battery&&win.reaction==="";text:"⚡";font.pixelSize:18;color:"#f4dc70";x:93;y:5}
  // Vector accessories remain crisp and follow the pet. Only fitted for its upright pose.
@@ -581,11 +595,16 @@ ShellRoot {
          }
      }
  }
- Image {
+ Item {
+     id:companionPet
      visible:!!win.lifeSettings.companion
-     x:win.companionX;y:win.companionY;width:128;height:128
+     x:win.companionX;y:win.companionY;width:visible?128:0;height:visible?128:0
+     Image {anchors.fill:parent
      source:"frames/"+(win.companionAction==="walk"?"walk"+(Math.floor(win.companionPhase*7)%7):win.companionAction==="sleep"?"sleep4":win.companionAction==="look"?"blink"+(Math.floor(win.companionPhase*3)%4):"idle"+(Math.floor(win.companionPhase*3)%8))+".png"
      mirror:win.companionLeft;smooth:true;cache:true;opacity:.96
+     }
+     Text {visible:win.clock<win.companionPetUntil;text:"♥";color:"#ff75a8";font.pixelSize:24;x:76;y:6}
+     MouseArea {anchors.fill:parent;acceptedButtons:Qt.LeftButton|Qt.RightButton;onClicked:{win.companionPetUntil=win.clock+3;win.playSound("pet")}}
  }
  Rectangle {
      readonly property real flight: (win.clock-win.snowStart)/.55
