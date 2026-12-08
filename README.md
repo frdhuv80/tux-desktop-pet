@@ -259,3 +259,11 @@ Weather remains offline by default. To explicitly enable automatic weather, supp
 
 ### Work together
 With a recognized terminal or code editor focused, Tux types on his own laptop for up to 30 seconds in each three-minute cycle. This is a 36-frame loop with alternating flippers, based on the original sprite. The focus check uses application class only; it does not record keystrokes, commands or titles. Game reactions, toys and dragging take priority. Disable Work together in Behaviour or enable Performance mode to turn it off. Focus is a proxy for working, not a measurement of actual keyboard use.
+
+### Security, privacy and first launch
+See [security policy](SECURITY.md), [privacy notice](PRIVACY.md) and [artwork provenance](ASSET_CREDITS.md). On first opening the wardrobe a three-step guide appears; Skip or Get started dismisses it permanently. Reopen it using Quick guide. Only one accessory can be equipped at a time. Select another to replace it, or None to remove it. Behaviour includes a switch for automatic OCR.
+For preview builds with an attestation, verify the ZIP with:
+```sh
+gh attestation verify tux-desktop-pet.zip --repo trinadcatyi/tux-desktop-pet
+```
+Use the GitHub Releases page for update checks. No background updater is included. For real-session CPU and memory measurements, run `python3 tools/benchmark.py PID --seconds 30` from the source checkout, replacing PID with the pet's Quickshell process ID. Repeat with OCR enabled/disabled, idle and during a game. Results are environment-dependent; no live benchmark is claimed.
