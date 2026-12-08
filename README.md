@@ -201,7 +201,7 @@ Find the game's exact `class` or `initialClass`. Add that value to the optional 
 
 Keep any other languages or game classes you already configured, and restart Tux.
 
-**Busy Tux:** Reactions may be delayed while Tux is sleeping, running, climbing, flying, eating, or playing. Detected events can be queued until the animation can start; short-lived banners can be missed.
+**Busy Tux:** Sleep and other passive animations can be interrupted. Reactions may be delayed while Tux runs, climbs, flies, eats or plays. Up to eight pending events are retained; short-lived banners can be missed.
 
 ## License
 
@@ -226,3 +226,5 @@ Optional crop (logical window-relative fractions, not pixels):
 The four values are x, y, width, height, all between 0 and 1. The rectangle must fit within the window. Missing, null or invalid regions use the full window. Keys are case-insensitive. Regions don't automatically allow a non-game app; add its exact class to the allowlist. Restart the pet after edits. Passive idle/walk/sleep/look can be interrupted; active physics, wake/landing and toys finish first.
 
 **Arch package recipe (not yet published on AUR):** `PKGBUILD` builds from main by default. To test this development branch, set `_branch=feat/v1.3-performance` in a local copy of the recipe, then run `makepkg -si` as a normal user. Start using `tux-desktop-pet`; use `tux-desktop-pet --demo` or `tux-desktop-pet --check` for tests. For toy keybindings use `tux-desktop-pet --toy ball` and `tux-desktop-pet --toy fish`. Package files live in `/usr/share/tux-desktop-pet`. User overrides live in `${XDG_CONFIG_HOME:-$HOME/.config}/tux-desktop-pet/`; the packaged launcher imports legacy local settings on first run without overwriting existing files.
+
+Malformed user configuration is ignored with a diagnostic; defaults remain available. The reaction queue holds at most eight pending events.
