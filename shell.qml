@@ -280,7 +280,7 @@ ShellRoot {
  property bool cursorValid: false
  property real toyFloor: floorY+95
  function grounded(){return Math.abs(py-surface())<2 && vy>=0}
- function choosePlatform(){var best=null;var score=1e9;for(var i=0;i<platforms.length;i++){var w=platforms[i];var edge=wallLeft?w.x:w.x+w.w;var dist=Math.abs(edge-(wallLeft?0:width));if(w.y<100||w.y>floorY+90||dist>850)continue;var v=dist+Math.abs(w.y-112-py);if(v<score){score=v;best=w}}return best}
+ function choosePlatform(){var best=null;var score=1e9;for(var i=0;i<platforms.length;i++){var w=platforms[i];var edge=wallLeft?w.x:w.x+w.w;var dist=Math.abs(edge-(wallLeft?0:width));if(w.y<112||w.y>floorY+90||dist>850)continue;var v=dist+Math.abs(w.y-112-py);if(v<score){score=v;best=w}}return best}
 
  Process { id: world; command: ["python3", Qt.resolvedUrl("toy.py").toString().replace("file://", ""), "--world", win.lifeSettings.follow_monitor && win.passiveLife() && !win.menuOpen ? "follow" : (win.monitorName || "default")]; stdout: StdioCollector { onStreamFinished: { try { var d=JSON.parse(text); if(d.windows){
  if(d.monitor && d.monitor!==win.monitorName && (!win.monitorName || (win.lifeSettings.follow_monitor && win.passiveLife() && !win.menuOpen))){
@@ -298,7 +298,7 @@ ShellRoot {
  var best=null;var bestDist=1e9;
  for(var i=0;i<platforms.length;i++){var p=platforms[i];if(p.id===platformId||p.w<30)continue;
  var near=dir>0?p.x:p.x+p.w;var far=dir>0?p.x+p.w:p.x;var gap=(near-edge)*dir;var rise=current.y-p.y;
- if(gap>220||(far-edge)*dir<12||rise>110||rise< -120||p.y<100)continue;
+ if(gap>220||(far-edge)*dir<12||rise>110||rise< -120||p.y<112)continue;
  var dest=Math.max(p.x+15,Math.min(p.x+p.w-15,edge+dir*(Math.max(0,gap)+35)));var dist=(dest-center)*dir;
  if(dist>0&&dist<bestDist){bestDist=dist;best={x:dest,y:p.y-112};}}
  if(!best)return false;
@@ -530,10 +530,10 @@ ShellRoot {
  if(mode==="wake"){state("idle")}
  if(happy>0){vx=0;state("idle");return}
  if(mode==="sleep"){if(age>(new Date().getHours()>=23||new Date().getHours()<6?65:25)){quiet=0;state("wake")}return}
+ if(mode==="land"){if(age<.22)return;state("idle");nextAction=.6}
  if(sulk>0){vx=0;leftward=cursorX>px+64;state("sulk");return}if(mode==="sulk"){state("idle");nextAction=.7}
  if(mode==="look"){vx=0;if(Math.abs(cursorX-px-64)>28)leftward=cursorX<px+64;if(age<2)return;lookCooldown=8;state("idle");nextAction=.6}
  if(mode==="idle"&&lookCooldown<=0&&cursorValid&&Math.abs(cursorX-px-64)<180&&Math.abs(cursorY-py-64)<150){state("look");return}
- if(mode==="land"){if(age<.22)return;state("idle");nextAction=.6}
  if(happy<=0&&quiet>((batteryLevel>=0&&batteryLevel<=15&&!batteryCharging)?18:((new Date().getHours()<6||new Date().getHours()>=23)?22:65))+mood*.5){vx=0;state("sleep");return}
  if(mode==="slide"){
  vx*=Math.exp(-1.5*dt);px+=vx*dt;if(px<=leftX||px>=rightX){slide=0;grabNearbyWall();return}if(age>2.2){slide=0;vx=0;state("idle");nextAction=.8}
@@ -552,7 +552,7 @@ ShellRoot {
 
  }
  if(mode!=="climb"&&mode!=="push"){
- if(px<leftX||px>rightX){var impact=Math.abs(vx);px=Math.max(leftX,Math.min(rightX,px));vx=reach?0:-vx*.55;if(thrown)spinVelocity*=-.7;if(thrown&&impact>350){console.log("TUX wall impact",impact);angry()}else if(!reach&&detachCooldown<=0&&rage<=0&&py<floorY-20&&impact>60){wallLeft=px<=leftX;vx=0;vy=0;thrown=false;state("climb")}if(!reach&&Math.abs(vx)>30)leftward=vx<0}
+ if(px<leftX||px>rightX){var impact=Math.abs(vx);px=Math.max(leftX,Math.min(rightX,px));vx=reach?0:-vx*.55;if(thrown)spinVelocity*=-.7;if(thrown&&impact>350){console.log("TUX wall impact",impact);angry()}else if(!reach&&detachCooldown<=0&&rage<=0&&py<floorY-20&&impact>60){wallLeft=px<=leftX;vx=0;vy=0;if(thrown)settleSpin();thrown=false;state("climb")}if(!reach&&Math.abs(vx)>30)leftward=vx<0}
  if(py<(reach ? -64 : 0)){var hit=Math.abs(vy);py=reach ? -64 : 0;vy=Math.abs(vy)*.45;if(thrown)spinVelocity*=.65;if(thrown&&hit>350)angry()}
  if(py>floorY){py=floorY;if(rage>0)vy=-Math.abs(vy);else{vy=0;vx=0;state("land")}}
  }
@@ -586,7 +586,7 @@ ShellRoot {
          }
      }
  }
- Image {visible:win.carrying;source:"frames/v29_ball.png";width:23;height:23;smooth:true;x:win.leftward?35:78;y:49+.6*Math.sin(win.clock*6);rotation:1.5*Math.sin(win.clock*6)}
+ Image {visible:win.carrying;source:"frames/v29_ball.png";width:23;height:23;smooth:true;readonly property point position:sprite.mapToItem(pet,win.leftward?35:78,49+.6*Math.sin(win.clock*6));x:position.x;y:position.y;rotation:sprite.rotation+1.5*Math.sin(win.clock*6)}
  Image {visible:win.eat>0;source:"frames/v29_fish.png";width:26;height:26;smooth:true;x:win.leftward?35:78;y:49;opacity:Math.min(1,win.eat*2);scale:Math.min(1,Math.ceil(win.eat/.8)/4)*(1+.025*Math.sin(win.clock*7));rotation:3*Math.sin(win.clock*7)}
  Repeater {model:3;Text {required property int index;visible:win.mode==="sleep"&&win.happy<=0&&win.age>2;text:"Z";color:"#d9e7ff";font.pixelSize:14+index*4;property real drift:(win.clock*.4+index/3)%1;x:80+drift*25;y:25-drift*45;opacity:Math.sin(drift*Math.PI)}}
  Text {visible:win.bite>0;text:Qt.locale().name.startsWith("ru")?"КУСЬ!":"SNAP!";color:"#ff5040";font.bold:true;font.pixelSize:17;x:win.leftward?5:83;y:22;rotation:Math.sin(win.clock*35)*12}
@@ -602,7 +602,7 @@ ShellRoot {
  onPressed:m=>{if(m.button===Qt.MiddleButton){win.menuOpen=!win.menuOpen;return}if(m.button===Qt.RightButton){win.petting();return}if(win.rage>0){win.held=false;win.bite=.55;win.escapeLock=1;win.targetX=win.px<win.width/2?win.rightX-20:20;win.targetY=Math.max(20,win.py-240);win.vx=win.px<win.width/2?950:-950;win.vy=-420;return}if(win.escapeLock>0)return;var p=mapToItem(pet.parent,m.x,m.y);lx=p.x;ly=p.y;ox=p.x-win.px;oy=p.y-win.py;stamp=Date.now();samples=0;travel=0;win.thrown=false;win.spinAngle=0;win.spinVelocity=0;win.recoveryAge=1;win.petWall=false;win.petPhase=0;win.happy=0;win.resumeMode="idle";win.platformId="";win.detachCooldown=1.2;win.held=true;win.quiet=0;win.vx=0;win.vy=0;win.state("fall")}
  onPositionChanged:m=>{if(!win.held)return;var p=mapToItem(pet.parent,m.x,m.y);var now=Date.now();var dt=Math.max(.012,(now-stamp)/1000);var dx=p.x-lx,dy=p.y-ly;if(Math.hypot(dx,dy)<1)return;travel+=Math.hypot(dx,dy);samples++;win.vx=.35*win.vx+.65*Math.max(-1900,Math.min(1900,dx/dt));win.vy=.35*win.vy+.65*Math.max(-1900,Math.min(1900,dy/dt));lx=p.x;ly=p.y;stamp=now;var nx=p.x-ox,ny=p.y-oy;var hit=(nx<=win.leftX&&win.vx< -350)||(nx>=win.rightX&&win.vx>350)||(ny<=0&&win.vy< -350)||(ny>=win.floorY&&win.vy>650);win.px=Math.max(win.leftX,Math.min(win.rightX,nx));win.py=Math.max(0,Math.min(win.floorY,ny));if(hit&&samples>=2&&travel>35){console.log("TUX wall impact",win.vx,win.vy);win.angry()}}
 
- onReleased:{if(!win.held)return;win.held=false;win.detachCooldown=1.2;win.quiet=0;if(samples<2||travel<12||Date.now()-stamp>140){win.vx=0;win.vy=0}win.thrown=Math.hypot(win.vx,win.vy)>180;if(win.thrown){win.spinVelocity=Motion.throwAngularVelocity(win.vx,win.vy,ox-64);win.recoveryAge=1;win.sulk=5;win.mood=Math.max(-10,win.mood-1);win.throwCount++;if(win.throwCount>=4)win.angry()}if(win.rage<=0&&!win.thrown&&win.grabNearbyWall())return;if(win.rage<=0)win.state(win.vy<0?"jump":"fall")}
+ onReleased:{if(!win.held)return;win.held=false;win.detachCooldown=1.2;win.quiet=0;if(samples<2||travel<12||Date.now()-stamp>140){win.vx=0;win.vy=0}win.thrown=Math.hypot(win.vx,win.vy)>180;if(win.thrown){win.spinVelocity=Motion.throwAngularVelocity(win.vx,win.vy,ox-64);if(Math.abs(win.vx)>30)win.leftward=win.vx<0;win.recoveryAge=1;win.sulk=5;win.mood=Math.max(-10,win.mood-1);win.throwCount++;if(win.throwCount>=4)win.angry()}if(win.rage<=0&&!win.thrown&&win.grabNearbyWall())return;if(win.rage<=0)win.state(win.vy<0?"jump":"fall")}
  onCanceled:{if(win.held){win.held=false;win.detachCooldown=1.2;win.state("fall")}}
  }}
  }

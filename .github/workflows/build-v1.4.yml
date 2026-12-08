@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -62,6 +64,7 @@ jobs:
           python3 -B tests/test_motion.py "$root"
           python3 -B tests/preview_attachments.py "$root" "$PWD/dist/attachment-previews"
           QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software python3 -B tests/test_ui.py "$root" "$PWD/dist/ui-previews"
+          QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software python3 -B tests/render_motion.py "$root" "$PWD/dist/motion-previews"
           python3 - "$root/art" <<'PY'
           from pathlib import Path
           from PIL import Image

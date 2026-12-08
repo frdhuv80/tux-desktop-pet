@@ -58,6 +58,8 @@ function footOffset(raw,grounded) {
     if(m)return [0,0,0,0,0,1,1][Number(m[1])]
     m=n.match(/^idle([0-7])$/)
     if(m)return [1,0,0,1,0,0,0,0][Number(m[1])]
+    m=n.match(/^v29_carry([0-9]+)$/)
+    if(m)return [0,0,0,0,-1,0,0,0,-1,0,0,0,0,0,0,0,1,0,1,1,2,1,1,1][Number(m[1])]||0
     // Running intentionally retains its airborne recovery pose.
     if(n==="run3")return 1
     if(n==="jump0" || n==="jump5" || n==="sleep1")return 1
