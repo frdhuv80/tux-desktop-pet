@@ -19,7 +19,7 @@ from urllib.request import urlopen
 
 source, destination = (Path(p).resolve() for p in sys.argv[1:])
 files = ('install.sh', 'start.sh', 'shell.qml', 'shell.nix', 'gamewatch.py',
-         'toy.py', 'outcomes.txt', 'games.json', 'README.md', 'README.ru.md', 'LICENSE', 'frames.sha256')
+         'toy.py', 'life.py', 'outcomes.txt', 'games.json', 'README.md', 'README.ru.md', 'LICENSE', 'frames.sha256')
 configs = ('outcomes.txt', 'games.json')
 release_url = 'https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2/tux-desktop-pet.zip'
 release_size = 5169173
