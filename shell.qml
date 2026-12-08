@@ -39,7 +39,7 @@ ShellRoot {
      stdout: SplitParser { onRead: data => win.receiveResult(data) }
  }
  // Local optional features: leave the existing physics and sprite sheets intact.
- property var lifeSettings: ({music:true,battery:true,terminal:true,cursor:true,snow:true,activities:true,sounds:false,performance:false,accessory:"none",weather:"none"})
+ property var lifeSettings: ({music:true,battery:true,terminal:true,cursor:true,snow:true,activities:true,sounds:false,performance:false,accessory:"none",weather:"none",companion:false,follow_monitor:false})
  property bool profileLoaded: false
  property bool musicPlaying: false
  property real musicEpoch: 0
@@ -84,7 +84,7 @@ ShellRoot {
          actualWeather=d.weather_mode||"none"
          if(d.wardrobe && d.wardrobe!==wardrobeEvent){
              wardrobeEvent=d.wardrobe
-             if(Date.now()-profileLoadedAt>1500)menuOpen=true
+             menuOpen=true
          }
          var justCharged=!batteryCharging && d.battery.charging && batteryLevel>=0
          batteryLevel=d.battery.level
@@ -128,7 +128,7 @@ ShellRoot {
      companionLeft=delta<0
      if(Math.abs(delta)>18){companionAction="walk";companionX+=Math.sign(delta)*Math.min(Math.abs(delta),80*dt)}
      else companionAction=(mode==="sleep"?"sleep":(Math.floor(companionPhase/8)%2?"idle":"look"))
-     companionY=floorY
+     companionX=Math.max(0,Math.min(rightX,companionX));companionY=floorY
  }
  function lifeStep(dt) {
      dancing=musicPlaying && lifeSettings.music && !lifeSettings.performance
@@ -205,7 +205,7 @@ ShellRoot {
      if(win.monitorName){win.platformId="";win.vx=0;win.vy=0;win.ready=false;win.px=100}
      win.monitorName=d.monitor
  } 
- if(d.monitor && win.monitorName!==d.monitor)return
+ if(d.monitor && win.monitorName!==d.monitor){if(!Quickshell.screens.some(s=>s.name===win.monitorName)){win.monitorName=d.monitor;win.platformId="";win.ready=false;win.px=100;win.vx=0;win.vy=0}else return}
  win.platforms=d.windows;win.cursorValid=true;win.cursorX=d.x;win.cursorY=d.y; if(d.toy&&String(d.toy.id)!==win.toyId){win.toyId=String(d.toy.id);win.reach="";win.toyKind=d.toy.kind;win.toyX=Math.max(15,Math.min(win.width-15,d.toy.x-d.ox));win.toyY=Math.max(15,Math.min(win.floorY+90,d.toy.y-d.oy));win.toyVy=0;win.toyVx=d.toy.kind==="ball"?(d.toy.x-d.ox>win.width/2?-260:260):0;win.toyAge=0;win.huntAttempts=0;win.huntAnchorX=-9999;win.toyHeld=false;win.pickupDelay=.4;win.carrying=false;win.quiet=0;if(win.mode==="sleep")win.state("wake")}} } catch(e){} } } }
  Timer { interval: win.carrying || win.toyHeld ? 110 : win.lifeSettings.performance ? 650 : 350; running:true; repeat:true; triggeredOnStart:true; onTriggered: if(!world.running)world.running=true }
  function gapJump(dt){
@@ -477,7 +477,7 @@ ShellRoot {
  Text {visible:win.dancing&&win.passiveLife();text:"♫";font.pixelSize:24;color:"#8bf5bd";x:95;y:10+5*Math.sin(win.dancePhase*6)}
  Text {visible:win.activity!==""&&win.passiveLife()&&!win.dancing;text:win.activity==="phone"?"📱":win.activity==="book"?"📖":win.activity==="laptop"?"💻":"FEED ME";font.pixelSize:win.activity==="feed"?14:27;color:"white";x:65;y:45}
  Text {visible:win.batteryLevel>=0&&win.batteryLevel<=15&&!win.batteryCharging&&win.lifeSettings.battery&&win.reaction==="";font.pixelSize:18;text:"🪫";x:88;y:4}
- Text {visible:win.batteryLevel>=0&&win.batteryCharging&&win.lifeSettings.battery&&!win.reaction;text:"⚡";font.pixelSize:18;color:"#f4dc70";x:93;y:5}
+ Text {visible:win.batteryLevel>=0&&win.batteryCharging&&win.lifeSettings.battery&&win.reaction==="";text:"⚡";font.pixelSize:18;color:"#f4dc70";x:93;y:5}
  // Vector accessories remain crisp and follow the pet. Only fitted for its upright pose.
  Canvas {
      id: outfit
