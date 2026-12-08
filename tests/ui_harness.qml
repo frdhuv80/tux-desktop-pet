@@ -7,7 +7,7 @@ Item {
     width:900;height:620
     QtObject{
         id:mock
-        property var lifeSettings: ({outfit:{},onboarding_seen:false,ui_theme:"dark",music:true,work:true,cursor:true,snow:true,activities:true,companion:false,ocr:true,terminal:true,battery:true,sounds:false,performance:false,follow_monitor:false,weather:"none"})
+        property var lifeSettings: ({outfit:{},onboarding_seen:false,ui_theme:"dark",music:true,work:true,cursor:true,companion:false,ocr:true,terminal:true,battery:true,sounds:false,performance:false,follow_monitor:false,weather:"none"})
         property bool profileLoaded:true
         property bool menuOpen:true
         property bool saving:false

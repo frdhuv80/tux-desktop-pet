@@ -120,3 +120,5 @@ with tempfile.TemporaryDirectory() as d:
         else:raise AssertionError('invalid theme accepted')
         assert life.load_settings()['ui_theme']=='dark'
 print('OK: persistent themes and invalid theme rejection')
+
+assert 'snow' not in life.DEFAULTS and 'activities' not in life.DEFAULTS
