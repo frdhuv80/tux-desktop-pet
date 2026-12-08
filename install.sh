@@ -18,7 +18,7 @@ import zipfile
 from urllib.request import urlopen
 
 source, destination = (Path(p).resolve() for p in sys.argv[1:])
-files = ('install.sh', 'start.sh', 'shell.qml', 'WardrobePanel.qml', 'shell.nix', 'gamewatch.py',
+files = ('install.sh', 'start.sh', 'shell.qml', 'motion.js', 'WardrobePanel.qml', 'shell.nix', 'gamewatch.py',
          'toy.py', 'life.py', 'fit_outfits.py', 'make_work.py', 'motion_art.py', 'attachment.py', 'outcomes.txt', 'games.json', 'README.md', 'README.ru.md', 'SECURITY.md', 'PRIVACY.md', 'ASSET_CREDITS.md', 'LICENSE', 'frames.sha256')
 configs = ('outcomes.txt', 'games.json')
 release_url = 'https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2/tux-desktop-pet.zip'

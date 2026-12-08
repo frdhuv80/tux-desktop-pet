@@ -1,18 +1,18 @@
 name: Build Tux v1.4 development ZIP
 on:
   push:
-    branches: ['feat/v1.4-life']
+    branches: ['feat/v1.4-life', 'feat/v1.4-motion']
   workflow_dispatch:
 permissions:
   contents: read
   id-token: write
   attestations: write
 concurrency:
-  group: tux-build-v1-4-life
+  group: tux-build-v1-4-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   release:
-    if: github.ref == 'refs/heads/feat/v1.4-life'
+    if: github.ref == 'refs/heads/feat/v1.4-life' || github.ref == 'refs/heads/feat/v1.4-motion'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +27,7 @@ jobs:
           python3 -B tests/test_life.py
           python3 -B tests/test_art.py
           node tests/test_life.js
+          node tests/test_physics.js
           for file in start.sh install.sh packaging/tux-desktop-pet PKGBUILD; do bash -n "$file" || exit; done
       - name: Install headless Qt system libraries
         run: |
@@ -53,7 +54,7 @@ jobs:
                   (dest / name).write_bytes(data)
           PY
           root="$RUNNER_TEMP/build/tux-desktop-pet"
-          cp install.sh start.sh shell.qml WardrobePanel.qml shell.nix gamewatch.py toy.py life.py fit_outfits.py make_work.py motion_art.py attachment.py outcomes.txt games.json README.md README.ru.md SECURITY.md PRIVACY.md ASSET_CREDITS.md frames.sha256 LICENSE "$root/"
+          cp install.sh start.sh shell.qml motion.js WardrobePanel.qml shell.nix gamewatch.py toy.py life.py fit_outfits.py make_work.py motion_art.py attachment.py outcomes.txt games.json README.md README.ru.md SECURITY.md PRIVACY.md ASSET_CREDITS.md frames.sha256 LICENSE "$root/"
           cp -r art "$root/art"
           python3 "$root/fit_outfits.py"
           python3 "$root/make_work.py"

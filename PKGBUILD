@@ -11,7 +11,7 @@ makedepends=('git' 'python-pillow')
 optdepends=('playerctl: music reactions' 'libcanberra: optional desktop sounds' 'tesseract-data-deu: German OCR' 'tesseract-data-spa: Spanish OCR' 'tesseract-data-jpn: Japanese OCR' 'tesseract-data-chi_sim: Chinese OCR')
 provides=('tux-desktop-pet')
 conflicts=('tux-desktop-pet')
-_branch=feat/v1.4-life
+_branch=feat/v1.4-motion
 source=("tux-desktop-pet::git+https://github.com/trinadcatyi/tux-desktop-pet.git#branch=${_branch}"
         'tux-frames-v1.2.zip::https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2/tux-desktop-pet.zip')
 noextract=('tux-frames-v1.2.zip')
@@ -48,7 +48,7 @@ package() {
   cd "$srcdir/tux-desktop-pet"
   local dest="$pkgdir/usr/share/tux-desktop-pet"
   install -dm755 "$dest/frames" "$dest/art"
-  install -m644 shell.qml WardrobePanel.qml gamewatch.py toy.py life.py fit_outfits.py make_work.py motion_art.py attachment.py outcomes.txt games.json shell.nix README.md README.ru.md SECURITY.md PRIVACY.md ASSET_CREDITS.md frames.sha256 "$dest/"
+  install -m644 shell.qml motion.js WardrobePanel.qml gamewatch.py toy.py life.py fit_outfits.py make_work.py motion_art.py attachment.py outcomes.txt games.json shell.nix README.md README.ru.md SECURITY.md PRIVACY.md ASSET_CREDITS.md frames.sha256 "$dest/"
   install -m755 start.sh "$dest/start.sh"
   install -m644 frames/*.png "$dest/frames/"
   install -m644 art/*.png art/LICENSE art/README.md art/attachment-v3.txt "$dest/art/"

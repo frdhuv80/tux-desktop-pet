@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
 import QtQuick
+import "motion.js" as Motion
 ShellRoot {
  PanelWindow {
  id: win
@@ -279,7 +280,7 @@ ShellRoot {
  property bool cursorValid: false
  property real toyFloor: floorY+95
  function grounded(){return Math.abs(py-surface())<2 && vy>=0}
- function choosePlatform(){var best=null;var score=1e9;for(var i=0;i<platforms.length;i++){var w=platforms[i];var edge=wallLeft?w.x:w.x+w.w;var dist=Math.abs(edge-(wallLeft?0:width));if(w.y<100||w.y>floorY+90||dist>850)continue;var v=dist+Math.abs(w.y-100-py);if(v<score){score=v;best=w}}return best}
+ function choosePlatform(){var best=null;var score=1e9;for(var i=0;i<platforms.length;i++){var w=platforms[i];var edge=wallLeft?w.x:w.x+w.w;var dist=Math.abs(edge-(wallLeft?0:width));if(w.y<100||w.y>floorY+90||dist>850)continue;var v=dist+Math.abs(w.y-112-py);if(v<score){score=v;best=w}}return best}
 
  Process { id: world; command: ["python3", Qt.resolvedUrl("toy.py").toString().replace("file://", ""), "--world", win.lifeSettings.follow_monitor && win.passiveLife() && !win.menuOpen ? "follow" : (win.monitorName || "default")]; stdout: StdioCollector { onStreamFinished: { try { var d=JSON.parse(text); if(d.windows){
  if(d.monitor && d.monitor!==win.monitorName && (!win.monitorName || (win.lifeSettings.follow_monitor && win.passiveLife() && !win.menuOpen))){
@@ -299,13 +300,13 @@ ShellRoot {
  var near=dir>0?p.x:p.x+p.w;var far=dir>0?p.x+p.w:p.x;var gap=(near-edge)*dir;var rise=current.y-p.y;
  if(gap>220||(far-edge)*dir<12||rise>110||rise< -120||p.y<100)continue;
  var dest=Math.max(p.x+15,Math.min(p.x+p.w-15,edge+dir*(Math.max(0,gap)+35)));var dist=(dest-center)*dir;
- if(dist>0&&dist<bestDist){bestDist=dist;best={x:dest,y:p.y-100};}}
+ if(dist>0&&dist<bestDist){bestDist=dist;best={x:dest,y:p.y-112};}}
  if(!best)return false;
  var launch=-Math.max(360,Math.sqrt(1440*Math.max(0,py-best.y)+14400));var delta=best.y-py;var t=(-launch+Math.sqrt(launch*launch+1440*delta))/720;
  if(!isFinite(t)||t<=0)return false;
  platformId="";leftward=dir<0;vx=(best.x-center)/t;vy=launch;huntFlight=toyKind!=="";state("jump");return true;
  }
- function surface(){for(var i=0;i<platforms.length;i++){var p=platforms[i];if(p.id===platformId&&px+64>=p.x&&px+64<=p.x+p.w)return p.y-100}return floorY}
+ function surface(){for(var i=0;i<platforms.length;i++){var p=platforms[i];if(p.id===platformId&&px+64>=p.x&&px+64<=p.x+p.w)return p.y-112}return floorY}
  property bool huntFlight: false
  // Only elevated handoffs and fish use this jump.
  function startReach(targetX,targetY) {
@@ -432,9 +433,20 @@ ShellRoot {
  property real targetY: 200
  property real targetX: 300
  property real lastTick: 0
+ property real physicsRemainder: 0
+ property real gaitPhase: 0
+ property real companionGait: 0
+ property real spinAngle: 0
+ property real spinVelocity: 0
+ property real recoveryStart: 0
+ property real recoveryAge: 1
+ function settleSpin() {
+     recoveryStart=Motion.normalizedAngle(spinAngle);recoveryAge=0;spinAngle=recoveryStart;spinVelocity=0
+ }
  property real nextAction: 2
  function state(s) {
      if(mode!==s){
+         if(Motion.locomotion(s) && !Motion.locomotion(mode))gaitPhase=0
          if(s==="climb"){platformId="";vx=0;vy=0;leftward=wallLeft}
          mode=s;age=0
      }
@@ -447,7 +459,7 @@ ShellRoot {
      return true
  }
  function target(){targetX=40+Math.random()*Math.max(1,rightX-80);targetY=40+Math.random()*Math.max(1,floorY-100)}
- function angry(){platformId="";sulk=15;mood=Math.max(-10,mood-2);happy=0;petWall=false;held=false;rage=10;thrown=false;throwCount=0;state("rage");target();vy=-320;quiet=0}
+ function angry(){settleSpin();platformId="";sulk=15;mood=Math.max(-10,mood-2);happy=0;petWall=false;held=false;rage=10;thrown=false;throwCount=0;state("rage");target();vy=-320;quiet=0}
  Timer {interval:16;running:true;repeat:true;onTriggered:win.step()}
  // Only interrupt passive ground animations. Never cancel an airborne/parkour/toy action.
  function reactionReady() {
@@ -457,7 +469,22 @@ ShellRoot {
          && !held && !thrown && !toyKind && !carrying && !toyHeld && !reach;
  }
  function step(){
- var now=Date.now();var dt=lastTick?Math.min(.04,(now-lastTick)/1000):.016;lastTick=now;clock+=dt;age+=dt;detachCooldown=Math.max(0,detachCooldown-dt);bite=Math.max(0,bite-dt);escapeLock=Math.max(0,escapeLock-dt)
+     var now=Date.now();var elapsed=lastTick?(now-lastTick)/1000:.016;lastTick=now
+     var budget=Motion.clockBudget(elapsed,physicsRemainder);physicsRemainder=budget.remainder
+     for(var n=0;n<budget.steps;n++){
+         var oldX=px,oldY=py,oldCompanionX=companionX,oldMode=mode
+         var wasHeld=held
+         stepPhysics(Motion.fixedDt)
+         if(!wasHeld && !held && Motion.locomotion(mode) && grounded() && Math.abs(py-oldY)<2 && Math.abs(px-oldX)<12)
+             gaitPhase=Motion.advanceGait(gaitPhase,mode,px-oldX)
+         if(companionAction==="walk" && Math.abs(companionX-oldCompanionX)<12)companionGait=Motion.advanceGait(companionGait,"walk",companionX-oldCompanionX)
+         if(thrown && !held && rage<=0){spinAngle+=spinVelocity*Motion.fixedDt;spinVelocity*=Math.exp(-.32*Motion.fixedDt)}
+         else if(recoveryAge<.22){recoveryAge+=Motion.fixedDt;spinAngle=Motion.recoverAngle(recoveryStart,recoveryAge,.22)}
+         else if(!held){spinAngle=0;spinVelocity=0}
+     }
+ }
+ function stepPhysics(dt){
+ clock+=dt;age+=dt;detachCooldown=Math.max(0,detachCooldown-dt);bite=Math.max(0,bite-dt);escapeLock=Math.max(0,escapeLock-dt)
  if(!ready && height>150){py=floorY;ready=true} if(!ready)return
  lookCooldown=Math.max(0,lookCooldown-dt);huntDrop=Math.max(0,huntDrop-dt);huntJump=Math.max(0,huntJump-dt);var wasEating=eat>0;eat=Math.max(0,eat-dt);if(wasEating&&eat===0)petting();parkourCooldown=Math.max(0,parkourCooldown-dt);curiosity=Math.max(0,curiosity-dt);sulk=Math.max(0,sulk-dt);slide=Math.max(0,slide-dt);if(platformId&&surface()===floorY){platformId="";state("fall")}
  // A disappearing platform must not teleport Tux to the floor mid-reaction.
@@ -488,15 +515,15 @@ ShellRoot {
  if(rage<=0){rage=0;state("fall");quiet=0}
  }else if(mode==="climb"){
  px=wallLeft?0:width-128;py-=65*dt;leftward=wallLeft
- var w=choosePlatform();if(w&&age>.5&&py<=w.y-100+35){var dest=Math.max(w.x+25,Math.min(w.x+w.w-25,wallLeft?w.x+55:w.x+w.w-55));vx=(dest-(px+64))/.85;vy=-330;parkourCooldown=5;state("jump");return}if(age>Math.max(5.5,height/65)||py<30){state("push")}
+ var w=choosePlatform();if(w&&age>.5&&py<=w.y-112+35){var dest=Math.max(w.x+25,Math.min(w.x+w.w-25,wallLeft?w.x+55:w.x+w.w-55));vx=(dest-(px+64))/.85;vy=-330;parkourCooldown=5;state("jump");return}if(age>Math.max(5.5,height/65)||py<30){state("push")}
  }else if(mode==="push"){
  if(age>.22){vx=wallLeft?340:-340;vy=-260;leftward=vx<0;state("fly")}
  }else if(mode==="crouch"){
  if(age>.24){vy=-430;vx=leftward?-115:115;state("jump")}
  }else if(mode==="fly"||mode==="fall"||mode==="jump"||py<surface()-.5||vy<0){
- var oldY=py;vy=Math.min(1800,vy+(mode==="fly"?220:720)*dt);px+=vx*dt;py+=vy*dt
+ var oldY=py;var flight=Motion.airStep(px,py,vx,vy,mode==="fly"?220:720,dt);px=flight.x;py=flight.y;vy=flight.vy
  if(mode==="jump"&&vy>=0||mode==="fly"&&age>1.3)state("fall")
- if(vy>0&&!thrown&&huntDrop<=0){for(var j=0;j<platforms.length;j++){var w=platforms[j];var top=w.y-100;if(top>=0&&oldY<=top&&py>=top&&px+64>w.x&&px+64<w.x+w.w){platformId=w.id;py=top;vy=0;vx=0;state("land");return}}}if(py>=floorY){platformId="";py=floorY;if(thrown&&vy>650){angry()}else if(thrown&&vy>220){vy=-vy*.35;vx*=.75;state("fall")}else{vy=0;vx=0;thrown=false;state("land")}}
+ if(vy>0&&!thrown&&huntDrop<=0){for(var j=0;j<platforms.length;j++){var w=platforms[j];var top=w.y-112;if(top>=0&&oldY<=top&&py>=top&&px+64>w.x&&px+64<w.x+w.w){platformId=w.id;py=top;vy=0;vx=0;state("land");return}}}if(py>=floorY){platformId="";py=floorY;if(thrown&&vy>650){angry()}else if(thrown&&vy>220){vy=-vy*.35;vx*=.75;spinVelocity*=-.52;state("fall")}else{vy=0;vx=0;if(thrown)settleSpin();thrown=false;state("land")}}
  }else{
  py=surface();vy=0
  if(mode==="wake" && age<2.1)return
@@ -506,7 +533,7 @@ ShellRoot {
  if(sulk>0){vx=0;leftward=cursorX>px+64;state("sulk");return}if(mode==="sulk"){state("idle");nextAction=.7}
  if(mode==="look"){vx=0;if(Math.abs(cursorX-px-64)>28)leftward=cursorX<px+64;if(age<2)return;lookCooldown=8;state("idle");nextAction=.6}
  if(mode==="idle"&&lookCooldown<=0&&cursorValid&&Math.abs(cursorX-px-64)<180&&Math.abs(cursorY-py-64)<150){state("look");return}
- if(mode==="land"&&age<.22)return
+ if(mode==="land"){if(age<.22)return;state("idle");nextAction=.6}
  if(happy<=0&&quiet>((batteryLevel>=0&&batteryLevel<=15&&!batteryCharging)?18:((new Date().getHours()<6||new Date().getHours()>=23)?22:65))+mood*.5){vx=0;state("sleep");return}
  if(mode==="slide"){
  vx*=Math.exp(-1.5*dt);px+=vx*dt;if(px<=leftX||px>=rightX){slide=0;grabNearbyWall();return}if(age>2.2){slide=0;vx=0;state("idle");nextAction=.8}
@@ -525,14 +552,14 @@ ShellRoot {
 
  }
  if(mode!=="climb"&&mode!=="push"){
- if(px<leftX||px>rightX){var impact=Math.abs(vx);px=Math.max(leftX,Math.min(rightX,px));vx=reach?0:-vx*.55;if(thrown&&impact>350){console.log("TUX wall impact",impact);angry()}else if(!reach&&detachCooldown<=0&&rage<=0&&py<floorY-20&&impact>60){wallLeft=px<=leftX;vx=0;vy=0;thrown=false;state("climb")}if(!reach&&Math.abs(vx)>30)leftward=vx<0}
- if(py<(reach ? -64 : 0)){var hit=Math.abs(vy);py=reach ? -64 : 0;vy=Math.abs(vy)*.45;if(thrown&&hit>350)angry()}
+ if(px<leftX||px>rightX){var impact=Math.abs(vx);px=Math.max(leftX,Math.min(rightX,px));vx=reach?0:-vx*.55;if(thrown)spinVelocity*=-.7;if(thrown&&impact>350){console.log("TUX wall impact",impact);angry()}else if(!reach&&detachCooldown<=0&&rage<=0&&py<floorY-20&&impact>60){wallLeft=px<=leftX;vx=0;vy=0;thrown=false;state("climb")}if(!reach&&Math.abs(vx)>30)leftward=vx<0}
+ if(py<(reach ? -64 : 0)){var hit=Math.abs(vy);py=reach ? -64 : 0;vy=Math.abs(vy)*.45;if(thrown)spinVelocity*=.65;if(thrown&&hit>350)angry()}
  if(py>floorY){py=floorY;if(rage>0)vy=-Math.abs(vy);else{vy=0;vx=0;state("land")}}
  }
  }
  property string anim: mode==="parkourRun"?"run":mode==="slide"?"slide":mode==="sulk"?"sulk":mode==="look"?"blink":mode==="fan"?"fall":mode==="wake"?"sleep":mode==="rage"?"fly":mode==="fall"?"fall":mode==="crouch"||mode==="land"?"jump":mode==="push"?"climb":mode
  property var counts: ({slide:1,sulk:1,blink:4,idle:8,walk:7,run:7,jump:6,fly:8,fall:4,climb:8,sleep:5})
- property int idx: mode==="wake"?Math.max(0,4-Math.floor(age*6)):mode==="sleep"?Math.min(4,Math.floor(age*2)):mode==="crouch"?0:mode==="land"?5:mode==="jump"?Math.min(3,Math.floor(age*10)):mode==="push"?2:Math.floor(age*(mode==="run"?12:mode==="climb"?5:mode==="idle"?3:9))%(counts[anim]||8)
+ property int idx: mode==="wake"?Math.max(0,4-Math.floor(age*6)):mode==="sleep"?Math.min(4,Math.floor(age*2)):mode==="crouch"||mode==="land"||mode==="jump"||mode==="fall"?Motion.airborneFrame(mode,age,vy,thrown,spinAngle):mode==="push"?2:Motion.locomotion(mode)?Motion.gaitIndex(gaitPhase,anim==="run"?6:7):Math.floor(age*(mode==="climb"?5:mode==="idle"?3:9))%(counts[anim]||8)
  Item {id: pet;x:win.px;y:win.py;width:128;height:128
  Item {
      anchors.fill: parent
@@ -549,7 +576,7 @@ ShellRoot {
          smooth: false
      }
  }
- Image {id: sprite;visible:!celebration.visible;width:parent.width;height:parent.height;x:win.petWall&&win.petPhase>.25?(win.wallLeft?-32:32):0;y:win.reaction==="win"?-24*Math.abs(Math.sin(win.reactionTime*5)):0;readonly property string rawSource:win.workVisible ? "art/work-"+("0"+(Math.floor(win.workPhase*24)%36)).slice(-2)+".png" : win.dancing&&win.passiveLife() ? "art/dance-"+("0"+(Math.floor(win.dancePhase*24)%48)).slice(-2)+".png" : win.reaction!=="" ? (win.reaction==="win" ? "frames/jump"+[0,1,2,3,4,5][Math.floor(win.reactionTime*9)%6]+".png" : "frames/sleep"+[0,1,2,3,4,3,2,1][Math.floor(win.reactionTime*5)%8]+".png") : win.eat>0 ? "frames/v29_chew"+Math.floor(win.clock*12)%24+".png" : win.carrying&&win.mode!=="climb"&&win.mode!=="jump"&&win.mode!=="fall" ? "frames/v29_carry"+Math.floor(win.clock*12)%24+".png" : win.happy>0&&win.petPhase>.65 ? "frames/petlove"+Math.floor(win.clock*3)%4+".png" : win.happy<=0&&win.mode==="sleep"&&win.age>2 ? "frames/sleep4.png" : win.happy<=0&&win.mode==="sulk" ? "frames/v29_sulk"+Math.floor(win.clock*6)%24+".png" : win.happy<=0&&win.rage<=0&&win.mode==="slide" ? "frames/v29_slide"+Math.floor(win.clock*12)%24+".png" : win.happy<=0&&win.rage<=0&&win.mode==="fan" ? "frames/v29_fan"+Math.floor(win.clock*12)%24+".png" : win.happy<=0&&win.mode==="look" ? "frames/blink"+Math.floor(win.clock*3)%4+".png" : win.happy<=0&&win.mode==="wake"&&win.age>.65 ? "frames/v29_stretch"+Math.floor(win.clock*12)%24+".png" : win.happy>0 && win.petPhase>.65 ? "frames/petlove"+Math.floor(win.clock*4)%4+".png" : win.happy>0 && win.petPhase>.25 ? "frames/sleep"+Math.max(0,2-Math.floor((win.petPhase-.25)*8))+".png" : "frames/"+win.anim+(win.anim==="run"?[0,1,2,4,5,6][win.idx%6]:Math.min(win.idx,(win.counts[win.anim]||1)-1))+".png";source:rawSource;mirror:win.workVisible||win.dancing&&win.passiveLife()?false:win.happy>0&&win.petPhase>.25?false:win.anim==="climb"?!win.wallLeft:win.leftward&&win.anim!=="idle"&&win.anim!=="sleep";fillMode:Image.PreserveAspectFit;smooth:true;cache:true;rotation:win.dancing&&win.passiveLife()?0:win.eat>0?1.2*Math.sin(win.clock*5):win.sulk>0&&win.mode==="sulk"&&win.happy<=0?(win.leftward?-7:7):0;Behavior on rotation {NumberAnimation{duration:140}} transform:Scale{origin.x:64;origin.y:112;yScale:win.dancing&&win.passiveLife()?1:win.mode==="crouch"?.83:win.mode==="wake"&&win.age>.65?1+.035*Math.sin((win.age-.65)*3):1;Behavior on yScale{NumberAnimation{duration:150}}}
+ Image {id: sprite;visible:!celebration.visible;width:parent.width;height:parent.height;x:win.petWall&&win.petPhase>.25?(win.wallLeft?-32:32):0;y:Motion.footOffset(rawSource,win.grounded()&&!win.held&&!win.thrown);readonly property string rawSource:win.workVisible ? "art/work-"+("0"+(Math.floor(win.workPhase*24)%36)).slice(-2)+".png" : win.dancing&&win.passiveLife() ? "art/dance-"+("0"+(Math.floor(win.dancePhase*24)%48)).slice(-2)+".png" : win.reaction!=="" ? (win.reaction==="win" ? "frames/jump"+[0,1,2,3,4,5][Math.floor(win.reactionTime*9)%6]+".png" : "frames/sleep"+[0,1,2,3,4,3,2,1][Math.floor(win.reactionTime*5)%8]+".png") : win.eat>0 ? "frames/v29_chew"+Math.floor(win.clock*12)%24+".png" : win.carrying&&win.mode!=="climb"&&win.mode!=="jump"&&win.mode!=="fall" ? "frames/v29_carry"+(Motion.locomotion(win.mode)?Motion.gaitIndex(win.gaitPhase,24):0)+".png" : win.happy>0&&win.petPhase>.65 ? "frames/petlove"+Math.floor(win.clock*3)%4+".png" : win.happy<=0&&win.mode==="sleep"&&win.age>2 ? "frames/sleep4.png" : win.happy<=0&&win.mode==="sulk" ? "frames/v29_sulk"+Math.floor(win.clock*6)%24+".png" : win.happy<=0&&win.rage<=0&&win.mode==="slide" ? "frames/v29_slide"+Math.floor(win.clock*12)%24+".png" : win.happy<=0&&win.rage<=0&&win.mode==="fan" ? "frames/v29_fan"+Math.floor(win.clock*12)%24+".png" : win.happy<=0&&win.mode==="look" ? "frames/blink"+Math.floor(win.clock*3)%4+".png" : win.happy<=0&&win.mode==="wake"&&win.age>.65 ? "frames/v29_stretch"+Math.floor(win.clock*12)%24+".png" : win.happy>0 && win.petPhase>.65 ? "frames/petlove"+Math.floor(win.clock*4)%4+".png" : win.happy>0 && win.petPhase>.25 ? "frames/sleep"+Math.max(0,2-Math.floor((win.petPhase-.25)*8))+".png" : "frames/"+win.anim+(win.anim==="run"?[0,1,2,4,5,6][win.idx%6]:Math.min(win.idx,(win.counts[win.anim]||1)-1))+".png";source:rawSource;mirror:win.workVisible||win.dancing&&win.passiveLife()?false:win.happy>0&&win.petPhase>.25?false:win.anim==="climb"?!win.wallLeft:win.leftward&&win.anim!=="idle"&&win.anim!=="sleep";fillMode:Image.PreserveAspectFit;smooth:true;cache:true;rotation:win.spinAngle+(win.dancing&&win.passiveLife()?0:win.eat>0?1.2*Math.sin(win.clock*5):win.sulk>0&&win.mode==="sulk"&&win.happy<=0?(win.leftward?-7:7):0);transformOrigin:Item.Center
      Repeater {
          model:win.outfitOrder
          Image {
@@ -572,10 +599,10 @@ ShellRoot {
  Item {id:hitbox;x:0;y:20;width:128;height:108
  MouseArea {anchors.fill:parent;acceptedButtons:Qt.LeftButton|Qt.RightButton|Qt.MiddleButton
  property real lx:0;property real ly:0;property real ox:0;property real oy:0;property real stamp:0;property int samples:0;property real travel:0
- onPressed:m=>{if(m.button===Qt.MiddleButton){win.menuOpen=!win.menuOpen;return}if(m.button===Qt.RightButton){win.petting();return}if(win.rage>0){win.held=false;win.bite=.55;win.escapeLock=1;win.targetX=win.px<win.width/2?win.rightX-20:20;win.targetY=Math.max(20,win.py-240);win.vx=win.px<win.width/2?950:-950;win.vy=-420;return}if(win.escapeLock>0)return;var p=mapToItem(pet.parent,m.x,m.y);lx=p.x;ly=p.y;ox=p.x-win.px;oy=p.y-win.py;stamp=Date.now();samples=0;travel=0;win.thrown=false;win.petWall=false;win.petPhase=0;win.happy=0;win.resumeMode="idle";win.platformId="";win.detachCooldown=1.2;win.held=true;win.quiet=0;win.vx=0;win.vy=0;win.state("fall")}
+ onPressed:m=>{if(m.button===Qt.MiddleButton){win.menuOpen=!win.menuOpen;return}if(m.button===Qt.RightButton){win.petting();return}if(win.rage>0){win.held=false;win.bite=.55;win.escapeLock=1;win.targetX=win.px<win.width/2?win.rightX-20:20;win.targetY=Math.max(20,win.py-240);win.vx=win.px<win.width/2?950:-950;win.vy=-420;return}if(win.escapeLock>0)return;var p=mapToItem(pet.parent,m.x,m.y);lx=p.x;ly=p.y;ox=p.x-win.px;oy=p.y-win.py;stamp=Date.now();samples=0;travel=0;win.thrown=false;win.spinAngle=0;win.spinVelocity=0;win.recoveryAge=1;win.petWall=false;win.petPhase=0;win.happy=0;win.resumeMode="idle";win.platformId="";win.detachCooldown=1.2;win.held=true;win.quiet=0;win.vx=0;win.vy=0;win.state("fall")}
  onPositionChanged:m=>{if(!win.held)return;var p=mapToItem(pet.parent,m.x,m.y);var now=Date.now();var dt=Math.max(.012,(now-stamp)/1000);var dx=p.x-lx,dy=p.y-ly;if(Math.hypot(dx,dy)<1)return;travel+=Math.hypot(dx,dy);samples++;win.vx=.35*win.vx+.65*Math.max(-1900,Math.min(1900,dx/dt));win.vy=.35*win.vy+.65*Math.max(-1900,Math.min(1900,dy/dt));lx=p.x;ly=p.y;stamp=now;var nx=p.x-ox,ny=p.y-oy;var hit=(nx<=win.leftX&&win.vx< -350)||(nx>=win.rightX&&win.vx>350)||(ny<=0&&win.vy< -350)||(ny>=win.floorY&&win.vy>650);win.px=Math.max(win.leftX,Math.min(win.rightX,nx));win.py=Math.max(0,Math.min(win.floorY,ny));if(hit&&samples>=2&&travel>35){console.log("TUX wall impact",win.vx,win.vy);win.angry()}}
 
- onReleased:{if(!win.held)return;win.held=false;win.detachCooldown=1.2;win.quiet=0;if(samples<2||travel<12||Date.now()-stamp>140){win.vx=0;win.vy=0}win.thrown=Math.hypot(win.vx,win.vy)>180;if(win.thrown){win.sulk=5;win.mood=Math.max(-10,win.mood-1);win.throwCount++;if(win.throwCount>=4)win.angry()}if(win.rage<=0&&!win.thrown&&win.grabNearbyWall())return;if(win.rage<=0)win.state(win.vy<0?"jump":"fall")}
+ onReleased:{if(!win.held)return;win.held=false;win.detachCooldown=1.2;win.quiet=0;if(samples<2||travel<12||Date.now()-stamp>140){win.vx=0;win.vy=0}win.thrown=Math.hypot(win.vx,win.vy)>180;if(win.thrown){win.spinVelocity=Motion.throwAngularVelocity(win.vx,win.vy,ox-64);win.recoveryAge=1;win.sulk=5;win.mood=Math.max(-10,win.mood-1);win.throwCount++;if(win.throwCount>=4)win.angry()}if(win.rage<=0&&!win.thrown&&win.grabNearbyWall())return;if(win.rage<=0)win.state(win.vy<0?"jump":"fall")}
  onCanceled:{if(win.held){win.held=false;win.detachCooldown=1.2;win.state("fall")}}
  }}
  }
@@ -604,7 +631,7 @@ ShellRoot {
      visible:!!win.lifeSettings.companion
      x:win.companionX;y:win.companionY;width:visible?128:0;height:visible?128:0
      Image {anchors.fill:parent;visible:win.companionReaction===""
-     source:"frames/"+(win.companionAction==="walk"?"walk"+(Math.floor(win.companionPhase*7)%7):win.companionAction==="sleep"?"sleep4":win.companionAction==="look"?"blink"+(Math.floor(win.companionPhase*3)%4):win.companionAction==="jump"?"jump"+Math.min(3,Math.floor(win.companionPhase*10)%4):win.companionAction==="fall"?"fall"+(Math.floor(win.companionPhase*8)%4):"idle"+(Math.floor(win.companionPhase*3)%8))+".png"
+     source:"frames/"+(win.companionAction==="walk"?"walk"+(Motion.gaitIndex(win.companionGait,7)):win.companionAction==="sleep"?"sleep4":win.companionAction==="look"?"blink"+(Math.floor(win.companionPhase*3)%4):win.companionAction==="jump"?"jump"+Math.min(3,Math.floor(win.companionPhase*10)%4):win.companionAction==="fall"?"fall"+(Math.floor(win.companionPhase*8)%4):"idle"+(Math.floor(win.companionPhase*3)%8))+".png"
      mirror:win.companionLeft;smooth:true;cache:true;opacity:.96
      }
      Item {

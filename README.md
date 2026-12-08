@@ -273,3 +273,6 @@ The native Qt Quick panel has a fitting room with live idle, walking, dance and 
 
 ### Fitted attachments
 Each supported original pose has independent head, eye and neck landmarks. Walking/running/jumping/falling/flying use calibrated eye coordinates; derived poses use head-cap tracking. Side-view glasses use a narrow far lens and a temple arm; the pupils stay visible. Hats pivot on their contact edge, neckwear is clipped to the visible body and excludes the beak. Dance layers use the same deformation as the original sprite. The build checks every generated layer and provides contact sheets and GIFs. Deep sleep, climbing, sliding and large reaction sheets still use the undressed source frames.
+
+### Motion branch
+Physics runs at a fixed 120 Hz independently of the timer cadence, with bounded catch-up and suspension protection. Walking and running select original frames from actual travelled distance; normal jump/fall use vertical velocity and thrown flight uses rigid rotation with directional angular impulse and landing recovery. Window contact is consistent with the 112 px source-foot baseline. No new interpolated or morphed frames. Original toy, reaction, rage and wardrobe logic is preserved. Live Hyprland validation and the exact historical v38 code comparison remain separate.

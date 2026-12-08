@@ -1,7 +1,7 @@
 name: v1.3 regression checks
 on:
   push:
-    branches: ['feat/v1.3-performance', 'feat/v1.4-life']
+    branches: ['feat/v1.3-performance', 'feat/v1.4-life', 'feat/v1.4-motion']
   pull_request:
     branches: [main]
 permissions:
@@ -16,6 +16,7 @@ jobs:
       - run: node tests/test_reaction.js
       - run: python3 -B tests/test_life.py
       - run: node tests/test_life.js
+      - run: if [ -f tests/test_physics.js ]; then node tests/test_physics.js; fi
       - run: for file in start.sh install.sh packaging/tux-desktop-pet PKGBUILD; do bash -n "$file" || exit; done
       - run: python3 -m pip install Pillow
       - name: Verify unchanged sprites and existing install/update workflow
