@@ -18,16 +18,22 @@ Rectangle {
     readonly property string theme: prefs.ui_theme || "dark"
     readonly property bool light: theme === "light"
     readonly property bool oled: theme === "oled"
-    readonly property color surface: light ? "#f6f5f2" : oled ? "#000000" : "#1d2023"
-    readonly property color well: light ? "#eae8e3" : oled ? "#101010" : "#15181a"
-    readonly property color line: light ? "#d7d5ce" : oled ? "#303030" : "#353a3e"
-    readonly property color ink: light ? "#22282a" : "#f0f1ee"
-    readonly property color muted: light ? "#586260" : "#a5aea9"
-    readonly property color accent: light ? "#805000" : "#f2bd63"
+    readonly property string effects: prefs.effects || "balanced"
+    readonly property bool effectsOff: effects === "performance"
+    readonly property bool ultra: effects === "ultra" && !light && !oled
+    readonly property int motionDuration: effectsOff ? 0 : 140
+    readonly property var accentPalette: ({gold:["#edc078","#8c5200"],ice:["#93cfff","#005d91"],mint:["#8ddbb5","#006b48"],rose:["#f3a7bc","#9c3555"],violet:["#c8b6fa","#67479c"]})
+    readonly property var accentPair: accentPalette[prefs.accent || "gold"] || accentPalette.gold
+    readonly property color surface: light ? "#f6f5f2" : oled || effectsOff ? "#000000" : ultra ? "#dd080809" : "#ef09090b"
+    readonly property color well: light ? "#eceae5" : oled ? "#0c0c0d" : "#a817171b"
+    readonly property color line: light ? "#d7d5ce" : "#38383d"
+    readonly property color ink: light ? "#22282a" : "#f8f8fa"
+    readonly property color muted: light ? "#586260" : "#b8b8c0"
+    readonly property color accent: light ? accentPair[1] : accentPair[0]
     readonly property color accentInk: light ? "#ffffff" : "#211708"
-    readonly property color selectedFill: light ? "#f0e4cb" : oled ? "#292116" : "#353025"
-    readonly property color hoverFill: light ? "#e9e7e2" : oled ? "#171717" : "#282d30"
-    readonly property bool compact: width < 690
+    readonly property color selectedFill: light ? Qt.rgba(accent.r,accent.g,accent.b,.13) : Qt.rgba(accent.r,accent.g,accent.b,.16)
+    readonly property color hoverFill: light ? "#e9e7e2" : "#343438"
+    readonly property bool compact: width < 780
     readonly property bool showGuide: controller.profileLoaded && (!prefs.onboarding_seen || manualGuide)
     readonly property var items: [
         {key:"crown",name:"Crown",slot:"Head",cat:"Head"},
@@ -52,11 +58,17 @@ Rectangle {
             {key:"performance",name:"Performance mode",desc:"Reduce optional effects and background polling",icon:"speed"}]}
     ]
     color: surface
-    radius: 12
+    radius: 22
     border.width: 1
-    border.color: line
+    border.color: light ? line : "#59595f"
     clip: true
     focus: visible
+    // Edge sheen only. This is a transparency fallback, not compositor blur.
+    Rectangle {
+        anchors.fill: parent; anchors.margins: 2; radius: 20
+        visible: !panel.effectsOff && !panel.light && !panel.oled
+        color: "transparent"; border.width: 1; border.color: "#26ffffff"
+    }
     Keys.onEscapePressed: { if(panel.showGuide && panel.manualGuide)panel.manualGuide=false;else panel.controller.menuOpen=false }
 
     function itemName(key) {
@@ -88,6 +100,10 @@ Rectangle {
     }
     function rawPreview() {
         if(reactionTicks>8 && previewMode==="Idle")return "frames/blink"+(12-reactionTicks)%4+".png"
+        if(previewMode==="Sleep")return "frames/sleep"+Math.min(4,Math.floor(tick/6))+".png"
+        if(previewMode==="Climb")return "frames/climb"+tick%8+".png"
+        if(previewMode==="Jump")return "frames/jump"+tick%6+".png"
+        if(previewMode==="Fall")return "frames/fall"+tick%4+".png"
         if(previewMode==="Walk")return "frames/walk"+tick%7+".png"
         if(previewMode==="Dance")return "art/dance-"+("0"+tick%48).slice(-2)+".png"
         if(previewMode==="Work")return "art/work-"+("0"+tick%36).slice(-2)+".png"
@@ -95,7 +111,7 @@ Rectangle {
     }
     Timer {
         running:panel.visible && controller.profileLoaded && (panel.page==="Wardrobe" || panel.showGuide || panel.reactionTicks>0)
-        interval: panel.prefs.performance ? 180 : (panel.previewMode==="Dance" || panel.previewMode==="Work"?42:90)
+        interval: panel.effectsOff ? 180 : (panel.previewMode==="Dance" || panel.previewMode==="Work"?42:90)
         repeat:true
         onTriggered:{panel.tick=(panel.tick+1)%20160;if(panel.reactionTicks>0)panel.reactionTicks--}
     }
@@ -148,6 +164,13 @@ Rectangle {
         property bool selected: false
         property bool primary: false
         property bool quiet: false
+        property string tip: text
+        C.ToolTip.visible: hovered && tip !== "" && !panel.effectsOff
+        C.ToolTip.text: tip
+        C.ToolTip.delay: 650
+        scale: down && !panel.effectsOff ? .97 : 1
+        Behavior on scale { NumberAnimation { duration: panel.motionDuration; easing.type: Easing.OutCubic } }
+        opacity: enabled ? 1 : .45
         implicitWidth: Math.max(34,buttonRow.implicitWidth+20)
         implicitHeight: 34
         leftPadding:10;rightPadding:10;topPadding:4;bottomPadding:4
@@ -155,11 +178,19 @@ Rectangle {
         focusPolicy:Qt.StrongFocus
         Accessible.name:text
         background:Rectangle{
-            radius:6
+            radius:10
             color:control.primary?panel.accent:control.down?panel.line:control.selected?panel.selectedFill:control.hovered?panel.hoverFill:control.quiet?"transparent":panel.well
             border.width:control.activeFocus?1:0;border.color:panel.accent
-            Behavior on color{ColorAnimation{duration:panel.prefs.performance?0:90}}
+            Behavior on color{ColorAnimation{duration:panel.motionDuration}}
+            Rectangle {
+                anchors.top:parent.top; anchors.topMargin:1; height:1; radius:1
+                x:Math.max(6,Math.min(parent.width-width-6,glint.point.position.x-width/2)); width:Math.min(44,Math.max(0,parent.width-12))
+                visible:panel.ultra && control.hovered && !control.primary
+                color:"#78ffffff"
+                Behavior on x { NumberAnimation { duration: 100 } }
+            }
         }
+        HoverHandler { id:glint; enabled:panel.ultra }
         contentItem:RowLayout {
             id:buttonRow;spacing:7
             Glyph {visible:control.glyph!=="";kind:control.glyph;tint:control.primary?panel.accentInk:control.selected?panel.accent:panel.muted;Layout.preferredWidth:16;Layout.preferredHeight:16}
@@ -210,7 +241,7 @@ Rectangle {
             Rectangle{
                 Layout.preferredWidth:36;Layout.preferredHeight:20;radius:10
                 color:panel.prefs[toggle.entry.key]?panel.accent:panel.line
-                Rectangle{width:14;height:14;radius:7;y:3;x:panel.prefs[toggle.entry.key]?19:3;color:panel.prefs[toggle.entry.key]?panel.accentInk:panel.muted;Behavior on x{NumberAnimation{duration:panel.prefs.performance?0:110;easing.type:Easing.OutCubic}}}
+                Rectangle{width:14;height:14;radius:7;y:3;x:panel.prefs[toggle.entry.key]?19:3;color:panel.prefs[toggle.entry.key]?panel.accentInk:panel.muted;Behavior on x{NumberAnimation{duration:panel.motionDuration;easing.type:Easing.OutCubic}}}
             }
         }
     }
@@ -218,20 +249,37 @@ Rectangle {
     MouseArea{anchors.fill:parent;acceptedButtons:Qt.AllButtons}
 
     ColumnLayout {
+        visible:!panel.showGuide
         anchors.fill:parent;anchors.margins:1;spacing:0
         RowLayout {
-            Layout.fillWidth:true;Layout.preferredHeight:52;Layout.leftMargin:16;Layout.rightMargin:12;spacing:10
+            Layout.fillWidth:true;Layout.preferredHeight:58;Layout.leftMargin:16;Layout.rightMargin:12;spacing:10
             Image{source:panel.reactionTicks>8?"frames/blink"+(12-panel.reactionTicks)%4+".png":"frames/idle0.png";Layout.preferredWidth:32;Layout.preferredHeight:32;fillMode:Image.PreserveAspectFit;smooth:true}
             Label{text:"Tux Desktop Pet";font.pixelSize:15;font.weight:Font.DemiBold}
-            Label{text:"1.4";color:panel.muted;font.pixelSize:11;visible:panel.width>390}
+            Label{text:"STUDIO / 1.5";color:panel.muted;font.pixelSize:11;visible:panel.width>390}
             Item{Layout.fillWidth:true}
             Label{text:panel.reactionTicks>0?panel.reactionText:"SUPER  ALT  A";color:panel.reactionTicks>0?panel.accent:panel.muted;font.pixelSize:11;visible:panel.width>600}
-            Button{objectName:"helpButton";glyph:"help";quiet:true;implicitWidth:34;Accessible.name:"Quick guide";onClicked:panel.openGuide()}
-            Button{objectName:"closeButton";glyph:"close";quiet:true;implicitWidth:34;Accessible.name:"Close panel";onClicked:panel.controller.menuOpen=false}
+            Button{objectName:"helpButton";glyph:"help";tip:"Quick guide";quiet:true;implicitWidth:34;Accessible.name:"Quick guide";onClicked:panel.openGuide()}
+            Button{objectName:"closeButton";glyph:"close";tip:"Close panel";quiet:true;implicitWidth:34;Accessible.name:"Close panel";onClicked:panel.controller.menuOpen=false}
         }
         Rectangle{Layout.fillWidth:true;height:1;color:panel.line}
+        RowLayout {
+            Layout.fillWidth:true; Layout.fillHeight:true; spacing:0
+            ColumnLayout {
+                visible:!panel.compact; Layout.preferredWidth:146; Layout.fillHeight:true
+                Layout.topMargin:14; Layout.leftMargin:10; Layout.rightMargin:8; spacing:5
+                Label {text:"STUDIO"; color:panel.muted; font.pixelSize:10; font.letterSpacing:1.4; Layout.leftMargin:8; Layout.bottomMargin:8}
+                Repeater {
+                    model:[{name:"Wardrobe",icon:"wardrobe"},{name:"Behaviour",icon:"behaviour"},{name:"Displays",icon:"display"},{name:"Appearance",icon:"theme"}]
+                    Button {required property var modelData; Layout.fillWidth:true; implicitHeight:40; objectName:panel.compact?"wide-"+modelData.name:"tab-"+modelData.name; text:modelData.name; glyph:modelData.icon; selected:panel.page===modelData.name; quiet:true; onClicked:panel.page=modelData.name}
+                }
+                Item {Layout.fillHeight:true}
+                Label {text:panel.effectsOff?"Performance":panel.ultra?"Ultra Glass":"Balanced"; color:panel.muted; font.pixelSize:11; Layout.leftMargin:8; Layout.bottomMargin:12}
+            }
+            Rectangle {visible:!panel.compact; Layout.fillHeight:true; Layout.preferredWidth:1; color:panel.line}
+            ColumnLayout {Layout.fillWidth:true; Layout.fillHeight:true; spacing:0
         Flickable {
             id:nav
+            visible:panel.compact
             Layout.fillWidth:true;Layout.preferredHeight:46;clip:true
             contentWidth:navRow.implicitWidth+24;contentHeight:height
             flickableDirection:Flickable.HorizontalFlick
@@ -241,7 +289,7 @@ Rectangle {
                     model:[{name:"Wardrobe",icon:"wardrobe"},{name:"Behaviour",icon:"behaviour"},{name:"Displays",icon:"display"},{name:"Appearance",icon:"theme"}]
                     Button{
                         required property var modelData
-                        objectName:"tab-"+modelData.name
+                        objectName:panel.compact?"tab-"+modelData.name:"narrow-"+modelData.name
                         text:modelData.name;glyph:modelData.icon;selected:panel.page===modelData.name;quiet:true
                         onClicked:panel.page=modelData.name
                     }
@@ -264,7 +312,7 @@ Rectangle {
                     Layout.fillWidth:true
                     ColumnLayout{spacing:3;Layout.fillWidth:true
                         Label{text:"Wardrobe";font.pixelSize:23;font.weight:Font.DemiBold}
-                        Label{text:"Build a look. Tux will take it with him.";color:panel.muted;font.pixelSize:12;Layout.fillWidth:true;wrapMode:Text.Wrap}
+                        Label{text:"Your companion, your style.";color:panel.muted;font.pixelSize:12;Layout.fillWidth:true;wrapMode:Text.Wrap}
                     }
                     Button{objectName:"clearOutfit";text:"Clear";glyph:"clear";quiet:true;enabled:controller.profileLoaded&&Object.keys(panel.prefs.outfit||{}).length>0;opacity:enabled?1:.45;onClicked:panel.selectItem("none")}
                 }
@@ -276,14 +324,19 @@ Rectangle {
                         Layout.fillWidth:true;Layout.preferredWidth:panel.compact?body.width:body.width*.43;spacing:8
                         Rectangle {
                             id:stage
-                            Layout.fillWidth:true;Layout.preferredHeight:panel.compact?152:234
-                            color:panel.well;radius:8;clip:true
+                            Layout.fillWidth:true;Layout.preferredHeight:panel.compact?172:280
+                            color:panel.well;radius:16;clip:true
+                            Rectangle {
+                                anchors.fill:parent; anchors.margins:1; radius:15; visible:!panel.effectsOff && !panel.light && !panel.oled
+                                gradient:Gradient { GradientStop{position:0;color:"#282b30"} GradientStop{position:.48;color:"#101013"} GradientStop{position:1;color:"#070709"} }
+                                opacity:panel.ultra ? .9 : .62
+                            }
                             Rectangle{width:parent.width*.62;height:1;anchors.horizontalCenter:parent.horizontalCenter;y:parent.height-32;color:panel.line}
                             Preview{
                                 objectName:"livePreview"
                                 raw:panel.rawPreview()
-                                width:panel.compact?128:Math.min(216,parent.width-24,parent.height-12)
-                                pixelPerfect:panel.compact
+                                width:!panel.compact && parent.width>=274 && parent.height>=268?256:Math.min(128,parent.width-18,parent.height-12)
+                                pixelPerfect:true
                                 height:width;anchors.horizontalCenter:parent.horizontalCenter;anchors.bottom:parent.bottom;anchors.bottomMargin:9
                             }
                             Label{anchors.left:parent.left;anchors.top:parent.top;anchors.margins:12;text:"FITTING ROOM";color:panel.muted;font.pixelSize:10;font.letterSpacing:1.1}
@@ -292,7 +345,7 @@ Rectangle {
                         Flow {
                             Layout.fillWidth:true;spacing:4
                             Repeater{
-                                model:["Idle","Walk","Dance","Work"]
+                                model:["Idle","Walk","Jump","Fall","Climb","Sleep","Dance","Work"]
                                 Button{required property string modelData;objectName:"preview-"+modelData;text:modelData;selected:panel.previewMode===modelData;quiet:true;implicitHeight:28;onClicked:{panel.previewMode=modelData;panel.tick=0}}
                             }
                         }
@@ -331,7 +384,7 @@ Rectangle {
                         GridLayout{
                             id:inventory
                             Layout.fillWidth:true
-                            columns:Math.max(2,Math.min(4,Math.floor(width/137)))
+                            columns:Math.max(2,Math.min(3,Math.floor(width/95)))
                             columnSpacing:8;rowSpacing:8
                             Repeater{
                                 model:panel.items.filter(x=>panel.category==="All"||x.cat===panel.category)
@@ -343,11 +396,16 @@ Rectangle {
                                     Layout.fillWidth:true;Layout.preferredHeight:92;Layout.preferredWidth:90
                                     hoverEnabled:true;focusPolicy:Qt.StrongFocus
                                     Accessible.name:modelData.name+(worn?", equipped":"")
+                                    scale:down && !panel.effectsOff ? .96 : 1
+                                    Behavior on scale {NumberAnimation{duration:panel.motionDuration}}
+                                    C.ToolTip.visible:hovered && !panel.effectsOff
+                                    C.ToolTip.text:modelData.name+(worn?" — click to remove":" — click to equip")
+                                    C.ToolTip.delay:650
                                     onClicked:panel.selectItem(modelData.key)
                                     background:Rectangle{
-                                        radius:6;color:tile.worn?panel.selectedFill:tile.down?panel.line:tile.hovered?panel.hoverFill:panel.well
-                                        border.width:tile.activeFocus||tile.worn?1:0;border.color:panel.accent
-                                        Behavior on color{ColorAnimation{duration:panel.prefs.performance?0:90}}
+                                        radius:12;color:tile.worn?panel.selectedFill:tile.down?panel.line:tile.hovered?panel.hoverFill:panel.well
+                                        border.width:tile.activeFocus?1:0;border.color:panel.accent
+                                        Behavior on color{ColorAnimation{duration:panel.motionDuration}}
                                     }
                                     contentItem:Item{
                                         Image{source:"art/icon-"+tile.modelData.key+".png";width:48;height:48;anchors.horizontalCenter:parent.horizontalCenter;y:3;fillMode:Image.PreserveAspectFit;smooth:true}
@@ -405,10 +463,26 @@ Rectangle {
                 }
                 ColumnLayout{
                     visible:panel.page==="Appearance";Layout.fillWidth:true;spacing:12
-                    Label{text:"Choose a theme";font.weight:Font.DemiBold}
+                    Label{text:"Glass quality";font.weight:Font.DemiBold}
+                    Flow { Layout.fillWidth:true; spacing:6
+                        Repeater {model:[{key:"performance",name:"Performance"},{key:"balanced",name:"Balanced"},{key:"ultra",name:"Ultra Glass"}]
+                            Button { required property var modelData; objectName:"effects-"+modelData.key; text:modelData.name; selected:panel.effects===modelData.key; onClicked:panel.setting("effects",modelData.key) }
+                        }
+                    }
+                    Label{text:panel.effectsOff?"Opaque surfaces; no UI transitions or moving highlights.":panel.effects==="ultra"?(panel.light||panel.oled?"Ultra effects apply to Black Glass; this surface stays opaque.":"Translucent glass, cursor edge sheen and animated transitions."):"Subtle glass, restrained motion and no moving highlights."; color:panel.muted; Layout.fillWidth:true; wrapMode:Text.Wrap; font.pixelSize:12}
+                    Label{text:"Accent colour"; font.weight:Font.DemiBold}
+                    Flow {Layout.fillWidth:true; spacing:8
+                        Repeater {model:["gold","ice","mint","rose","violet"]
+                            C.AbstractButton {id:swatch; required property string modelData; objectName:"accent-"+modelData; width:38;height:38;hoverEnabled:true;Accessible.name:modelData; onClicked:panel.setting("accent",modelData)
+                                background:Rectangle {radius:19;color:panel.accentPalette[swatch.modelData][panel.light?1:0]; border.width:swatch.activeFocus||panel.prefs.accent===swatch.modelData?2:0;border.color:panel.ink}
+                                contentItem:Glyph{kind:"check";tint:panel.light?"white":"#17171a";visible:(panel.prefs.accent||"gold")===swatch.modelData}
+                            }
+                        }
+                    }
+                    Label{text:"Surface";font.weight:Font.DemiBold}
                     Label{text:"Saved locally. Applies to the entire control panel.";color:panel.muted;wrapMode:Text.Wrap;Layout.fillWidth:true}
                     Repeater{
-                        model:[{key:"dark",name:"Graphite",desc:"Soft charcoal and warm amber",bg:"#1d2023",fg:"#f0f1ee",a:"#f2bd63"},{key:"light",name:"Paper",desc:"Warm neutral light surfaces",bg:"#f6f5f2",fg:"#22282a",a:"#805000"},{key:"oled",name:"OLED",desc:"True black with restrained contrast",bg:"#000000",fg:"#f0f1ee",a:"#f2bd63"}]
+                        model:[{key:"dark",name:"Black Glass",desc:"Translucent black with a fine edge sheen",bg:"#09090b",fg:"#f8f8fa",a:"#f2bd63"},{key:"light",name:"Paper",desc:"Warm neutral light surfaces",bg:"#f6f5f2",fg:"#22282a",a:"#805000"},{key:"oled",name:"OLED",desc:"Opaque true black, no glass sheen",bg:"#000000",fg:"#f8f8fa",a:"#f2bd63"}]
                         C.AbstractButton{
                             id:themeButton
                             required property var modelData
@@ -435,7 +509,8 @@ Rectangle {
                 }
             }
             // A single viewport; hidden sections never contribute their height.
-
+        }
+            }
         }
         Rectangle{Layout.fillWidth:true;height:1;color:panel.line}
         RowLayout{
@@ -445,11 +520,12 @@ Rectangle {
             Label{text:"Local settings";color:panel.muted;font.pixelSize:10;visible:panel.width>370}
         }
     }
-    onPageChanged:scroll.contentY=0
+    NumberAnimation {id:pageFade; target:scroll; property:"opacity"; from:.65;to:1;duration:panel.motionDuration}
+    onPageChanged:{scroll.contentY=0;if(!panel.effectsOff)pageFade.restart();else scroll.opacity=1}
     // Guided setup replaces the content instead of stacking another dashboard.
     Rectangle{
         id:guide
-        anchors.fill:parent;anchors.margins:1;color:panel.surface;radius:11;visible:panel.showGuide;z:10
+        anchors.fill:parent;anchors.margins:1;color:panel.surface;radius:20;visible:panel.showGuide;z:10
         MouseArea{anchors.fill:parent;acceptedButtons:Qt.AllButtons}
         ColumnLayout{
             anchors.fill:parent;anchors.margins:18;spacing:12
@@ -466,7 +542,7 @@ Rectangle {
                 C.ScrollBar.vertical:C.ScrollBar{policy:C.ScrollBar.AsNeeded}
                 ColumnLayout{
                     id:guideColumn;width:Math.min(parent.width,540);x:(parent.width-width)/2;y:Math.max(0,(parent.height-implicitHeight)/2);spacing:13
-                    Preview{Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:panel.compact?128:192;Layout.preferredHeight:panel.compact?128:192;pixelPerfect:panel.compact;raw:"frames/idle"+Math.floor(panel.tick/4)%8+".png";outfit:panel.guideStep===1?({head:"crown",face:"glasses",neck:"scarf"}):({})}
+                    Preview{Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:panel.compact?128:192;Layout.preferredHeight:panel.compact?128:192;pixelPerfect:true;raw:"frames/idle"+Math.floor(panel.tick/4)%8+".png";outfit:panel.guideStep===1?({head:"crown",face:"glasses",neck:"scarf"}):({})}
                     Label{Layout.fillWidth:true;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.Wrap;font.pixelSize:25;font.weight:Font.DemiBold;text:["Meet your Tux","Find your style","Make yourself at home"][panel.guideStep]}
                     Label{Layout.fillWidth:true;horizontalAlignment:Text.AlignHCenter;wrapMode:Text.Wrap;color:panel.muted;font.pixelSize:14;text:["A little companion for your Linux desktop. Middle-click him to open this panel, or configure Super + Alt + A in Hyprland.","Combine a hat, glasses, neckwear and headphones. A new piece replaces only its own slot. Tap an equipped piece to remove it.","Choose how Tux plays, works and reacts. Game recognition uses local screenshots and can be disabled in Behaviour. Your choices are saved locally."][panel.guideStep]}
                     Rectangle {
