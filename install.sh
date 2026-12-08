@@ -109,26 +109,8 @@ try:
                 if os.path.exists(pending):
                     os.unlink(pending)
     import shlex
-    # Register the wardrobe shortcut only for the user's current Hyprland session.
-    # Do not overwrite another application's shortcut or edit arbitrary configs.
-    import subprocess, json
-    if os.environ.get('HYPRLAND_INSTANCE_SIGNATURE') and shutil.which('hyprctl'):
-        try:
-            bindings = json.loads(subprocess.check_output(['hyprctl','-j','binds'], text=True, timeout=4))
-            command = 'bash ' + shlex.quote(str(destination / 'start.sh')) + ' --wardrobe'
-            matches = [b for b in bindings if b.get('modmask') == 72 and str(b.get('key','')).upper() == 'A' and b.get('submap','') in ('','default')]
-            if any(b.get('dispatcher') == 'exec' and '--wardrobe' in str(b.get('arg','')) and 'tux-desktop-pet' in str(b.get('arg','')) for b in matches):
-                print('Win + Alt + A: already configured')
-            elif matches:
-                print('Win + Alt + A: already used by another binding; not overwritten')
-            else:
-                result = subprocess.run(['hyprctl','keyword','bind','SUPER ALT, A, exec, '+command],capture_output=True,text=True,timeout=4)
-                if result.returncode == 0 and result.stdout.strip() == 'ok':
-                    print('Win + Alt + A: enabled for this session')
-                else:
-                    print('Win + Alt + A: Hyprland rejected runtime binding; middle-click works')
-        except (OSError, ValueError, subprocess.SubprocessError):
-            print('Win + Alt + A: could not register; middle-click works')
+    import subprocess
+    subprocess.run([sys.executable,str(destination/'life.py'),'bind-wardrobe',str(destination/'start.sh')],check=False)
     print('Установлено / Installed:', destination)
     print('Настройки сохранены; новые образцы: *.dist / Existing settings kept; new defaults: *.dist')
     print('Запуск / Run: bash ' + shlex.quote(str(destination / 'start.sh')))

@@ -47,6 +47,7 @@ def adapt(source,modern):
     s=s.rstrip();assert s.endswith("}");s=s[:-1]
     s=re.sub(r"^ (?:screen:|anchors \{|exclusionMode:|WlrLayershell\.|mask:).*$","",s,flags=re.M)
     s=s.replace("readonly property bool outputAvailable: Quickshell.screens.length > 0","property bool outputAvailable: true")
+    s=re.sub(r"^ IpcHandler .*\\n","",s,flags=re.M)
     s=isolate_processes(s)
     s=re.sub(r"^ Timer \{.*$","",s,flags=re.M)
     # Item.state exists on the mock root but not on the original PanelWindow.

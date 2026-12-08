@@ -14,7 +14,7 @@ ShellRoot {
  WlrLayershell.layer: WlrLayer.Overlay
  WlrLayershell.keyboardFocus: win.menuOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
  color: "transparent"
- mask: Region { item: hitbox; Region { item: toyHit } Region { item: lifeMenu } Region { item: companionPet } }
+ mask: Region { item: pet; Region { item: toyHit } Region { item: lifeMenu } Region { item: companionPet } }
 
 
  property string reaction: ""
@@ -59,6 +59,9 @@ ShellRoot {
  property bool workPose: false
  readonly property bool workVisible: workPose && workFocused && lifeSettings.work && !lifeSettings.performance && !menuOpen && passiveLife() && workSlot((Date.now()-workEpoch)/1000)
  property bool menuOpen: false
+ IpcHandler { target: "tux"; function wardrobe(): void { win.menuOpen = !win.menuOpen } }
+ Process { id: shortcutRepair; command: ["python3",win.lifePath,"bind-wardrobe",Qt.resolvedUrl("start.sh").toString().replace("file://", "")] }
+ Timer { interval:30000; running:true; repeat:true; onTriggered:if(!shortcutRepair.running)shortcutRepair.running=true }
  property int settingsEpoch: 0
  property int pollEpoch: 0
  property string settingsError: ""
@@ -489,6 +492,7 @@ ShellRoot {
      }
  }
  function stepPhysics(dt){
+ if(petMouse.clickPending && petMouse.pressed && !held)return
  clock+=dt;age+=dt;detachCooldown=Math.max(0,detachCooldown-dt);bite=Math.max(0,bite-dt);escapeLock=Math.max(0,escapeLock-dt)
  if(!ready && height>150){py=floorY;ready=true} if(!ready)return
  lookCooldown=Math.max(0,lookCooldown-dt);huntDrop=Math.max(0,huntDrop-dt);huntJump=Math.max(0,huntJump-dt);var wasEating=eat>0;eat=Math.max(0,eat-dt);if(wasEating&&eat===0)petting();parkourCooldown=Math.max(0,parkourCooldown-dt);curiosity=Math.max(0,curiosity-dt);sulk=Math.max(0,sulk-dt);slide=Math.max(0,slide-dt);if(platformId&&surface()===floorY){platformId="";state("fall")}
@@ -600,8 +604,8 @@ ShellRoot {
  Image {visible:win.batteryLevel>=0&&win.batteryLevel<=15&&!win.batteryCharging&&win.lifeSettings.battery&&win.reaction==="";source:"art/battery.png";width:24;height:24;x:89;y:4;fillMode:Image.PreserveAspectFit}
  Image {visible:win.batteryLevel>=0&&win.batteryCharging&&win.lifeSettings.battery&&win.reaction==="";source:"art/charge.png";width:24;height:24;x:93;y:5;fillMode:Image.PreserveAspectFit}
  Image {visible:win.actualWeather!=="none"&&win.reaction===""&&win.mode==="idle";source:visible?"art/"+(win.actualWeather==="cold"?"snow":win.actualWeather)+".png":"";width:28;height:28;x:88;y:0;fillMode:Image.PreserveAspectFit}
- Item {id:hitbox;x:24;y:20;width:80;height:92
- MouseArea {id:petMouse;objectName:"petMouse";anchors.fill:parent;acceptedButtons:Qt.LeftButton|Qt.RightButton|Qt.MiddleButton
+ Item {id:hitbox;anchors.fill:parent
+ MouseArea {id:petMouse;objectName:"petMouse";anchors.fill:parent;preventStealing:true;cursorShape:win.held?Qt.ClosedHandCursor:Qt.OpenHandCursor;acceptedButtons:Qt.LeftButton|Qt.RightButton|Qt.MiddleButton
  property real lx:0;property real ly:0;property real ox:0;property real oy:0;property real stamp:0;property int samples:0;property real travel:0;property bool clickPending:false
  onPressed:m=>{
      if(m.button===Qt.MiddleButton){win.menuOpen=!win.menuOpen;return}

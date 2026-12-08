@@ -41,5 +41,8 @@ console.log('OK: lost output, smaller display, floor reanchor and active-flight 
 
 assert(qml.includes('mode==="jump"?Math.min(3,Math.floor(age*10))'));
 assert(!/snowStart|spinAngle|FEED ME/.test(qml));
-assert(qml.includes('mask: Region { item: hitbox'));
+assert(qml.includes('mask: Region { item: pet'));
 assert(qml.includes('if(clickPending){clickPending=false;win.petting();return}'));
+
+assert(qml.includes('Item {id:hitbox;anchors.fill:parent'));
+assert(qml.includes('IpcHandler { target: "tux"'));

@@ -228,6 +228,41 @@ def sound(kind):
         except (OSError,subprocess.SubprocessError):
             pass
 
+def bind_wardrobe(start):
+    """Register current session binding on both Hyprlang and Lua providers."""
+    import shlex
+    if not os.environ.get('HYPRLAND_INSTANCE_SIGNATURE') or not shutil.which('hyprctl'):
+        return False
+    command='bash '+shlex.quote(str(Path(start).resolve()))+' --wardrobe'
+    try:
+        def call(*args):
+            return subprocess.run(['hyprctl',*args],capture_output=True,text=True,timeout=4)
+        r=call('-j','binds')
+        if r.returncode:raise ValueError('cannot inspect binds')
+        binds=json.loads(r.stdout)
+        matches=[b for b in binds if b.get('modmask')==72 and (str(b.get('key','')).upper()=='A' or b.get('keycode')==38) and b.get('submap','') in ('','default',None)]
+        if matches:
+            if any(b.get('dispatcher')=='exec' and '--wardrobe' in str(b.get('arg','')) and 'tux-desktop-pet' in str(b.get('arg','')) for b in matches):
+                print('Win + Alt + A: already configured')
+                return True
+            print('Win + Alt + A: existing binding preserved')
+            return False
+        r=call('keyword','bind','SUPER ALT, A, exec, '+command)
+        if r.returncode==0 and r.stdout.strip()=='ok':
+            print('Win + Alt + A: enabled (Hyprlang)')
+            return True
+        # Newer Hyprland uses a Lua configuration provider.
+        expression='hl.bind("SUPER + A + ALT", hl.dsp.exec_cmd('+json.dumps(command,ensure_ascii=False)+'))'
+        expression=expression.replace('SUPER + A + ALT','SUPER + ALT + A')
+        r=call('eval',expression)
+        if r.returncode==0 and r.stdout.strip()=='ok':
+            print('Win + Alt + A: enabled (Lua)')
+            return True
+        print('Win + Alt + A: registration rejected:',r.stdout.strip() or r.stderr.strip())
+    except (OSError,ValueError,TypeError,subprocess.SubprocessError) as exc:
+        print('Win + Alt + A:',exc)
+    return False
+
 def main():
     p=argparse.ArgumentParser()
     sub=p.add_subparsers(dest='action')
@@ -237,8 +272,11 @@ def main():
     profile=sub.add_parser('mood');profile.add_argument('value',type=int)
     snd=sub.add_parser('sound');snd.add_argument('kind',choices=('win','loss','pet'))
     sub.add_parser('wardrobe')
+    bind=sub.add_parser('bind-wardrobe');bind.add_argument('start')
     args=p.parse_args()
-    if args.action=='wardrobe':
+    if args.action=='bind-wardrobe':
+        bind_wardrobe(args.start)
+    elif args.action=='wardrobe':
         atomic_json(RUNTIME/'tux-wardrobe.json',{'id':str(time.time_ns()),'time':time.time()})
     elif args.action=='terminal':
         if load_settings()['terminal']:

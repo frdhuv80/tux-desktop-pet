@@ -2,7 +2,10 @@
 set -euo pipefail
 cd -- "$(dirname -- "$0")"
 action=${1:-play}
-if [[ "$action" == --wardrobe ]]; then exec python3 life.py wardrobe; fi
+if [[ "$action" == --wardrobe ]]; then
+    if command -v qs >/dev/null && qs ipc -p "$PWD/shell.qml" call tux wardrobe >/dev/null 2>&1; then exit 0; fi
+    exec python3 life.py wardrobe
+fi
 case "$action" in
   play|--demo|--check) ;;
   *) echo "Запуск / Usage: bash start.sh [--demo | --check | --wardrobe]" >&2; exit 2 ;;
@@ -31,21 +34,6 @@ case "$action" in
   --check) exec python3 gamewatch.py --check ;;
   --demo) export TUX_DEMO=1 ;;
 esac
-# Re-register on each normal pet startup, including Hyprland autostart.
-if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl >/dev/null; then
-    python3 - "$PWD/start.sh" <<'PY'
-import json, shlex, subprocess, sys
-try:
-    binds=json.loads(subprocess.check_output(['hyprctl','-j','binds'],text=True,timeout=4))
-    matches=[b for b in binds if b.get('modmask')==72 and str(b.get('key','')).upper()=='A' and b.get('submap','') in ('','default')]
-    if not matches:
-        result=subprocess.run(['hyprctl','keyword','bind','SUPER ALT, A, exec, bash '+shlex.quote(sys.argv[1])+' --wardrobe'],capture_output=True,text=True,timeout=4)
-        if result.returncode==0 and result.stdout.strip()=='ok': print('Win + Alt + A: enabled')
-        else: print('Win + Alt + A: registration failed; middle-click works',file=sys.stderr)
-    elif not any(b.get('dispatcher')=='exec' and '--wardrobe' in str(b.get('arg','')) and 'tux-desktop-pet' in str(b.get('arg','')) for b in matches):
-        print('Win + Alt + A: occupied; existing binding preserved',file=sys.stderr)
-except (OSError,ValueError,subprocess.SubprocessError):
-    pass
-PY
-fi
+# Support the active Hyprland provider; the shell also repairs bindings after reload.
+python3 life.py bind-wardrobe "$PWD/start.sh"
 exec qs -n -p "$PWD/shell.qml"
