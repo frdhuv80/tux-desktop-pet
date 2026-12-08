@@ -5,4 +5,4 @@
 - Work animation: make_work.py derives frames from the existing pet sprite and draws a laptop. Its underlying sprite has the same provenance limitation.
 - AI-generated promotional mockups are not application assets and should not be represented as live screenshots.
 
-- motion_art.py derives clothing composites and dance frames from the existing original frames and fitted Fluent PNGs. The original sprite provenance limitation still applies.
+- motion_art.py derives transparent clothing layers and dance frames from the existing original frames and fitted Fluent PNGs. The original sprite provenance limitation still applies.

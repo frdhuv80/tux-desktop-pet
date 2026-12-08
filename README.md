@@ -253,7 +253,7 @@ Middle-click the pet or add this line to your Hyprland configuration (adjust the
 bind = SUPER ALT, A, exec, bash ~/.local/share/tux-desktop-pet/start.sh --wardrobe
 ```
 For the Arch package: `bind = SUPER ALT, A, exec, tux-desktop-pet --wardrobe`.
-Select from seven accessories or None, toggle a companion and monitor following, and change behaviour. Clothing is baked into idle, walk, run, jump, fall, fly, carrying, chewing, stretching, work and dance frames, and follows the same sprite transformations when mirrored. Deep sleep, climbing, tumbling/sliding and large win/loss sheets use the original undressed sprites until individually fitted.
+Select from seven accessories or None, toggle a companion and monitor following, and change behaviour. Clothing uses synchronized transparent layers fitted individually to idle, walk, run, jump, fall, fly, carrying, chewing, stretching, work and dance frames. Each layer follows the same mirroring and transforms as the pet. Deep sleep, climbing, tumbling/sliding and large win/loss sheets use the original undressed sprites until individually fitted.
 
 Weather remains offline by default. To explicitly enable automatic weather, supply your own coordinates to `python3 life.py set weather_lat LATITUDE` and `python3 life.py set weather_lon LONGITUDE`, then `python3 life.py set weather auto`. Only those coordinates go to Open-Meteo, with results cached for 30 minutes. There is no automatic location lookup. Select None to stop requests.
 
@@ -261,7 +261,7 @@ Weather remains offline by default. To explicitly enable automatic weather, supp
 With a recognized terminal or code editor focused, Tux types on his own laptop for up to 30 seconds in each three-minute cycle. This is a 36-frame loop with alternating flippers, based on the original sprite. The focus check uses application class only; it does not record keystrokes, commands or titles. Game reactions, toys and dragging take priority. Disable Work together in Behaviour or enable Performance mode to turn it off. Focus is a proxy for working, not a measurement of actual keyboard use.
 
 ### Security, privacy and first launch
-See [security policy](SECURITY.md), [privacy notice](PRIVACY.md) and [artwork provenance](ASSET_CREDITS.md). On first opening the wardrobe a three-step guide appears; Skip or Get started dismisses it permanently. Reopen it using Quick guide. Only one accessory can be equipped at a time. Select another to replace it, or None to remove it. Behaviour includes a switch for automatic OCR.
+See [security policy](SECURITY.md), [privacy notice](PRIVACY.md) and [artwork provenance](ASSET_CREDITS.md). On first opening the wardrobe a three-step guide appears; Skip or Get started dismisses it permanently. Reopen it using Quick guide. Mix one item per slot: headwear (hat, cap, crown), face (glasses), neck (scarf, bow tie), and audio (headphones). A new item replaces only its own slot; click an equipped item again to remove it. Clear outfit removes all four slots. Older single-item settings migrate automatically. Behaviour includes a switch for automatic OCR.
 For preview builds with an attestation, verify the ZIP with:
 ```sh
 gh attestation verify tux-desktop-pet.zip --repo trinadcatyi/tux-desktop-pet

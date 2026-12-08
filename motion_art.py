@@ -1,4 +1,4 @@
-"""Bake fitted clothing into moving frames; preserve original assets."""
+"""Generate fitted transparent clothing layers for each moving frame; preserve original assets."""
 from pathlib import Path
 from PIL import Image
 import math, re
@@ -74,10 +74,10 @@ def render(root=ROOT):
         if not a:a={'front':(59.6,47.8),'side':(81,46),'run':(86,49),'jump':(55,50),'fly':(103,61)}[kind]
         for k,layer in layers.items():fitted(base,layer,k,kind,a).save(art/f'layer-{k}-{p.stem}.png',optimize=True)
     base=Image.open(frames/'idle0.png').convert('RGBA')
-    outfits={k:Image.open(art/f'dress-{k}-idle0.png').convert('RGBA') for k in KEYS}
+    outfits={k:Image.open(art/f'layer-{k}-idle0.png').convert('RGBA') for k in KEYS}
     for n in range(N):
         name=f'dance-{n:02}'
         dance(base,n).save(art/f'{name}.png',optimize=True)
-        for k,im in outfits.items():dance(im,n).save(art/f'dress-{k}-{name}.png',optimize=True)
+        for k,im in outfits.items():dance(im,n).save(art/f'layer-{k}-{name}.png',optimize=True)
 
 if __name__=='__main__':render()
