@@ -52,10 +52,10 @@ def dance(im,n):
     t=2*math.pi*n/N
     mesh=[];step=8
     def sample(x,y):
-        head=max(0,min(1,(110-y)/65));sway=3.2*math.sin(2*t)*head
+        head=max(0,min(1,(110-y)/65));sway=(3.2*math.sin(2*t)+.8*math.sin(t))*head
         flipper=math.exp(-((y-72)/18)**2)*math.exp(-((abs(x-64)-24)/12)**2)
-        wing=(1 if x>64 else -1)*flipper*3.8*math.sin(4*t)
-        tap=max(0,min(1,(y-78)/25))*max(0,math.cos(2*t)*(1 if x<64 else -1))*3.2
+        wing=(1 if x>64 else -1)*flipper*(3.8*math.sin(4*t)+.8*math.cos(t))
+        tap=max(0,min(1,(y-78)/25))*max(0,math.cos(2*t)*(1 if x<64 else -1))*(3.2+.6*math.sin(t))
         return (x-sway-wing,y+tap)
     for y in range(0,128,step):
         for x in range(0,128,step):
