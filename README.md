@@ -267,3 +267,6 @@ For preview builds with an attestation, verify the ZIP with:
 gh attestation verify tux-desktop-pet.zip --repo trinadcatyi/tux-desktop-pet
 ```
 Use the GitHub Releases page for update checks. No background updater is included. For real-session CPU and memory measurements, run `python3 tools/benchmark.py PID --seconds 30` from the source checkout, replacing PID with the pet's Quickshell process ID. Repeat with OCR enabled/disabled, idle and during a game. Results are environment-dependent; no live benchmark is claimed.
+
+### Control panel
+The native Qt Quick panel has a fitting room with live idle, walking, dance and work previews; slot-based inventory; grouped behaviour and privacy switches; display controls; and Graphite, Paper and OLED themes. The guided setup is available from the help button. Theme and outfit are saved locally. The panel is loaded only while open. CI renders the real panel offscreen using Qt and a mock shell controller; this is not a live Wayland integration test.

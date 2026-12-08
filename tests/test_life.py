@@ -108,3 +108,15 @@ with tempfile.TemporaryDirectory() as d:
         assert life.load_settings()['outfit']=={}
         assert not life.load_settings()['music']
 print('OK: old settings migration, simultaneous accessories, conflicts, invalid values, atomic patch')
+
+with tempfile.TemporaryDirectory() as d:
+    with patch.object(life,'CONFIG',Path(d)):
+        assert life.load_settings()['ui_theme']=='dark'
+        for theme in ('light','oled','dark'):
+            life.update_settings({'ui_theme':theme})
+            assert life.load_settings()['ui_theme']==theme
+        try:life.update_settings({'ui_theme':'invalid'})
+        except ValueError:pass
+        else:raise AssertionError('invalid theme accepted')
+        assert life.load_settings()['ui_theme']=='dark'
+print('OK: persistent themes and invalid theme rejection')

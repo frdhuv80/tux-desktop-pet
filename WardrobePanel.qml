@@ -58,6 +58,8 @@ Rectangle {
     border.width: 1
     border.color: line
     clip: true
+    focus: visible
+    Keys.onEscapePressed: { if(panel.showGuide && panel.manualGuide)panel.manualGuide=false;else panel.controller.menuOpen=false }
 
     function itemName(key) {
         var item=items.find(x=>x.key===key)
@@ -249,8 +251,9 @@ Rectangle {
         Rectangle{Layout.fillWidth:true;height:1;color:panel.line}
         Flickable {
             id:scroll
+            objectName:"contentScroll"
             Layout.fillWidth:true;Layout.fillHeight:true
-            clip:true;contentWidth:width;contentHeight:body.implicitHeight+32
+            clip:true;contentWidth:width;contentHeight:(panel.page==="Wardrobe"?body.implicitHeight:otherBody.implicitHeight)+32
             boundsBehavior:Flickable.StopAtBounds
             onHeightChanged:contentY=Math.min(contentY,Math.max(0,contentHeight-height))
             C.ScrollBar.vertical:C.ScrollBar{policy:C.ScrollBar.AsNeeded}
@@ -273,7 +276,7 @@ Rectangle {
                         Layout.fillWidth:true;Layout.preferredWidth:panel.compact?body.width:body.width*.43;spacing:8
                         Rectangle {
                             id:stage
-                            Layout.fillWidth:true;Layout.preferredHeight:panel.compact?212:282
+                            Layout.fillWidth:true;Layout.preferredHeight:panel.compact?202:282
                             color:panel.well;radius:8;clip:true
                             Rectangle{width:parent.width*.62;height:1;anchors.horizontalCenter:parent.horizontalCenter;y:parent.height-32;color:panel.line}
                             Preview{
@@ -366,11 +369,12 @@ Rectangle {
                     Repeater{
                         model:panel.groups
                         ColumnLayout{
+                            id:groupSection
                             required property var modelData
                             Layout.fillWidth:true;spacing:2
                             Label{text:modelData.title;color:panel.muted;font.pixelSize:12;font.weight:Font.DemiBold;Layout.bottomMargin:4}
                             Repeater{
-                                model:parent.modelData.rows
+                                model:groupSection.modelData.rows
                                 ToggleRow{required property var modelData;entry:modelData;objectName:"setting-"+modelData.key;Layout.fillWidth:true}
                             }
                         }
@@ -379,7 +383,7 @@ Rectangle {
                     Label{text:"Auto uses only coordinates you explicitly configure. No location lookup.";color:panel.muted;wrapMode:Text.Wrap;Layout.fillWidth:true;font.pixelSize:12}
                     Flow{
                         Layout.fillWidth:true;spacing:5
-                        Repeater{model:["none","rain","cold","sun","auto"];Button{required property string modelData;text:modelData==="none"?"Off":modelData.charAt(0).toUpperCase()+modelData.slice(1);selected:panel.prefs.weather===modelData;onClicked:panel.setting("weather",modelData)}}
+                        Repeater{model:["none","rain","cold","sun","auto"];Button{required property string modelData;text:modelData==="none"?"Off":modelData.charAt(0).toUpperCase()+modelData.slice(1);selected:panel.prefs.weather===modelData;objectName:"weather-"+modelData;onClicked:panel.setting("weather",modelData)}}
                     }
                 }
                 ColumnLayout{
@@ -426,14 +430,14 @@ Rectangle {
                 }
             }
             // A single viewport; hidden sections never contribute their height.
-            Binding{target:scroll;property:"contentHeight";value:(panel.page==="Wardrobe"?body.implicitHeight:otherBody.implicitHeight)+32;when:!panel.showGuide;restoreMode:Binding.RestoreBinding}
+
         }
         Rectangle{Layout.fillWidth:true;height:1;color:panel.line}
         RowLayout{
             Layout.fillWidth:true;Layout.preferredHeight:34;Layout.leftMargin:16;Layout.rightMargin:14;spacing:7
             Rectangle{width:6;height:6;radius:3;color:controller.settingsError!==""?"#d65d49":panel.accent}
             Label{Layout.fillWidth:true;text:controller.settingsError!==""?controller.settingsError:!controller.profileLoaded?"Loading preferences…":controller.saving?"Saving…":"Saved locally";color:panel.muted;font.pixelSize:11;elide:Text.ElideRight}
-            Label{text:"No cloud account";color:panel.muted;font.pixelSize:10;visible:panel.width>370}
+            Label{text:"Local settings";color:panel.muted;font.pixelSize:10;visible:panel.width>370}
         }
     }
     onPageChanged:scroll.contentY=0

@@ -9,6 +9,7 @@ ShellRoot {
  anchors { top: true; bottom: true; left: true; right: true }
  exclusionMode: ExclusionMode.Ignore
  WlrLayershell.layer: WlrLayer.Overlay
+ WlrLayershell.keyboardFocus: win.menuOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
  color: "transparent"
  mask: Region { item: pet; Region { item: toyHit } Region { item: lifeMenu } Region { item: companionPet } }
 
@@ -68,7 +69,6 @@ ShellRoot {
  property string settingsError: ""
  property var pendingSettings: ({})
  readonly property bool saving:lifeSet.running || Object.keys(pendingSettings).length>0
- onMenuOpenChanged: if(menuOpen)lifeMenu.reset()
  property string wardrobeEvent: ""
  property string actualWeather: "none"
  property string monitorName: ""
@@ -589,9 +589,11 @@ ShellRoot {
  onCanceled:{win.toyHeld=false;win.pickupDelay=.35;win.toyVx=0;win.toyVy=0}
  }}
  // Wardrobe: live controls, not a promotional mockup.
- WardrobePanel {
+ Loader {
      id:lifeMenu
-     controller:win
+     active:win.menuOpen
+     focus:win.menuOpen
+     sourceComponent:WardrobePanel {controller:win}
      visible:win.menuOpen
      width:visible?Math.max(0,Math.min(900,win.width-16)):0
      height:visible?Math.max(0,Math.min(620,win.height-16)):0
