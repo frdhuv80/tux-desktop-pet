@@ -20,6 +20,7 @@ jobs:
           python3 -B tests/test_gamewatch.py
           node tests/test_reaction.js
           python3 -B tests/test_life.py
+          python3 -B tests/test_art.py
           node tests/test_life.js
           for file in start.sh install.sh packaging/tux-desktop-pet PKGBUILD; do bash -n "$file" || exit; done
       - name: Build verified ZIP
@@ -43,6 +44,7 @@ jobs:
           PY
           root="$RUNNER_TEMP/build/tux-desktop-pet"
           cp install.sh start.sh shell.qml shell.nix gamewatch.py toy.py life.py outcomes.txt games.json README.md README.ru.md frames.sha256 LICENSE "$root/"
+          cp -r art "$root/art"
           bash "$root/install.sh" "$RUNNER_TEMP/test-install"
           printf '\ncustom local test phrase\n' >> "$RUNNER_TEMP/test-install/outcomes.txt"
           bash "$root/install.sh" "$RUNNER_TEMP/test-install"
