@@ -1,6 +1,5 @@
 """Local screen-result watcher. Output is one JSON event per transition."""
 import argparse
-import concurrent.futures
 import json
 import math
 import os
@@ -16,16 +15,29 @@ ROOT = Path(__file__).resolve().parent
 CONFIG = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'tux-desktop-pet'
 
 def load_config(root=ROOT, config=CONFIG):
-    merged = {}
+    merged = {'languages': ['eng', 'rus']}
     for path in (root / 'games.json.dist', root / 'games.json', config / 'games.json'):
         if not path.is_file():
             continue
-        data = json.loads(path.read_text(encoding='utf-8'))
-        if not isinstance(data, dict):
-            raise ValueError(f'{path}: expected a JSON object')
+        try:
+            data = json.loads(path.read_text(encoding='utf-8'))
+            if not isinstance(data, dict):
+                raise ValueError('expected a JSON object')
+        except (OSError, ValueError) as exc:
+            print(f'TUX OCR: ignoring {path}: {exc}', file=sys.stderr)
+            continue
         for key, value in data.items():
-            if key == 'game_regions' and isinstance(value, dict):
-                merged[key] = {**merged.get(key, {}), **value}
+            if key == 'languages':
+                if isinstance(value, list) and value and all(isinstance(v, str) and re.fullmatch(r'[a-zA-Z0-9_]+', v) for v in value):
+                    merged[key] = list(dict.fromkeys(value))
+                else:
+                    print(f'TUX OCR: invalid languages in {path}; keeping defaults', file=sys.stderr)
+            elif key == 'game_regions':
+                if isinstance(value, dict):
+                    merged[key] = {**merged.get(key, {}), **{k.strip().casefold(): v for k, v in value.items()}}
+            elif key == 'game_window_classes':
+                if isinstance(value, (list, dict)):
+                    merged[key] = value
             else:
                 merged[key] = value
     return merged
@@ -53,7 +65,12 @@ def load_results():
         if not path.is_file():
             continue
         kind = None
-        for row in path.read_text(encoding='utf-8').splitlines():
+        try:
+            rows = path.read_text(encoding='utf-8').splitlines()
+        except (OSError, UnicodeError) as exc:
+            print(f'TUX OCR: ignoring {path}: {exc}', file=sys.stderr)
+            continue
+        for row in rows:
             row = row.strip()
             if row in ('[win]', '[loss]'):
                 kind = row[1:-1]
@@ -95,12 +112,13 @@ for phrase, category in RESULTS.items():
 def near_headline(line):
     if not 7 <= len(line) <= 44:
         return ''
+    kinds = set()
     for signature in deletions(line) | {line}:
         for kind, phrase in FUZZY.get(signature, ()):
             # A shared deletion may also mean a shifted letter, not a substitution.
             if (len(line) != len(phrase) and signature in (line, phrase)) or (len(line) == len(phrase) and sum(a != b for a, b in zip(line, phrase)) <= 1):
-                return kind
-    return ''
+                kinds.add(kind)
+    return next(iter(kinds)) if len(kinds) == 1 else ''
 
 
 SPACED = {p.replace(' ', ''): kind for p, kind in RESULTS.items()}
@@ -245,7 +263,7 @@ def region_geometry(x, y, w, h, region=None):
     # Hyprland and grim use logical coordinates, including negative monitor offsets.
     # Bad user regions never stop the watcher: fall back to the whole game window.
     valid = (isinstance(region, (list, tuple)) and len(region) == 4
-             and all(type(v) in (int, float) and math.isfinite(v) and 0 <= v <= 1
+             and all(type(v) in (int, float) and 0 <= v <= 1 and math.isfinite(v)
                      for v in region))
     if valid:
         rx, ry, rw, rh = region
@@ -264,8 +282,12 @@ def active_game():
         return None
     if active.get('mapped') is False or active.get('hidden') is True:
         return None
-    x, y = active.get('at', (0, 0))
-    w, h = active.get('size', (0, 0))
+    at, size = active.get('at'), active.get('size')
+    if not all(isinstance(pair, (list, tuple)) and len(pair) == 2
+               and all(type(v) is int for v in pair) for pair in (at, size)):
+        return None
+    x, y = at
+    w, h = size
     if w <= 0 or h <= 0:
         return None
     return active['address'], region_geometry(x, y, w, h, game_crop(active))
@@ -326,28 +348,38 @@ def emit(kind):
     print(json.dumps({'kind': kind}), flush=True)
 
 
+class ReaderCache:
+    """Keep edge state across short focus changes, bounded by time and count."""
+    def __init__(self, groups, ttl=120, limit=32):
+        self.groups, self.ttl, self.limit = groups, ttl, limit
+        self.entries = {}
+
+    def get(self, address, now):
+        for key, (stamp, _) in list(self.entries.items()):
+            if now - stamp > self.ttl:
+                del self.entries[key]
+        if address in self.entries:
+            _, reader = self.entries.pop(address)
+        else:
+            reader = MonitorReader(self.groups)
+        self.entries[address] = (now, reader)
+        while len(self.entries) > self.limit:
+            del self.entries[next(iter(self.entries))]
+        return reader
+
+
 def watch(langs):
-    current = None
-    reader = None
+    cache = ReaderCache(langs)
     while True:
         try:
             focused = active_game()
-            if not focused:
-                current = None
-                reader = None
-            else:
+            if focused:
                 address, region = focused
-                if current != address:
-                    reader = MonitorReader(langs)
-                    current = address
+                reader = cache.get(address, time.monotonic())
                 event = reader.scan({'game_region': region})
-                # Never emit stale OCR when the player has switched apps.
-                if active_game() == focused:
-                    if reader.edge.update(event):
-                        emit(event)
-                else:
-                    current = None
-                    reader = None
+                # Never emit stale OCR when the player has switched apps or moved the window.
+                if active_game() == focused and reader.edge.update(event):
+                    emit(event)
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             warn('active game', exc)
         time.sleep(0.85)
