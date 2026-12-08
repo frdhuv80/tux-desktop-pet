@@ -31,6 +31,8 @@ try:
         stage = Path(temporary)
         for name in files:
             shutil.copyfile(source / name, stage / name)
+        art = stage / 'art'
+        shutil.copytree(source / 'art', art)
         frames = stage / 'frames'
         frames.mkdir()
         if (source / 'frames').is_dir():
@@ -60,7 +62,8 @@ try:
                 raise ValueError('Повреждён кадр / Damaged frame: ' + name)
         destination.mkdir(parents=True, exist_ok=True)
         (destination / 'frames').mkdir(exist_ok=True)
-        for item in [*(stage / name for name in files), *frames.iterdir()]:
+        (destination / 'art').mkdir(exist_ok=True)
+        for item in [*(stage / name for name in files), *frames.iterdir(), *art.iterdir()]:
             relative = item.relative_to(stage)
             target = destination / relative
             if item.name in configs and target.exists():
