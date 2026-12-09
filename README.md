@@ -66,8 +66,7 @@ The complete source checkout must include the generated atlases and frames. Lega
 |---|---|
 | Left click / right click Tux | Pet Tux |
 | Left drag and release Tux | Move or throw him |
-| Middle click | Open wardrobe and settings |
-| Super + Alt + A | Toggle wardrobe |
+| Super + Alt + A | Wardrobe & Settings |
 | Super + Alt + B | Spawn ball at cursor |
 | Super + Alt + F | Spawn fish at cursor |
 | Left drag and release toy | Throw the toy |
@@ -98,7 +97,7 @@ Use only one autostart entry. Reload your Hyprland configuration after editing b
 
 ## Wardrobe & settings
 
-Open **Tux Studio** with a middle click on Tux or `Super + Alt + A`. Four tabs keep the wardrobe and preferences in one place.
+Open **Tux Studio** with `Super + Alt + A`. Four tabs keep the wardrobe and preferences in one place.
 
 ### Wardrobe
 
