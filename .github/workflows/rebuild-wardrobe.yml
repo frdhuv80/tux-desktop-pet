@@ -3,6 +3,9 @@ on:
   push:
     branches: ['fix/wardrobe-and-regrab']
     paths: ['wardrobe_art.py', 'anatomy.py', '.github/workflows/rebuild-wardrobe.yml']
+concurrency:
+  group: wardrobe-regeneration-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -23,7 +26,7 @@ jobs:
           node tests/test_wardrobe.js
           python tests/test_attachment_registration.py
           python wardrobe_audit.py --output "$RUNNER_TEMP/wardrobe-audit"
-          sha256sum -c frames.sha256
+          (cd frames && sha256sum -c ../frames.sha256 > /dev/null)
           (cd art && sha256sum -c ../wardrobe.sha256 > /dev/null)
           python - <<'PY'
           import json, pathlib
