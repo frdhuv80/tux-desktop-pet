@@ -21,7 +21,7 @@ BASE="https://github.com/"+REPO
 SHA="ff633f5a4873176f53de7f400a9350030527105459ba2d4b479dca286b797a7c"
 def gh(path):
     return json.loads(subprocess.check_output(["gh","api",path],text=True))
-releases={tag:gh("repos/"+REPO+"/releases/tags/"+tag) for tag in ("v1.3","v1.3.1")}
+releases={tag:gh("repos/"+REPO+"/releases/tags/"+tag) for tag in ("v1.3","v1.3.1","v1.3.2")}
 assets={tag:{a["name"]:a for a in r["assets"]} for tag,r in releases.items()}
 assert assets["v1.3.1"]["tux-desktop-pet-v1.3.1.zip"]["digest"]=="sha256:"+SHA
 assert gh("repos/"+REPO+"/releases/latest")["tag_name"] in ("v1.3.1","v1.3.2")
