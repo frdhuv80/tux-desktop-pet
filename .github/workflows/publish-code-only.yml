@@ -1,0 +1,81 @@
+name: Publish verified code-only v1.3.1
+on:
+  push:
+    branches: ['release/v1.3.1-code-only']
+permissions:
+  contents: read
+concurrency:
+  group: publish-v1.3.1-code-only
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build explicit text-only package
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile
+          names = ['README.md','README.ru.md','CHANGELOG.md','RELEASE_NOTES.md','ASSET_CREDITS.md','LICENSE','update.sh'] + ['payload/'+x for x in ['shell.qml','WardrobePanel.qml','life.py','toy.py','start.sh']]
+          with zipfile.ZipFile('dist/tux-desktop-pet-v1.3.1-patch.zip','w',zipfile.ZIP_DEFLATED) as z:
+              for name in names:
+                  data=Path(name).read_bytes()
+                  data.decode('utf-8')
+                  z.writestr(name,data)
+          with zipfile.ZipFile('dist/tux-desktop-pet-v1.3.1-patch.zip') as z:
+              assert z.testzip() is None and sorted(z.namelist())==sorted(names)
+          PY
+          (cd dist && sha256sum tux-desktop-pet-v1.3.1-patch.zip > SHA256SUMS.txt)
+          cp RELEASE_NOTES.md dist/
+      - name: Test local upgrade from v1.3 and preserved settings and graphics
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/cfg" XDG_RUNTIME_DIR="$RUNNER_TEMP/runtime"
+          mkdir -p "$XDG_CONFIG_HOME" "$XDG_RUNTIME_DIR" "$RUNNER_TEMP/base"
+          gh release download v1.3 --repo "$GITHUB_REPOSITORY" --pattern tux-desktop-pet-v1.3.zip --dir "$RUNNER_TEMP/base"
+          base="$RUNNER_TEMP/base/tux-desktop-pet-v1.3.zip"
+          echo "d336b39735e72bbc8ec4e41f5828fb075cb1c4dcde1d477e6a65f83c44db5ee9  $base" | sha256sum -c -
+          unzip -q "$base" -d "$RUNNER_TEMP/base"
+          dest="$RUNNER_TEMP/Tux install"
+          bash "$RUNNER_TEMP/base/tux-desktop-pet/install.sh" "$dest"
+          python3 "$dest/life.py" patch '{"outfit":{"head":"crown"},"ui_theme":"oled"}'
+          printf '\nCUSTOM PATCH CHECK\n' >> "$dest/outcomes.txt"
+          (cd "$dest" && find frames art -type f -print0 | sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/before.sha"
+          unzip -q dist/tux-desktop-pet-v1.3.1-patch.zip -d "$RUNNER_TEMP/patch"
+          bash "$RUNNER_TEMP/patch/update.sh" "$base" "$dest"
+          bash "$dest/start.sh" --version | grep -F '1.3.1'
+          grep -F 'CUSTOM PATCH CHECK' "$dest/outcomes.txt"
+          python3 "$dest/life.py" | python3 -c 'import json,sys;s=json.load(sys.stdin)["settings"];assert s["outfit"]=={"head":"crown"} and s["ui_theme"]=="oled"'
+          (cd "$dest" && sha256sum -c "$RUNNER_TEMP/before.sha" >/dev/null)
+          echo 'PASS v1.3 -> packaged patch, retained settings, custom phrases and all existing graphics'
+      - uses: actions/upload-artifact@v6
+        with:
+          name: verified-patch
+          path: dist/
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: verified-patch
+          path: dist
+      - name: Publish stable patch only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          gh release create v1.3.1 dist/tux-desktop-pet-v1.3.1-patch.zip dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Tux Desktop Pet v1.3.1 — Bug Fix & Stability Update' --notes-file dist/RELEASE_NOTES.md --latest
+          mkdir verify
+          gh release download v1.3.1 --repo "$GITHUB_REPOSITORY" --pattern '*.zip' --pattern SHA256SUMS.txt --dir verify
+          (cd verify && sha256sum -c SHA256SUMS.txt)
