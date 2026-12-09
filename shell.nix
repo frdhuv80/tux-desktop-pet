@@ -6,6 +6,6 @@ let
     ln -s ${pkgs.tesseract.languages.rus} "$out/rus.traineddata"
   '';
 in pkgs.mkShell {
-  packages = [ pkgs.python3 pkgs.grim pkgs.tesseract pkgs.quickshell ];
+  packages = [ pkgs.python3 pkgs.grim pkgs.tesseract pkgs.quickshell pkgs.playerctl ];
   TUX_TESSDATA_DIR = dictionaries;
 }

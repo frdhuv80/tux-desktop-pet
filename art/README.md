@@ -1,0 +1,1 @@
+Original 3D PNG illustrations from Microsoft Fluent Emoji (MIT). Copyright Microsoft Corporation. Source: https://github.com/microsoft/fluentui-emoji/tree/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets . Local filenames are shortened; bowtie.png is the upstream Ribbon illustration. No generated imagery.

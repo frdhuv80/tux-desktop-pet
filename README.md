@@ -1,208 +1,169 @@
-# Tux Desktop Pet 1.2.1
+<p align="center"><img src="docs/media/tux.png" alt="Tux" width="112"></p>
 
-[Русский](https://github.com/trinadcatyi/tux-desktop-pet/blob/main/README.ru.md)
+# Tux Desktop Pet · v1.3
 
-![Tux sitting](https://raw.githubusercontent.com/trinadcatyi/tux-desktop-pet/main/tux-sitting.png)
+**Massive Update** — a little Linux penguin with a wardrobe, playful physics and a personality of its own.
 
-**Meet Tux — an interactive desktop pet for Hyprland with its own personality.**
+[English](README.md) · [Русский](README.ru.md) · [Releases](https://github.com/trinadcatyi/tux-desktop-pet/releases) · [Issues](https://github.com/trinadcatyi/tux-desktop-pet/issues)
 
-**[Download ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2.1/tux-desktop-pet.zip)**
+![GitHub release](https://img.shields.io/github/v/release/trinadcatyi/tux-desktop-pet) ![License](https://img.shields.io/github/license/trinadcatyi/tux-desktop-pet) ![Platform](https://img.shields.io/badge/platform-Hyprland%20%2F%20Wayland-1698a5)
 
-## Features
+[Download v1.3](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3) · [Changelog](CHANGELOG.md)
 
-- **A lively desktop companion.** Tux walks, runs, jumps between windows, climbs walls and falls asleep.
-- **Play together.** Throw a ball for him to fetch, or give him a fish to catch and eat.
-- **Game reactions.** He celebrates your victories and falls over laughing when you lose or die in a game.
-- **Over 2,000 recognition phrases.** Supports customizable, multilingual game messages.
-- **Local recognition.** Game text is processed on your computer, and automatic reactions are limited to supported active game windows.
-- **Laser eyes.** Tux has a fiery side, too.
+![Animation sampler from the packaged sprites](docs/media/demo.gif)
 
-After setting up the shortcuts, press **Win + Alt + B** to summon a ball or **Win + Alt + F** for a fish.
+*Offline animation sampler from the actual packaged sprites and accessory atlases; not a recording of the live desktop.*
 
-## Quick start
+## Meet Tux
 
-Running Tux in Hyprland requires Bash, Python 3, Quickshell (`qs`), `hyprctl`, `grim`, and Tesseract with the language packs you need (`eng` and `rus` for English and Russian). The clone route needs Git and an internet connection. The ZIP installation below uses Python 3; no separate unzip utility is required. On NixOS, the launcher can load dependencies through `nix-shell` when needed.
+- Walks, runs, climbs and jumps on your desktop; sleeps, tumbles, laughs and shoots lasers.
+- Fetches a ball, catches a fish, responds to the cursor and petting. Reacts to supported game result banners with local OCR.
+- Types on a laptop with Work Together and dances while music is playing. Optional battery, terminal, weather and companion reactions.
+- Black Liquid Glass, OLED and Paper themes, with three effect levels, five accent colours and a searchable wardrobe.
+- 40 accessories in four independent slots (18 head, 8 face, 9 neck, 5 audio), with up to 12 saved outfits and animation previews.
 
-### Option 1 — Install from GitHub
+![All 40 items rendered on the packaged Tux sprite](docs/media/wardrobe.png)
+
+The media previews above are included in the source/download package; the installed runtime does not copy them.
+
+## Requirements
+
+A Hyprland Wayland session; Bash, Python 3, Quickshell (`qs` or `quickshell`), `hyprctl`, `grim`, and Tesseract with English/Russian dictionaries for the default OCR configuration. Optional: `playerctl` for music, `canberra-gtk-play` for sound, Git for source checkout. Qt/QML modules are supplied by the Quickshell installation; the panel uses Qt Quick and Qt Quick Controls. Other compositors are not supported by the current implementation.
+
+**Arch Linux:** install the required tools from your configured repositories. Package availability varies; see the [Arch package search](https://archlinux.org/packages/) for Quickshell and Tesseract. The project itself is not published on AUR. Typical package names: `python`, `quickshell`, `grim`, `tesseract`, `tesseract-data-eng`, `tesseract-data-rus`, `playerctl`. Package installation was not exercised in the release environment.
+
+**NixOS:** the included `shell.nix` provides Python, Quickshell, grim, Tesseract dictionaries and playerctl through `nix-shell` when the launcher detects missing dependencies. Run within Hyprland. The Nix environment has not been tested in this release preparation environment.
+
+## Install and run
+
+Download `tux-desktop-pet-v1.3.zip` and `SHA256SUMS.txt` from the release assets. In the download directory:
+
+```bash
+sha256sum -c SHA256SUMS.txt
+python3 -m zipfile -e tux-desktop-pet-v1.3.zip tux-extracted
+cd tux-extracted/tux-desktop-pet
+bash install.sh
+bash ~/.local/share/tux-desktop-pet/start.sh --version
+bash ~/.local/share/tux-desktop-pet/start.sh
+```
+
+The full package installs offline to `~/.local/share/tux-desktop-pet/` without sudo. To use a different directory, pass it to `install.sh`; adjust all launcher paths accordingly. The installer validates both sprite and wardrobe manifests before writing.
+
+**Source installation:**
 
 ```bash
 git clone https://github.com/trinadcatyi/tux-desktop-pet.git
 cd tux-desktop-pet
+git checkout v1.3
 bash install.sh
 ```
 
-### Option 2 — Install from the downloaded ZIP
+The complete source checkout must include the generated atlases and frames. Legacy partial source trees are not equivalent to this package.
 
-Open a terminal in the folder where you saved `tux-desktop-pet.zip` (often `~/Downloads`).
+## Controls
 
-```bash
-bash -c 'set -e; archive="$PWD/tux-desktop-pet.zip"; work="$(mktemp -d)"; cd "$work"; python3 -m zipfile -e "$archive" .; bash tux-desktop-pet/install.sh'
-```
+| Input | Action |
+|---|---|
+| Left click / right click Tux | Pet Tux |
+| Left drag and release Tux | Move or throw him |
+| Middle click | Open wardrobe and settings |
+| Super + Alt + A | Toggle wardrobe |
+| Super + Alt + B | Spawn ball at cursor |
+| Super + Alt + F | Spawn fish at cursor |
+| Left drag and release toy | Throw the toy |
 
-The installer copies the app and every sprite frame to `~/.local/share/tux-desktop-pet/`. When installing from a clone, the installer downloads the published v1.2 ZIP from GitHub Releases and verifies it before extracting the frames. The extracted ZIP can be installed offline. No `sudo` needed. Install dependencies separately; the installer does not modify Hyprland configuration.
+Delete-to-remove-ball is not implemented in this build. The launcher attempts to register A/B/F in the current session without replacing unrelated bindings. For persistent configuration, add one matching format only (remove any duplicate or outdated Tux entries first).
 
-### Launch Tux
-
-Run from any directory inside your Hyprland session:
-
-```bash
-bash ~/.local/share/tux-desktop-pet/start.sh
-```
-
-<details>
-<summary>Optional: verify the ZIP (SHA-256)</summary>
-
-Download [SHA256SUMS.txt](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2.1/SHA256SUMS.txt) and `tux-desktop-pet.zip` into the same folder. Open a terminal in that folder and run:
-
-```bash
-sha256sum -c SHA256SUMS.txt
-```
-
-If you see `tux-desktop-pet.zip: OK`, the archive matches the published checksum. If verification fails, download the ZIP again from GitHub Releases. This check is optional; the checksum file is not required for installation.
-
-</details>
-
-## Mouse controls
-
-| Action | Control |
-| --- | --- |
-| Pick up or move Tux | Left-click and drag |
-| Pet Tux | Right-click on him |
-| Throw a toy | Left-click, drag and release the toy |
-
-## Keyboard shortcuts
-
-Choose the block matching your Hyprland configuration format. If the shortcuts already point to an older version, update the paths in those bindings. Save and run `hyprctl reload`.
-
-**Hyprland Lua**
-
-```lua
-hl.bind("SUPER + ALT + B", hl.dsp.exec_cmd("python3 ~/.local/share/tux-desktop-pet/toy.py ball"))
-hl.bind("SUPER + ALT + F", hl.dsp.exec_cmd("python3 ~/.local/share/tux-desktop-pet/toy.py fish"))
-```
-
-**hyprland.conf**
+Hyprlang (`hyprland.conf`):
 
 ```ini
-bind = SUPER ALT, B, exec, python3 ~/.local/share/tux-desktop-pet/toy.py ball
-bind = SUPER ALT, F, exec, python3 ~/.local/share/tux-desktop-pet/toy.py fish
-```
-
-## Commands
-
-| Action | Command |
-| --- | --- |
-| Start Tux | `bash ~/.local/share/tux-desktop-pet/start.sh` |
-| Preview both reactions | `bash ~/.local/share/tux-desktop-pet/start.sh --demo` |
-| Check screen capture and OCR | `bash ~/.local/share/tux-desktop-pet/start.sh --check` |
-| Spawn a ball | `python3 ~/.local/share/tux-desktop-pet/toy.py ball` |
-| Spawn a fish | `python3 ~/.local/share/tux-desktop-pet/toy.py fish` |
-| Select OCR languages | `TUX_OCR_LANGS=eng+rus bash ~/.local/share/tux-desktop-pet/start.sh` |
-| Stop Tux | `Ctrl+C` |
-
-## Updating
-
-Stop the running pet first (press `Ctrl+C` in the terminal that launched it). Then, inside your clone:
-
-```bash
-git pull --ff-only
-bash install.sh
-```
-
-Restart Tux afterwards. Existing `outcomes.txt` and `games.json` are preserved; new defaults are saved alongside them as `outcomes.txt.dist` and `games.json.dist`. Edit the installed copies so your changes do not conflict with `git pull`. To update from a ZIP, extract it into a separate folder and run its `install.sh`.
-
-## Custom phrases
-
-Open `~/.local/share/tux-desktop-pet/outcomes.txt`. Add victory banners under the existing `[win]` section and defeat banners under `[loss]`. One phrase per line, without quotes, comments or separators. These are **on-screen game banners**, not dialogue for Tux. Format example:
-
-```ini
-[win]
-Victory
-Наша команда победила
-[loss]
-Defeat
-Наша команда проиграла
-```
-
-Use the actual banner text from your game and restart Tux after editing. For example, a Radiant or Dire victory in Dota 2 does not by itself identify your team's result: do not put both under `[win]`. Games without a text result banner need a different detection method. No player nickname is required. Death messages are treated as loss events.
-
-## OCR languages
-
-`~/.local/share/tux-desktop-pet/games.json` configures OCR languages and optional additional game window classes. Minimal language configuration:
-
-```json
-{
-  "languages": ["eng", "rus"]
-}
-```
-
-Other languages require the corresponding Tesseract language pack and phrases in `outcomes.txt`. List installed packs with `tesseract --list-langs`. To explicitly select languages (English and German in this example):
-
-```bash
-TUX_OCR_LANGS=eng+deu bash ~/.local/share/tux-desktop-pet/start.sh
-```
-
-On NixOS, the bundled `shell.nix` provides `eng` and `rus`; add other language packs to your environment as needed.
-
-## Troubleshooting
-
-**Tux misses a win or loss. How do I check screen capture?** Run the check from a terminal inside your Hyprland session.
-
-```bash
-bash ~/.local/share/tux-desktop-pet/start.sh --check
-```
-
-If it reports a capture error, try `grim /tmp/tux-test.png` and check the error printed by `grim`. The check can report “no event” even when capture and OCR work, for example when no result banner is visible.
-
-**My game's language is missing.** Run `tesseract --list-langs` in the environment where Tux runs. Install the language pack and add its code to `games.json`. If you set `TUX_OCR_LANGS`, include the code there too. Restart Tux and rerun `--check` to see the selected languages on the `OCR:` line.
-
-**Tux will not jump onto a window.** Try two nearby windows at similar heights on the same monitor and active workspace. Keep their top edges visible and use **Win + Alt + B** with the cursor near an edge. If Tux still ignores the windows, use `hyprctl -j clients` to check that Hyprland lists them as mapped and visible.
-
-## Autostart
-
-Add **one** matching block to your Hyprland configuration. Tux will start on your next login.
-
-**hyprland.conf**
-
-```ini
+bind = SUPER ALT, A, exec, bash ~/.local/share/tux-desktop-pet/start.sh --wardrobe
+bind = SUPER ALT, B, exec, bash ~/.local/share/tux-desktop-pet/start.sh --toy ball
+bind = SUPER ALT, F, exec, bash ~/.local/share/tux-desktop-pet/start.sh --toy fish
 exec-once = bash ~/.local/share/tux-desktop-pet/start.sh
 ```
 
-**Hyprland Lua**
+Lua (Hyprland versions supporting Lua configuration):
 
 ```lua
+hl.bind("SUPER + ALT + A", hl.dsp.exec_cmd("bash ~/.local/share/tux-desktop-pet/start.sh --wardrobe"))
+hl.bind("SUPER + ALT + B", hl.dsp.exec_cmd("bash ~/.local/share/tux-desktop-pet/start.sh --toy ball"))
+hl.bind("SUPER + ALT + F", hl.dsp.exec_cmd("bash ~/.local/share/tux-desktop-pet/start.sh --toy fish"))
 hl.on("hyprland.start", function()
-    hl.exec_cmd("bash ~/.local/share/tux-desktop-pet/start.sh")
+  hl.exec_cmd("bash ~/.local/share/tux-desktop-pet/start.sh")
 end)
 ```
 
-If autostart is already configured, replace the old entry to avoid starting two instances.
+Use only one autostart entry. Reload your Hyprland configuration after editing bindings.
 
-## Game compatibility and reactions
+## Wardrobe & desktop life
 
-The watcher reads only the focused supported game window (Sober/Roblox, Steam game classes, Minecraft, CS2 and Dota 2). Other games can be added using their exact `class` or `initialClass` from `hyprctl -j clients` in the optional `game_window_classes` array of the installed `games.json`; keep `languages`. Restart Tux after changes. All dictionary phrases can match within longer banners; ordinary in-game text can still cause false positives. New default phrases in `outcomes.txt.dist` are merged with your existing custom phrases. `--check` is a full-monitor diagnostic only. The clone installer uses the verified v1.2 asset only for unchanged sprite frames.
+Open the wardrobe with middle click or A. Select one item per slot; select it again to remove it. Search the catalogue, preview movements, save up to 12 named outfits and switch between them. Appearance contains the theme and effect controls. Behaviour contains optional music, cursor, companion, OCR, terminal, battery, work and sound features. Displays includes monitor following. Preferences are stored in `${XDG_CONFIG_HOME:-$HOME/.config}/tux-desktop-pet/life.json`.
 
-### Add a game manually
+## OCR & terminal reactions
 
-While the game is open, run:
-
-```bash
-hyprctl -j clients
-```
-
-Find the game's exact `class` or `initialClass`. Add that value to the optional array in your installed `games.json`. For example (replace `your-game-class` with the actual value):
+Automatic OCR is limited to supported focused game windows; screenshots are processed locally with grim and Tesseract. Configure installed `games.json` to add game classes and optional regions (relative `[x,y,width,height]` fractions):
 
 ```json
-{
-  "languages": ["eng", "rus"],
-  "game_window_classes": ["your-game-class"]
+{"languages":["eng","rus"],"game_window_classes":["my-game"],"game_regions":{"my-game":[0.1,0.1,0.8,0.5]}}
+```
+
+Use `hyprctl -j clients` to obtain the exact window class. Add one actual game banner per line under `[win]` or `[loss]` in installed `outcomes.txt`. Restart after editing. Select installed languages with `TUX_OCR_LANGS=eng+rus` if needed. Do not put ambiguous team-result messages into the dictionary without context. Disable OCR in Behaviour to stop automatic screen recognition.
+
+Terminal reactions are explicit, not shell-history monitoring. For example:
+
+```bash
+tuxrun() {
+  local rc=0
+  "$@" || rc=$?
+  bash "$HOME/.local/share/tux-desktop-pet/start.sh" --terminal "$rc"
+  return "$rc"
 }
 ```
 
-Keep any other languages or game classes you already configured, and restart Tux.
+## Maintenance
 
-**Busy Tux:** Reactions may be delayed while Tux is sleeping, running, climbing, flying, eating, or playing. Detected events can be queued until the animation can start; short-lived banners can be missed.
+All the following are supported launcher arguments:
 
-## License
+| Option | Purpose |
+|---|---|
+| `--version` | Print version |
+| `--status` | List Quickshell instance for this config |
+| `--stop` | Stop this config |
+| `--restart` | Restart this config |
+| `--demo` | Demonstrate game reactions |
+| `--check` | Diagnose screen capture and OCR |
+| `--wardrobe` | Toggle wardrobe |
+| `--wardrobe-debug` | Open separate frame/attachment inspector |
+| `--toy ball` / `--toy fish` | Spawn toy |
+| `--terminal STATUS` | Send explicit exit status |
 
-Released under the [MIT License](LICENSE).
+Pass these to `bash ~/.local/share/tux-desktop-pet/start.sh`.
+
+**Update:** stop the old pet, extract the matching new ZIP into a fresh directory, and rerun its installer. Existing dictionaries, preferences and outfits are preserved; new dictionary defaults are stored as `.dist` files. For a complete source checkout, fetch tags and switch to the desired verified release before reinstalling. Do not mix asset files from different versions.
+
+**Uninstall:**
+
+```bash
+bash ~/.local/share/tux-desktop-pet/start.sh --stop
+bash ~/.local/share/tux-desktop-pet/uninstall.sh
+```
+
+The uninstaller removes tracked installation files, keeping settings and dictionaries. Remove any manually added Hyprland bindings/autostart separately. Back up settings before manually deleting the config directory.
+
+## Troubleshooting
+
+- Missing dependencies: run `command -v qs quickshell python3 grim hyprctl tesseract`; either Quickshell executable name is sufficient. Run `tesseract --list-langs` and ensure the selected dictionaries exist.
+- Old version: run `start.sh --version` at the installed path, stop old instances, install from a fresh extraction and avoid duplicate autostarts.
+- Missing reactions: run `start.sh --check` from the active Hyprland session. This diagnostic can capture whole monitors; “no event” is normal without a result banner. `grim /tmp/tux-check.png` can help isolate capture errors; remove the diagnostic image afterwards.
+- Shortcut conflict: use `hyprctl -j binds` and check A/B/F. The launcher deliberately preserves unrelated shortcuts.
+- Incorrect clothing: use `--wardrobe-debug` and record the item, animation, frame and direction.
+- Report your distro, Quickshell/Hyprland versions, monitor layout and reproducible steps in Issues. Redact private data.
+
+## Privacy, licensing & status
+
+OCR uses local subprocesses; no telemetry implementation was found in the reviewed runtime source. Optional weather sends manually supplied coordinates to Open-Meteo; it is off by default. The installer may fetch verified legacy frames if missing. See [Privacy](PRIVACY.md) and [Security](SECURITY.md).
+
+Project code: [MIT](LICENSE). Legacy Fluent artwork has separate MIT attribution; original animation sprite provenance/redistribution terms remain unverified. See [Asset credits](ASSET_CREDITS.md). This is an outstanding publication check, not a claim that all third-party art is cleared.
+
+Live Hyprland/Quickshell, Arch/NixOS package installation and GPU/FPS were not independently reproduced in the packaging environment. Snowball projectiles are not present. See [Changelog](CHANGELOG.md) and [Contributing](CONTRIBUTING.md).

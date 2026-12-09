@@ -1,0 +1,242 @@
+[
+  {
+    "key": "crown",
+    "name": "Gold crown",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "crown_silver",
+    "name": "Silver crown",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "crown_royal",
+    "name": "Royal jeweled crown",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "cap",
+    "name": "Black cap",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "cap_white",
+    "name": "White cap",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "baseball",
+    "name": "Varsity baseball cap",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "winter",
+    "name": "Winter trapper hat",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "beanie",
+    "name": "Ribbed beanie",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "pom",
+    "name": "Pom-pom hat",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "hat",
+    "name": "Black top hat",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "cowboy",
+    "name": "Cowboy hat",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "beret",
+    "name": "Wool beret",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "panama",
+    "name": "Straw Panama",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "hood",
+    "name": "Hood",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "santa",
+    "name": "Santa hat",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "wizard",
+    "name": "Wizard hat",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "fedora",
+    "name": "Felt fedora",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "bucket",
+    "name": "Bucket hat",
+    "slot": "Head",
+    "cat": "Head"
+  },
+  {
+    "key": "glasses",
+    "name": "Classic clear glasses",
+    "slot": "Face",
+    "cat": "Face"
+  },
+  {
+    "key": "round",
+    "name": "Round glasses",
+    "slot": "Face",
+    "cat": "Face"
+  },
+  {
+    "key": "sunglasses",
+    "name": "Black sunglasses",
+    "slot": "Face",
+    "cat": "Face"
+  },
+  {
+    "key": "aviators",
+    "name": "Aviators",
+    "slot": "Face",
+    "cat": "Face"
+  },
+  {
+    "key": "thin_metal",
+    "name": "Thin metal glasses",
+    "slot": "Face",
+    "cat": "Face"
+  },
+  {
+    "key": "rectangle",
+    "name": "Rectangular glasses",
+    "slot": "Face",
+    "cat": "Face"
+  },
+  {
+    "key": "monocle",
+    "name": "Monocle",
+    "slot": "Face",
+    "cat": "Face"
+  },
+  {
+    "key": "gaming",
+    "name": "Gaming glasses",
+    "slot": "Face",
+    "cat": "Face"
+  },
+  {
+    "key": "scarf",
+    "name": "Red scarf",
+    "slot": "Neck",
+    "cat": "Neck"
+  },
+  {
+    "key": "scarf_black",
+    "name": "Black scarf",
+    "slot": "Neck",
+    "cat": "Neck"
+  },
+  {
+    "key": "scarf_knit",
+    "name": "Knitted winter scarf",
+    "slot": "Neck",
+    "cat": "Neck"
+  },
+  {
+    "key": "scarf_plaid",
+    "name": "Plaid scarf",
+    "slot": "Neck",
+    "cat": "Neck"
+  },
+  {
+    "key": "tie",
+    "name": "Business tie",
+    "slot": "Neck",
+    "cat": "Neck"
+  },
+  {
+    "key": "tie_red",
+    "name": "Red silk tie",
+    "slot": "Neck",
+    "cat": "Neck"
+  },
+  {
+    "key": "bowtie_black",
+    "name": "Black bow tie",
+    "slot": "Neck",
+    "cat": "Neck"
+  },
+  {
+    "key": "bowtie",
+    "name": "Red bow tie",
+    "slot": "Neck",
+    "cat": "Neck"
+  },
+  {
+    "key": "chain",
+    "name": "Gold chain",
+    "slot": "Neck",
+    "cat": "Neck"
+  },
+  {
+    "key": "headphones",
+    "name": "Black over-ear headphones",
+    "slot": "Audio",
+    "cat": "Audio"
+  },
+  {
+    "key": "headphones_white",
+    "name": "White wireless headphones",
+    "slot": "Audio",
+    "cat": "Audio"
+  },
+  {
+    "key": "headset_game",
+    "name": "Gaming headset",
+    "slot": "Audio",
+    "cat": "Audio"
+  },
+  {
+    "key": "headset_mic",
+    "name": "Headset with microphone",
+    "slot": "Audio",
+    "cat": "Audio"
+  },
+  {
+    "key": "headphones_studio",
+    "name": "Studio headphones",
+    "slot": "Audio",
+    "cat": "Audio"
+  }
+]
