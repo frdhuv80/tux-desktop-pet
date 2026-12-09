@@ -13,7 +13,7 @@ ShellRoot {
  anchors { top: true; bottom: true; left: true; right: true }
  exclusionMode: ExclusionMode.Ignore
  WlrLayershell.layer: WlrLayer.Overlay
- WlrLayershell.keyboardFocus: win.menuOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+ WlrLayershell.keyboardFocus: (win.menuOpen || win.ballHovered) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
  color: "transparent"
  mask: Region { item: pet; Region { item: toyHit } Region { item: menuMask } Region { item: companionPet } }
 
@@ -239,6 +239,12 @@ ShellRoot {
  property real toyX: 0
  property real toyY: 0
  property bool toyHeld: false
+ readonly property bool ballHovered: !menuOpen && toyKind === "ball" && !carrying && toyMouse.containsMouse
+ function removeHoveredBall() {
+     if (!ballHovered) return false
+     toyKind=""; carrying=false; toyHeld=false; reach=""; huntFlight=false; huntAttempts=0; toyVx=0; toyVy=0
+     return true
+ }
  property real pickupDelay: 0
  property real carryTime: 0
  property real huntDrop: 0
@@ -285,7 +291,7 @@ ShellRoot {
      win.monitorName=d.monitor
  } 
  if(d.monitor && win.monitorName!==d.monitor){if(!Quickshell.screens.some(s=>s.name===win.monitorName)){win.monitorName=d.monitor;win.platformId="";win.ready=false;win.px=100;win.vx=0;win.vy=0;win.outputInterrupted=true}else return}
- win.worldFailures=0;win.platforms=d.windows;win.noticePointer(d.x,d.y);win.cursorValid=true;win.cursorX=d.x;win.cursorY=d.y; if(d.toy&&d.toy.time*1000>=win.profileLoadedAt&&String(d.toy.id)!==win.toyId){win.toyId=String(d.toy.id);win.reach="";win.toyKind=d.toy.kind;win.toyX=Math.max(15,Math.min(win.width-15,d.toy.x-d.ox));win.toyY=Math.max(15,Math.min(win.floorY+90,d.toy.y-d.oy));win.toyVy=0;win.toyVx=d.toy.kind==="ball"?(d.toy.x-d.ox>win.width/2?-260:260):0;win.toyAge=0;win.huntAttempts=0;win.huntAnchorX=-9999;win.toyHeld=false;win.pickupDelay=.4;win.carrying=false;win.quiet=0;if(win.mode==="sleep")win.state("wake")}} else win.worldFailed() } catch(e){win.worldFailed()} } } }
+ win.worldFailures=0;win.platforms=d.windows;win.noticePointer(d.x,d.y);win.cursorValid=true;win.cursorX=d.x;win.cursorY=d.y; if(d.toy&&d.toy.time*1000>=win.profileLoadedAt&&String(d.toy.id)!==win.toyId){win.toyId=String(d.toy.id);win.reach="";win.toyKind=d.toy.kind;win.toyX=Math.max(15,Math.min(win.width-15,d.toy.x-d.ox));win.toyY=Math.max(15,Math.min(win.floorY+90,d.toy.y-d.oy));win.toyVy=0;win.toyVx=d.toy.kind==="ball"?(d.toy.x-d.ox>win.width/2?-260:260):0;win.toyAge=0;win.huntAttempts=0;win.huntAnchorX=-9999;win.huntFlight=false;win.huntJump=0;win.huntDrop=0;win.toyHeld=false;win.pickupDelay=.4;win.carrying=false;win.quiet=0;if(win.mode==="sleep")win.state("wake")}} else win.worldFailed() } catch(e){win.worldFailed()} } } }
  Timer { interval: win.carrying || win.toyHeld ? 110 : !win.outputAvailable?1500:win.mode==="sleep"&&!win.toyKind?800:win.lifeSettings.performance ? 650 : 350; running:true; repeat:true; triggeredOnStart:true; onTriggered: if(!world.running)world.running=true }
  function gapJump(dt){
  if(!platformId || Math.abs(vx)<15 || huntDrop>0)return false;
@@ -344,6 +350,7 @@ ShellRoot {
  if(toyY<15){toyY=15;toyVy=Math.abs(toyVy)*bounce}
  var ground=toyFloor;for(var i=0;i<platforms.length;i++){var w=platforms[i];var top=w.y-14;if(toyX>w.x&&toyX<w.x+w.w&&oldToyY<=top+.5&&toyY>=top&&toyVy>=0)ground=Math.min(ground,top)}
  if(toyY>=ground){toyY=ground;toyVy=toyVy>75?-toyVy*bounce:0;toyVx*=Math.exp(-5*dt)}}
+ if(toyHeld){reach="";return false}
  if(rage>0||held||happy>0||eat>0)return false;
  quiet=0;if(mode==="sleep"){state("wake");return true}if(mode==="wake"&&age<2.1)return true;
  var dest=carrying?cursorX:toyX;var destY=carrying?cursorY:toyY;
@@ -351,7 +358,7 @@ ShellRoot {
  if(reach){trackReach(dt,dest,destY);return false}
  var delivery=carrying && cursorValid && cursorX>=0 && cursorX<=width && cursorY>=0 && cursorY<=height
  var fishing=!carrying && toyKind==="fish" && pickupDelay<=0
- var highTarget=(delivery || fishing) && destY < (delivery ? mouthY : mouthY)
+ var highTarget=(delivery || fishing) && destY < mouthY
  if(highTarget && grounded()){
      if(Math.abs(centerDx)>95){
          leftward=centerDx<0;vx=Math.max(-240,Math.min(240,centerDx*5))
@@ -364,7 +371,7 @@ ShellRoot {
  if(carrying && platformId && destY>py+120){platformId="";huntFlight=false;huntDrop=1.1;vx=Math.max(-220,Math.min(220,centerDx*3));vy=100;state("fall");return false;}
  if(Math.hypot(dest-huntAnchorX,destY-huntAnchorY)>100){huntAttempts=0;huntAnchorX=dest;huntAnchorY=destY;}
  if(carrying&&grounded()&&Math.abs(centerDx)<45&&Math.abs(dy)<85){carrying=false;toyKind="";petting();return true;}
- if(!carrying&&pickupDelay<=0&&(Math.hypot(dx,dy)<32||(!toyHeld&&grounded()&&Math.abs(centerDx)<=48&&dy>=-32&&dy<=48))){toyHeld=false;vx*=.3;if(toyKind==="fish"){toyKind="";eat=3.2;mood=Math.min(10,mood+2)}else{carrying=true;carryTime=0;toyAge=0}return false}
+ if(!carrying&&!toyHeld&&pickupDelay<=0&&(Math.hypot(dx,dy)<32||(grounded()&&Math.abs(centerDx)<=48&&dy>=-32&&dy<=48))){toyHeld=false;vx*=.3;if(toyKind==="fish"){toyKind="";eat=3.2;mood=Math.min(10,mood+2)}else{carrying=true;carryTime=0;toyAge=0}return false}
  if(carrying&&grounded()&&Math.hypot(dx,dy)<45){carrying=false;toyKind="";petting();return true}
  if(huntFlight){if(grounded()&&mode!=="jump"&&mode!=="fly"&&mode!=="fall")huntFlight=false;else return false}
  if(!carrying && dy < -100 && (dy < -300 || huntAttempts>=3 || mode==="climb")){
@@ -638,8 +645,12 @@ ShellRoot {
  }}
  }
  Item {id:toyHit;visible:win.toyKind!==""&&!win.carrying;width:visible?36:0;height:visible?36:0;x:win.toyX-18;y:win.toyY-18
+ focus:win.ballHovered
+ Keys.onDeletePressed:event=>{event.accepted=win.removeHoveredBall()}
+ onVisibleChanged:if(!visible)win.toyHeld=false
  Image {anchors.centerIn:parent;source:win.toyKind==="fish"?"frames/v29_fish.png":"frames/v29_ball.png";width:32;height:32;smooth:true;rotation:win.toyHeld?0:Math.max(-35,Math.min(35,win.toyVx/12))}
- MouseArea {anchors.fill:parent;acceptedButtons:Qt.LeftButton;preventStealing:true
+ MouseArea {id:toyMouse;anchors.fill:parent;acceptedButtons:Qt.LeftButton;preventStealing:true;hoverEnabled:true
+ onEntered:if(win.ballHovered)toyHit.forceActiveFocus()
  property real lx:0;property real ly:0;property real stamp:0
  onPressed:m=>{var p=mapToItem(toyHit.parent,m.x,m.y);lx=p.x;ly=p.y;stamp=Date.now();win.toyHeld=true;win.huntAttempts=0;win.toyVx=0;win.toyVy=0;win.toyAge=0}
  onPositionChanged:m=>{if(!win.toyHeld)return;var p=mapToItem(toyHit.parent,m.x,m.y);var now=Date.now();var dt=Math.max(.012,(now-stamp)/1000);win.toyVx=.35*win.toyVx+.65*Math.max(-1800,Math.min(1800,(p.x-lx)/dt));win.toyVy=.35*win.toyVy+.65*Math.max(-1800,Math.min(1800,(p.y-ly)/dt));lx=p.x;ly=p.y;stamp=now;win.toyX=Math.max(15,Math.min(win.width-15,p.x));win.toyY=Math.max(15,Math.min(win.toyFloor,p.y))}
