@@ -6,7 +6,7 @@ Automatic game recognition uses grim to capture the focused supported game windo
 
 Settings and mood are stored under `${XDG_CONFIG_HOME:-$HOME/.config}/tux-desktop-pet/`. Local runtime messages include toy coordinates, wardrobe events and explicitly supplied terminal exit-status categories. No command text or keystrokes are collected. Music status is obtained via local MPRIS.
 
-The installer can download the verified original frame archive from GitHub. Legacy weather preferences are ignored; weather is not implemented. Updates are installed manually. No background update download or installation is implemented in this build.
+The installer can download the verified original frame archive from GitHub. Desktop weather effects are rendered locally without a weather API. Updates are installed manually. No background update download or installation is implemented in this build.
 
 Remove local settings/cache and runtime files if you want to reset data; see [Configuration](docs/CONFIGURATION.md) for paths. Other software, such as system package managers, GitHub and the compositor, follows its own privacy policy.
 
