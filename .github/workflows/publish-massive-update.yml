@@ -1,0 +1,140 @@
+name: Publish Tux v1.3 Massive Update
+on:
+  push:
+    branches: ['release/v1.3-massive-update']
+    paths: ['.github/workflows/publish-massive-update.yml', 'tux-v1.3.zip.part-*']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-tux-v1-3-massive-update
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check for all three verified archive parts
+        id: input
+        shell: bash
+        run: |
+          set -euo pipefail
+          for part in 01 02 03; do
+            if [[ ! -f tux-v1.3.zip.part-$part ]]; then
+              echo "::notice::Waiting for all three archive parts; no release changes made"
+              echo "ready=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          cat tux-v1.3.zip.part-01 tux-v1.3.zip.part-02 tux-v1.3.zip.part-03 > "$RUNNER_TEMP/tux-desktop-pet.zip"
+          echo "a5479714838672681fc77a912e1a21c1eea07cf92d2d8c69f83c6368ecb265b5  $RUNNER_TEMP/tux-desktop-pet.zip" | sha256sum -c -
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Verify and extract exact approved release
+        if: steps.input.outputs.ready == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import pathlib, stat, sys, zipfile
+          t = pathlib.Path(sys.argv[1])
+          with zipfile.ZipFile(t/'tux-desktop-pet.zip') as z:
+              assert z.testzip() is None
+              files = [i for i in z.infolist() if not i.is_dir()]
+              assert len(files) == 3883, len(files)
+              for i in z.infolist():
+                  p = pathlib.PurePosixPath(i.filename)
+                  assert p.parts[0] == 'tux-desktop-pet' and not p.is_absolute() and '..' not in p.parts
+                  assert '.git' not in p.parts and not stat.S_ISLNK(i.external_attr >> 16)
+              z.extractall(t/'test-source')
+          PY
+          cd "$RUNNER_TEMP/test-source/tux-desktop-pet"
+          chmod +x install.sh start.sh uninstall.sh
+      - name: Install test dependencies
+        if: steps.input.outputs.ready == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus python3-pil python3-cairosvg fonts-dejavu-core
+      - name: Run regression suite (simulated compositor)
+        if: steps.input.outputs.ready == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/test-source/tux-desktop-pet"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/tux-config"
+          mkdir -p "$XDG_CONFIG_HOME"
+          for f in install.sh start.sh uninstall.sh; do bash -n "$f"; done
+          bash start.sh --version | grep -F '1.3'
+          python3 -B tests/test_audit.py
+          python3 -B tests/test_attachment_registration.py
+          for f in tests/test_motion.js tests/test_wardrobe.js tests/test_anatomy_debug.js; do node "$f"; done
+          python3 -B tests/test_install_update.py "$RUNNER_TEMP/tux-desktop-pet.zip"
+          python3 -B tests/test_runtime_integration.py
+      - name: Commit exact release source tree to main
+        if: steps.input.outputs.ready == 'true'
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=fb74b6e29548f0f1e50c7360183ca8ce4b29f61c
+          if git ls-remote --exit-code --tags origin refs/tags/v1.3; then
+            echo "::error::v1.3 already exists; refusing to replace it"
+            exit 1
+          else
+            rc=$?
+            test "$rc" = 2
+          fi
+          git fetch origin main
+          head=$(git rev-parse origin/main)
+          git worktree add --detach "$RUNNER_TEMP/main-tree" "$head"
+          python3 -m zipfile -e "$RUNNER_TEMP/tux-desktop-pet.zip" "$RUNNER_TEMP/clean-source"
+          cd "$RUNNER_TEMP/main-tree"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm -r -f -- .
+          if git cat-file -e "$head:.github/workflows" 2>/dev/null; then
+            git checkout "$head" -- .github/workflows
+          fi
+          cp -a "$RUNNER_TEMP/clean-source/tux-desktop-pet/." .
+          chmod +x install.sh start.sh uninstall.sh
+          git add -f -- .
+          python3 - "$RUNNER_TEMP/tux-desktop-pet.zip" <<'PY'
+          import pathlib, subprocess, sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              names = {i.filename.removeprefix('tux-desktop-pet/'): i for i in z.infolist() if not i.is_dir()}
+              for name, entry in names.items():
+                  assert pathlib.Path(name).read_bytes() == z.read(entry), name
+              tracked = set(subprocess.check_output(['git','ls-files','-z']).decode().split('\0')) - {''}
+              assert set(names) <= tracked
+              assert all(p.startswith('.github/workflows/') for p in tracked-set(names)), tracked-set(names)
+          PY
+          if git diff --cached --quiet; then
+            echo "main already matches the verified release source tree"
+          else
+            if [[ "$head" != "$base" ]]; then
+              echo "::error::main changed since release preparation; refusing to overwrite new work"
+              exit 1
+            fi
+            git commit -m 'Release Tux Desktop Pet v1.3 Massive Update from approved v1.6.3'
+            git push origin HEAD:refs/heads/main
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Publish unchanged ZIP and release media
+        if: steps.input.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ steps.source.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/clean-source/tux-desktop-pet"
+          cd "$RUNNER_TEMP"
+          sha256sum tux-desktop-pet.zip > SHA256SUMS.txt
+          gh release create v1.3 tux-desktop-pet.zip SHA256SUMS.txt "$src/docs/media/demo.gif" "$src/docs/media/wardrobe.png" "$src/RELEASE_VERIFICATION.md" --repo "$GITHUB_REPOSITORY" --target "$TARGET_SHA" --latest --title 'Tux Desktop Pet v1.3 — Massive Update' --notes-file "$src/RELEASE_NOTES.md"
+          mkdir -p verify-download
+          gh release download v1.3 --repo "$GITHUB_REPOSITORY" --pattern tux-desktop-pet.zip --dir verify-download
+          echo 'a5479714838672681fc77a912e1a21c1eea07cf92d2d8c69f83c6368ecb265b5  verify-download/tux-desktop-pet.zip' | sha256sum -c -
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = v1.3
+          gh release view v1.3 --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,isPrerelease,assets
