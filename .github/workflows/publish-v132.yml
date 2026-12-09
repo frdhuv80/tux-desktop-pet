@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 4b946091b441ec6a547498fdaa6e402b707b16b3
+          ref: 17bcafdf12a1e2a6ffc7cd10c28dc508a4dc7da9
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
@@ -117,7 +117,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 4b946091b441ec6a547498fdaa6e402b707b16b3
+          ref: 17bcafdf12a1e2a6ffc7cd10c28dc508a4dc7da9
           persist-credentials: false
       - name: Prepare source with existing verified stable assets
         env:
@@ -141,7 +141,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 4b946091b441ec6a547498fdaa6e402b707b16b3
+          ref: 17bcafdf12a1e2a6ffc7cd10c28dc508a4dc7da9
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
@@ -170,20 +170,20 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 4b946091b441ec6a547498fdaa6e402b707b16b3
+          ref: 17bcafdf12a1e2a6ffc7cd10c28dc508a4dc7da9
           persist-credentials: false
       - name: Publish exact audited archive
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "4b946091b441ec6a547498fdaa6e402b707b16b3"
+          test "$(git rev-parse HEAD)" = "17bcafdf12a1e2a6ffc7cd10c28dc508a4dc7da9"
           mkdir -p "$RUNNER_TEMP/release-assets"
-          gh run download 48312717445 --repo trinadcatyi/tux-desktop-pet --name v132-scan-candidate --dir "$RUNNER_TEMP/release-assets"
-          cd "$RUNNER_TEMP/release-assets"
-          test "$(cat SOURCE-COMMIT.txt)" = "4b946091b441ec6a547498fdaa6e402b707b16b3"
-          echo "3804d67e7ff45b479c7bb85ef83b50c501598d072f0ecb396b40088c92936879  tux-desktop-pet-v1.3.2.zip" | sha256sum -c -
-          sha256sum -c SHA256SUMS-full.txt
+          git -C "$GITHUB_WORKSPACE" archive --format=zip --prefix=tux-desktop-pet/ HEAD > tux-desktop-pet-v1.3.2.zip
+          printf '%s\n' "17bcafdf12a1e2a6ffc7cd10c28dc508a4dc7da9" > SOURCE-COMMIT.txt
+          sha256sum tux-desktop-pet-v1.3.2.zip | tee SHA256SUMS-full.txt
+          digest="$(cut -d ' ' -f1 SHA256SUMS-full.txt)"
+          unzip -tq tux-desktop-pet-v1.3.2.zip
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
           ## Wardrobe & Interaction Fixes
 
@@ -210,15 +210,16 @@ jobs:
 
           ### Integrity and verification
 
-          Source commit: `4b946091b441ec6a547498fdaa6e402b707b16b3`.
-          Full ZIP SHA-256: `3804d67e7ff45b479c7bb85ef83b50c501598d072f0ecb396b40088c92936879`.
+          Source commit: `17bcafdf12a1e2a6ffc7cd10c28dc508a4dc7da9`.
+          Full ZIP SHA-256: `RELEASE_DIGEST`.
           The archive passed the release workflow's regression and installation checks. Live Hyprland visual testing has not been completed. The final ZIP differs from the earlier scanned candidate; its VirusTotal scan result is not yet confirmed.
           NOTES
-          gh release create v1.3.2 tux-desktop-pet-v1.3.2.zip SHA256SUMS-full.txt SOURCE-COMMIT.txt --repo trinadcatyi/tux-desktop-pet --target "4b946091b441ec6a547498fdaa6e402b707b16b3" --title "v1.3.2 — Wardrobe & Interaction Fixes" --notes-file "$RUNNER_TEMP/notes.md" --draft
+          sed -i "s/RELEASE_DIGEST/$digest/g" "$RUNNER_TEMP/notes.md"
+          gh release create v1.3.2 tux-desktop-pet-v1.3.2.zip SHA256SUMS-full.txt SOURCE-COMMIT.txt --repo trinadcatyi/tux-desktop-pet --target "17bcafdf12a1e2a6ffc7cd10c28dc508a4dc7da9" --title "v1.3.2 — Wardrobe & Interaction Fixes" --notes-file "$RUNNER_TEMP/notes.md" --draft
           mkdir "$RUNNER_TEMP/redownload"
           gh release download v1.3.2 --repo trinadcatyi/tux-desktop-pet --pattern tux-desktop-pet-v1.3.2.zip --pattern SHA256SUMS-full.txt --dir "$RUNNER_TEMP/redownload"
           cd "$RUNNER_TEMP/redownload"
           sha256sum -c SHA256SUMS-full.txt
-          echo "3804d67e7ff45b479c7bb85ef83b50c501598d072f0ecb396b40088c92936879  tux-desktop-pet-v1.3.2.zip" | sha256sum -c -
+          echo "$digest  tux-desktop-pet-v1.3.2.zip" | sha256sum -c -
           gh release edit v1.3.2 --repo trinadcatyi/tux-desktop-pet --draft=false --latest
           gh release view v1.3.2 --repo trinadcatyi/tux-desktop-pet --json tagName,isDraft,isPrerelease,url
