@@ -71,8 +71,27 @@ ShellRoot {
  property bool workPose: false
  readonly property bool workVisible: workPose && workFocused && lifeSettings.work && !lifeSettings.performance && !menuOpen && passiveLife() && workSlot((Date.now()-workEpoch)/1000)
  property bool menuOpen: false
- onMenuOpenChanged: {if(menuOpen)closeMenuDelay.stop();else if(lifeSettings.effects!=="performance" && outputAvailable)closeMenuDelay.restart()}
- Timer {id:closeMenuDelay; interval:150; repeat:false}
+ // Keep one asynchronously prepared wardrobe; hide instantly rather than destroy it.
+ onMenuOpenChanged: {
+     if(menuOpen && lifeMenu.item)lifeMenu.item.forceActiveFocus()
+     else if(!menuOpen)Qt.callLater(function(){if(!win.menuOpen && lifeMenu.item)lifeMenu.item.reset()})
+ }
+ function acceptWardrobeEvent(id) {
+     if(typeof id!=="string" || !/^[0-9]+$/.test(id) || id===wardrobeEvent || (wardrobeEvent && Number(id)<=Number(wardrobeEvent)))return
+     var stamp=Number(id)/1000000
+     if(!isFinite(stamp) || stamp<profileLoadedAt || Math.abs(Date.now()-stamp)>30000)return
+     wardrobeEvent=id
+     menuOpen=!menuOpen
+ }
+ // Watch the small fallback event file, independently of expensive life polling.
+ FileView {
+     id: wardrobeEvents
+     path: (Quickshell.env("XDG_RUNTIME_DIR") || ((Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME")+"/.config")+"/tux-desktop-pet/runtime"))+"/tux-wardrobe.json"
+     watchChanges: true
+     printErrors: false
+     onFileChanged: reload()
+     onLoaded: {try {win.acceptWardrobeEvent(JSON.parse(text()).id)} catch(e) {}}
+ }
  IpcHandler { target: "tux"; function wardrobe(): void { win.menuOpen = !win.menuOpen } }
  Process { id: shortcutRepair; command: ["python3",win.lifePath,"bind-wardrobe",decodeURIComponent(Qt.resolvedUrl("start.sh").toString().replace(/^file:\/\//, ""))] }
  Timer { interval:30000; running:true; repeat:true; onTriggered:if(!shortcutRepair.running)shortcutRepair.running=true }
@@ -129,10 +148,7 @@ ShellRoot {
          workFocused=!!d.working
          if(workFocused && workEpoch<0)workEpoch=Date.now()
          if(workFocused && workEpoch>=0 && workSlot((Date.now()-workEpoch)/1000) && mode==="sleep" && grounded() && !held && rage<=0 && !lifeSettings.performance && lifeSettings.work){quiet=0;state("wake")}
-         if(d.wardrobe && d.wardrobe!==wardrobeEvent){
-             wardrobeEvent=d.wardrobe
-             if(profileLoaded || Number(d.wardrobe)/1000000>=profileLoadedAt)menuOpen=!menuOpen
-         }
+         if(d.wardrobe)acceptWardrobeEvent(d.wardrobe)
          var justCharged=!batteryCharging && d.battery.charging && batteryLevel>=0
          batteryLevel=d.battery.level
          batteryCharging=d.battery.charging
@@ -689,19 +705,19 @@ ShellRoot {
  onReleased:{if(dragToyId!==win.toyId)return;win.toyHeld=false;win.pickupDelay=.35;if(Date.now()-stamp>130){win.toyVx=0;win.toyVy=0}}
  onCanceled:{if(dragToyId!==win.toyId)return;win.toyHeld=false;win.pickupDelay=.35;win.toyVx=0;win.toyVy=0}
  }}
- Item {id:menuMask;x:lifeMenu.x;y:lifeMenu.y;width:win.menuOpen?lifeMenu.width:0;height:win.menuOpen?lifeMenu.height:0}
+ Item {id:menuMask;x:lifeMenu.x;y:lifeMenu.y;width:lifeMenu.visible?lifeMenu.width:0;height:lifeMenu.visible?lifeMenu.height:0}
  // Wardrobe: live controls, not a promotional mockup.
  Loader {
      id:lifeMenu
-     active:win.menuOpen || closeMenuDelay.running
+     active:win.profileLoaded || win.menuOpen
+     asynchronous:true
+     onLoaded:if(win.menuOpen)item.forceActiveFocus()
      focus:win.menuOpen
      sourceComponent:WardrobePanel {controller:win}
-     visible:active
-     enabled:win.menuOpen
-     opacity:win.menuOpen?1:0
-     Behavior on opacity {NumberAnimation{duration:win.lifeSettings.effects==="performance"?0:140}}
-     width:visible?Math.max(0,Math.min(960,win.width-16)):0
-     height:visible?Math.max(0,Math.min(650,win.height-16)):0
+     visible:win.menuOpen && status===Loader.Ready
+     enabled:visible
+     width:Math.max(0,Math.min(960,win.width-16))
+     height:Math.max(0,Math.min(650,win.height-16))
      x:(win.width-width)/2;y:(win.height-height)/2;z:50
  }
  Item {
