@@ -72,6 +72,7 @@ Rectangle {
     border.color: light ? line : "#59595f"
     clip: true
     focus: visible
+    onVisibleChanged: if(visible){previewEpoch=Date.now();previewTime=0;tick=0}
     // Edge sheen only. This is a transparency fallback, not compositor blur.
     Rectangle {
         anchors.fill: parent; anchors.margins: 2; radius: 20
@@ -284,7 +285,7 @@ Rectangle {
             Layout.fillWidth:true;Layout.preferredHeight:58;Layout.leftMargin:16;Layout.rightMargin:12;spacing:10
             Image{source:panel.reactionTicks>8?"frames/blink"+(12-panel.reactionTicks)%4+".png":"frames/idle0.png";Layout.preferredWidth:32;Layout.preferredHeight:32;fillMode:Image.PreserveAspectFit;smooth:true}
             Label{text:"Tux Desktop Pet";font.pixelSize:15;font.weight:Font.DemiBold}
-            Label{text:"STUDIO / 1.3.1";color:panel.muted;font.pixelSize:11;visible:panel.width>390}
+            Label{text:"STUDIO / 1.3.3";color:panel.muted;font.pixelSize:11;visible:panel.width>390}
             Item{Layout.fillWidth:true}
             Label{text:panel.reactionTicks>0?panel.reactionText:"SUPER  ALT  A";color:panel.reactionTicks>0?panel.accent:panel.muted;font.pixelSize:11;visible:panel.width>600}
             Button{objectName:"helpButton";glyph:"help";tip:"Quick guide";quiet:true;implicitWidth:34;Accessible.name:"Quick guide";onClicked:panel.openGuide()}
@@ -470,7 +471,7 @@ Rectangle {
                                         Behavior on color{ColorAnimation{duration:panel.motionDuration}}
                                     }
                                     contentItem:Item{
-                                        Image{source:"art/icon-"+tile.modelData.key+".png";width:48;height:48;anchors.horizontalCenter:parent.horizontalCenter;y:3;fillMode:Image.PreserveAspectFit;smooth:true}
+                                        Image{asynchronous:true;source:"art/icon-"+tile.modelData.key+".png";width:48;height:48;anchors.horizontalCenter:parent.horizontalCenter;y:3;fillMode:Image.PreserveAspectFit;smooth:true}
                                         Glyph{kind:"check";tint:panel.accent;visible:tile.worn;width:15;height:15;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:4}
                                         Label{width:parent.width;text:tile.modelData.name;font.pixelSize:12;font.weight:Font.DemiBold;horizontalAlignment:Text.AlignHCenter;elide:Text.ElideRight;y:57}
                                         Label{width:parent.width;text:tile.modelData.slot;color:panel.muted;font.pixelSize:10;horizontalAlignment:Text.AlignHCenter;y:73}
