@@ -23,6 +23,36 @@ def client_platform(client,monitor,workspace):
     if not all(isinstance(v,(list,tuple)) and len(v)>=2 and all(valid_number(n) for n in v[:2]) for v in (at,size)):return None
     if size[0]<=0 or size[1]<=0 or not isinstance(client.get('address'),str):return None
     return dict(x=at[0]-monitor['x'],y=at[1]-monitor['y'],w=size[0],id=client['address'])
+def visible_platforms(clients,monitor,workspace):
+    # Hyprland keeps covered tiled clients mapped during fullscreen/maximize.
+    # A covered window is not a physical surface for Tux or the weather layer.
+    entries=[]
+    for client in clients:
+        platform=client_platform(client,monitor,workspace)
+        if platform is not None:
+            entries.append((client,platform))
+    if not entries:return []
+    fullscreen=[entry for entry in entries if entry[0].get('fullscreen') in (1,2)]
+    if fullscreen:
+        # Compositor fullscreen (1=maximized, 2=fullscreen) is authoritative.
+        # fullscreenClient is only the requested client state, not visibility.
+        front=min(fullscreen,key=lambda e: e[0].get('focusHistoryID') if type(e[0].get('focusHistoryID')) is int and e[0]['focusHistoryID']>=0 else math.inf)
+        return [front[1]]
+    scale=monitor.get('scale',1) or 1
+    width,height=monitor['width']/scale,monitor['height']/scale
+    if monitor.get('transform',0)%2:width,height=height,width
+    reserved=monitor.get('reserved',[0,0,0,0])
+    if not isinstance(reserved,(list,tuple)) or len(reserved)!=4 or not all(valid_number(n) and n>=0 for n in reserved):reserved=[0,0,0,0]
+    left,top,right,bottom=reserved
+    # Some clients maximize by resizing rather than setting fullscreen. Only
+    # trust this geometric fallback for the focused client, with a small gap.
+    gap=24
+    for client,plat in entries:
+        if client.get('focusHistoryID')!=0:continue
+        x,y,w,h=plat['x'],plat['y'],plat['w'],client['size'][1]
+        if x<=left+gap and y<=top+gap and x+w>=width-right-gap and y+h>=height-bottom-gap:
+            return [plat]
+    return [plat for _,plat in entries]
 def main():
     if len(sys.argv)>1 and sys.argv[1]!='--world':
         kind=sys.argv[1]
@@ -44,7 +74,7 @@ def main():
         if m is None:print('{}');return
         w=query('clients');a=m.get('activeWorkspace',{}).get('id')
         if not isinstance(w,list):w=[]
-        platforms=[x for i in w if (x:=client_platform(i,m,a)) is not None]
+        platforms=visible_platforms(w,m,a)
         try:
             with p.open('rb') as event:
                 stat=os.fstat(event.fileno())
