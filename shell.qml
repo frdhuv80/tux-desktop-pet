@@ -4,6 +4,7 @@ import Quickshell.Io
 import QtQuick
 import "motion.js" as Motion
 import "wardrobe.js" as Wardrobe
+import "weather.js" as Weather
 ShellRoot {
  PanelWindow {
  id: win
@@ -56,7 +57,7 @@ ShellRoot {
      else if(!gamewatch.running && !ocrRetry.running)gamewatch.running=true
  }}
  // Local optional features: leave the existing physics and sprite sheets intact.
- property var lifeSettings: ({music:true,battery:true,terminal:true,cursor:true,sounds:false,performance:false,outfit:{},outfit_presets:[],companion:false,follow_monitor:false,work:true,ocr:true,onboarding_seen:false,ui_theme:"dark",effects:"balanced",accent:"gold"})
+ property var lifeSettings: ({music:true,battery:true,terminal:true,cursor:true,sounds:false,performance:false,outfit:{},outfit_presets:[],companion:false,follow_monitor:false,work:true,ocr:true,onboarding_seen:false,ui_theme:"dark",effects:"balanced",accent:"gold",desktop_weather:"none"})
  property bool profileLoaded: false
  property bool musicPlaying: false
  property real musicEpoch: 0
@@ -164,7 +165,7 @@ ShellRoot {
      } catch(e) { console.warn("TUX life:",e) }
  }
  property real profileLoadedAt: 0
- Component.onCompleted: { profileLoadedAt=Date.now(); console.log("Tux Desktop Pet 1.3.3 Caps Fix started") }
+ Component.onCompleted: { profileLoadedAt=Date.now(); console.log("Tux Desktop Pet 1.3.4 Weather & Instant Menu started") }
  Process {
      id: lifePoll
      command: ["python3",win.lifePath]
@@ -710,8 +711,8 @@ ShellRoot {
  Loader {
      id:lifeMenu
      active:win.profileLoaded || win.menuOpen
-     asynchronous:true
-     onLoaded:if(win.menuOpen)item.forceActiveFocus()
+      asynchronous:true
+      onLoaded:if(win.menuOpen)item.forceActiveFocus()
      focus:win.menuOpen
      sourceComponent:WardrobePanel {controller:win}
      visible:win.menuOpen && status===Loader.Ready
@@ -737,6 +738,7 @@ ShellRoot {
      Text {visible:win.clock<win.companionPetUntil;text:"♥";color:"#ff75a8";font.pixelSize:24;x:76;y:6}
      MouseArea {anchors.fill:parent;acceptedButtons:Qt.LeftButton|Qt.RightButton;onClicked:{win.companionPetUntil=win.clock+3;win.playSound("pet")}}
  }
+ WeatherLayer {anchors.fill:parent;kind:Weather.normalize(win.lifeSettings.desktop_weather);effects:win.lifeSettings.effects||"balanced";platforms:win.platforms}
  Canvas {id:beams;anchors.fill:parent;visible:win.rage>0;onVisibleChanged:requestPaint();Connections{target:win;function onClockChanged(){if(win.rage>0)beams.requestPaint()}}
  onPaint: {
      var c = getContext("2d");
