@@ -1,3 +1,9 @@
+## v1.3.4 — Weather & Instant Menu
+
+- Add local snow, rain and sun effects, with accumulation and splashes.
+- Preload wardrobe and remove close delay.
+- Preserve cap sizing and existing motion.
+
 # Changelog
 
 ## v1.3.3 — Caps Fix
