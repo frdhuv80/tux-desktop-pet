@@ -1,0 +1,168 @@
+name: Publish v1.3.4 Weather Update
+on:
+  push:
+    branches: ['fix/instant-wardrobe-v133']
+    paths: ['.github/workflows/release-v134-weather.yml']
+permissions:
+  contents: write
+concurrency:
+  group: publish-v134-weather
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Verify exact public source and graphical assets
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:art)" = 19624e07689e1f257d2f2da1c20f8d02d37cd872
+          test "$(git rev-parse HEAD:frames)" = 9e06f983f027f4aa4b74f1f17263f061493a0a82
+          test "$(git hash-object shell.qml)" = 5b92fb8fb3fb1aad544d2d3f70efa65c5b62a535
+          test "$(git hash-object WardrobePanel.qml)" = 344a6b9e9631b5193fbb54fc35a7b81fb98ad30c
+          test "$(git hash-object WeatherLayer.qml)" = 13315547cb55bdebbc85b8129f582e70f92454d9
+          test "$(git hash-object weather.js)" = 6c746da46511407c08717765774a48e507bf3cc1
+          test "$(git hash-object life.py)" = dfcfd1a2e52e16dd8ba67e6229e21e93abc6daa8
+          test "$(git hash-object install.sh)" = ecde469e2356aac38d94fcc41c692f65a4f1ec77
+          test "$(git hash-object uninstall.sh)" = 2836e93e362d6a281c509e0075ea847fdc7ba936
+          test "$(git hash-object start.sh)" = b2d5bd713a5d3b19d2fe69f07415140011fb7c0c
+          echo "fd826ce46ecda7928af33790fe82ce641f373590953e14b5a3fb53ace3e51d80  art/sand.png" | sha256sum -c -
+          (cd art && sha256sum -c ../wardrobe.sha256 >/dev/null)
+          (cd frames && sha256sum -c ../frames.sha256 >/dev/null)
+          python - <<'PY'
+          import json,pathlib,re,subprocess
+          root=pathlib.Path('.')
+          catalog=json.loads((root/'wardrobe_catalog.json').read_text())
+          assert len(catalog)==40 and len({x['key'] for x in catalog})==40
+          assert {x['slot'] for x in catalog}=={'Head','Face','Neck','Audio'}
+          assert len(json.loads((root/'wardrobe_atlas.json').read_text()))==599
+          for p in root.glob('*.sh'):subprocess.run(['bash','-n',str(p)],check=True)
+          en=(root/'README.md').read_text();ru=(root/'README.ru.md').read_text()
+          commands=lambda s:re.findall(r'```bash\n([\s\S]*?)\n```',s)
+          assert commands(en)==commands(ru) and commands(en)
+          assert all('v1.3.4' in s and 'Weather Update' in s and 'sha256sum -c SHA256SUMS-full.txt' in s for s in (en,ru))
+          subprocess.run(['bash','-n','-c',commands(en)[0]],check=True)
+          print('PASS public tree, original frames, exact weather code, 40 accessories, 599 poses and bilingual instructions')
+          PY
+      - name: Focused runtime and weather regressions
+        run: |
+          set -euo pipefail
+          for test in tests/test_weather.js tests/test_motion.js tests/test_air_catch.js tests/test_wardrobe.js tests/test_toy_state.js tests/test_anatomy_debug.js; do node "$test"; done
+          python -m py_compile life.py toy.py gamewatch.py
+          python -m unittest discover -s tests -p test_platform_geometry.py
+          python -m unittest discover -s tests -p test_shortcut_conflicts.py
+          bash start.sh --version | grep -F '1.3.4'
+      - name: Package full public source and verify install and upgrade
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/package" "$RUNNER_TEMP/baseline" "$RUNNER_TEMP/extracted"
+          git archive --format=zip --prefix=tux-desktop-pet/ HEAD > "$RUNNER_TEMP/package/tux-desktop-pet-v1.3.4.zip"
+          (cd "$RUNNER_TEMP/package" && unzip -tq tux-desktop-pet-v1.3.4.zip && sha256sum tux-desktop-pet-v1.3.4.zip > SHA256SUMS-full.txt && cat SHA256SUMS-full.txt)
+          git rev-parse HEAD > "$RUNNER_TEMP/package/SOURCE-COMMIT.txt"
+          gh release download v1.3.3 --pattern tux-desktop-pet-v1.3.3.zip --pattern SHA256SUMS-full.txt --dir "$RUNNER_TEMP/baseline"
+          (cd "$RUNNER_TEMP/baseline" && sha256sum -c SHA256SUMS-full.txt)
+          python tests/test_install_update.py "$RUNNER_TEMP/baseline/tux-desktop-pet-v1.3.3.zip"
+          unzip -q "$RUNNER_TEMP/package/tux-desktop-pet-v1.3.4.zip" -d "$RUNNER_TEMP/extracted"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/config" XDG_RUNTIME_DIR="$RUNNER_TEMP/runtime"
+          mkdir -p "$XDG_CONFIG_HOME" "$XDG_RUNTIME_DIR"
+          bash "$RUNNER_TEMP/extracted/tux-desktop-pet/install.sh" "$RUNNER_TEMP/installed"
+          bash "$RUNNER_TEMP/installed/start.sh" --version | grep -F '1.3.4'
+          cmp WeatherLayer.qml "$RUNNER_TEMP/installed/WeatherLayer.qml"
+          cmp art/sand.png "$RUNNER_TEMP/installed/art/sand.png"
+          python "$RUNNER_TEMP/installed/life.py" patch '{"desktop_weather":"snow"}'
+          python "$RUNNER_TEMP/installed/life.py" | python -c 'import json,sys; assert json.load(sys.stdin)["settings"]["desktop_weather"]=="snow"'
+          bash "$RUNNER_TEMP/installed/uninstall.sh" "$RUNNER_TEMP/installed"
+          test ! -e "$RUNNER_TEMP/installed/WeatherLayer.qml"
+          test ! -e "$RUNNER_TEMP/installed/art/sand.png"
+      - name: Integrate verified commit and create tag
+        run: |
+          set -euo pipefail
+          if gh release view v1.3.4 >/dev/null 2>&1; then
+            echo "Release v1.3.4 already exists; refusing to overwrite"; exit 1
+          fi
+          if git ls-remote --exit-code --tags origin refs/tags/v1.3.4 >/dev/null; then
+            echo "Tag v1.3.4 already exists; refusing to overwrite"; exit 1
+          fi
+          git fetch origin main
+          git merge-base --is-ancestor origin/main HEAD
+          git push origin HEAD:refs/heads/main
+          git tag v1.3.4 HEAD
+          git push origin refs/tags/v1.3.4
+      - name: Create draft with assets and verify downloaded bytes
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/release-notes.md" <<'EOF'
+          ## Weather comes to your desktop
+
+          Transform your workspace into a winter scene, a rainy afternoon or a sunny beach. Open **Tux Studio → Appearance → Weather** and choose your favourite mode.
+
+          ### ❄️ Snow
+          - Drifting snowflakes and fluffy white accumulation along the desktop floor and eligible window tops.
+          - Snow follows the tracked window geometry and gradually melts when the mode is switched off.
+
+          ### 🌧️ Rain
+          - Wind-angled drops, wet window edges, shallow puddles, expanding ripples and upward splashes.
+
+          ### ☀️ Sun
+          - Warm halo, slowly rotating rays and a sandy strip at the bottom of the screen.
+
+          ### ⚡ Faster Tux Studio
+          - Asynchronous wardrobe preloading, immediate hiding on close and independent shortcut-event handling.
+          - Performance, Balanced and Ultra settings adjust particle density. Static sunshine avoids an unnecessary weather timer.
+
+          ### 🐧 Familiar Tux
+          - All 40 public accessories, low-profile Caps Fix and original character sprites and movement remain intact.
+          - Weather preferences are saved locally; no weather API or location access.
+          - Full installer and uninstaller support the new weather assets.
+
+          ### Installation / update
+          Stop your running Tux instance before upgrading. Paste the command below into Bash, Zsh or Fish:
+
+          ```bash
+          bash -ec '
+          base="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.4"
+          work="$(mktemp -d)"
+          cd "$work"
+          curl -fL --retry 3 -O "$base/tux-desktop-pet-v1.3.4.zip"
+          curl -fL --retry 3 -O "$base/SHA256SUMS-full.txt"
+          sha256sum -c SHA256SUMS-full.txt
+          python3 -m zipfile -e tux-desktop-pet-v1.3.4.zip extracted
+          cd extracted/tux-desktop-pet
+          bash install.sh
+          bash "$HOME/.local/share/tux-desktop-pet/start.sh" --version
+          bash "$HOME/.local/share/tux-desktop-pet/start.sh"
+          '
+          ```
+
+          Requires Hyprland / Wayland, Quickshell, Bash, Python 3, grim and Tesseract. Existing outfits, preferences and dictionaries are retained. See the English and Russian README for more details.
+
+          **Verification:** exact public runtime and art hashes, weather and motion regression tests, clean installation, upgrade and uninstall. Live Hyprland latency and GPU use have not been benchmarked by CI. VirusTotal scan for this new archive is pending.
+          EOF
+          gh release create v1.3.4 "$RUNNER_TEMP/package/tux-desktop-pet-v1.3.4.zip" "$RUNNER_TEMP/package/SHA256SUMS-full.txt" "$RUNNER_TEMP/package/SOURCE-COMMIT.txt" --verify-tag --draft --title "Tux Desktop Pet v1.3.4 — Weather Update" --notes-file "$RUNNER_TEMP/release-notes.md"
+          mkdir -p "$RUNNER_TEMP/download"
+          gh release download v1.3.4 --pattern tux-desktop-pet-v1.3.4.zip --pattern SHA256SUMS-full.txt --dir "$RUNNER_TEMP/download"
+          (cd "$RUNNER_TEMP/download" && sha256sum -c SHA256SUMS-full.txt && unzip -tq tux-desktop-pet-v1.3.4.zip)
+          cmp "$RUNNER_TEMP/download/tux-desktop-pet-v1.3.4.zip" "$RUNNER_TEMP/package/tux-desktop-pet-v1.3.4.zip"
+          cmp "$RUNNER_TEMP/download/SHA256SUMS-full.txt" "$RUNNER_TEMP/package/SHA256SUMS-full.txt"
+      - name: Publish latest and verify public release downloads
+        run: |
+          set -euo pipefail
+          gh release edit v1.3.4 --draft=false --latest
+          test "$(gh api repos/$GITHUB_REPOSITORY/releases/latest --jq .tag_name)" = v1.3.4
+          gh release view v1.3.4 --json tagName,url,isDraft,isPrerelease,assets
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v1.3.4"
+          mkdir -p "$RUNNER_TEMP/public-download"
+          cd "$RUNNER_TEMP/public-download"
+          curl -fL --retry 5 --retry-all-errors -O "$base/tux-desktop-pet-v1.3.4.zip"
+          curl -fL --retry 5 --retry-all-errors -O "$base/SHA256SUMS-full.txt"
+          sha256sum -c SHA256SUMS-full.txt
+          cmp tux-desktop-pet-v1.3.4.zip "$RUNNER_TEMP/package/tux-desktop-pet-v1.3.4.zip"
+          echo "PUBLIC_RELEASE_VERIFIED https://github.com/$GITHUB_REPOSITORY/releases/tag/v1.3.4"
