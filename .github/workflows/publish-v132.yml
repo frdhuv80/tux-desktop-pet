@@ -1,0 +1,224 @@
+name: Verify and publish v1.3.2
+on:
+  push:
+    branches: ['release/v1.3.2-publish']
+    paths: ['.github/workflows/publish-v132.yml']
+permissions:
+  contents: read
+concurrency:
+  group: post-release-audit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 4b946091b441ec6a547498fdaa6e402b707b16b3
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install pillow cairosvg PySide6
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-rus fonts-dejavu-core libegl1 libgl1
+      - name: Verify stable baseline and unchanged retained artwork
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/release"
+          gh release download v1.3.1 --repo trinadcatyi/tux-desktop-pet --pattern tux-desktop-pet-v1.3.1.zip --pattern SHA256SUMS-full.txt --dir "$RUNNER_TEMP/release"
+          (cd "$RUNNER_TEMP/release" && sha256sum -c SHA256SUMS-full.txt)
+          echo "ff633f5a4873176f53de7f400a9350030527105459ba2d4b479dca286b797a7c  $RUNNER_TEMP/release/tux-desktop-pet-v1.3.1.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/release/tux-desktop-pet-v1.3.1.zip" -d "$RUNNER_TEMP/release"
+          python - <<'PY'
+          import os, pathlib, hashlib, json, re
+          old=pathlib.Path(os.environ['RUNNER_TEMP'])/'release/tux-desktop-pet'
+          keys={x['key'] for x in json.loads(pathlib.Path('wardrobe_catalog.json').read_text())}
+          assert len(keys)==40
+          generated=lambda p: p.parent==pathlib.Path('art') and any(p.name.startswith('atlas-'+k+'-') or p.name in ('icon-'+k+'.png','wardrobe-'+k+'.png','wardrobe-'+k+'.svg') for k in keys)
+          removed={'rain.png','snow.png','sun.png',*('worn-'+x+'.png' for x in ('bowtie','cap','crown','glasses','hat','headphones','scarf'))}
+          for folder in ('frames','art'):
+              for p in (old/folder).rglob('*'):
+                  if not p.is_file():continue
+                  target=pathlib.Path(p.relative_to(old))
+                  if folder=='art' and p.name in removed:
+                      assert not target.exists(),target
+                  elif generated(target):
+                      assert target.is_file(),target
+                  elif target.as_posix()!='art/README.md':
+                      assert hashlib.sha256(p.read_bytes()).digest()==hashlib.sha256(target.read_bytes()).digest(),str(p)
+          print('PASS original frames and non-wardrobe art byte-identical; generated wardrobe audited separately')
+          PY
+      - name: Core regression and real OCR
+        run: |
+          set -euo pipefail
+          for f in start.sh install.sh uninstall.sh; do bash -n "$f"; done
+          python -m compileall -q -x '/\\.git/' .
+          python -m unittest discover -s tests -p test_platform_geometry.py
+          python -m unittest discover -s tests -p test_shortcut_conflicts.py
+          python tests/test_audit.py
+          node tests/test_air_catch.js
+          node tests/test_motion.js
+          node tests/test_wardrobe.js
+          node tests/test_toy_state.js
+          node tests/test_anatomy_debug.js
+          python tests/test_attachment_registration.py
+          python tests/test_runtime_integration.py
+          python tests/test_install_update.py "$RUNNER_TEMP/release/tux-desktop-pet-v1.3.1.zip"
+      - name: Raster and anatomy audit
+        run: |
+          python wardrobe_audit.py --output "$RUNNER_TEMP/wardrobe-audit"
+          python tests/render_fit_gifs.py "$RUNNER_TEMP/release/tux-desktop-pet-v1.3.1.zip" "$RUNNER_TEMP/fit-gifs"
+      - name: Real Qt software rendering
+        run: |
+          python tests/test_toy_qt.py
+          python tests/test_ui_qt.py "$RUNNER_TEMP/qt-previews"
+      - name: Build and test unpublished source package; measure size
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/package" "$RUNNER_TEMP/extract"
+          git archive --format=zip --prefix=tux-desktop-pet/ HEAD > "$RUNNER_TEMP/package/tux-cleanup-candidate.zip"
+          unzip -q "$RUNNER_TEMP/package/tux-cleanup-candidate.zip" -d "$RUNNER_TEMP/extract"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/pack-config" XDG_RUNTIME_DIR="$RUNNER_TEMP/pack-runtime"
+          mkdir -p "$XDG_CONFIG_HOME" "$XDG_RUNTIME_DIR"
+          bash "$RUNNER_TEMP/extract/tux-desktop-pet/install.sh" "$RUNNER_TEMP/new-install"
+          bash "$RUNNER_TEMP/release/tux-desktop-pet/install.sh" "$RUNNER_TEMP/old-install"
+          python - <<'PY'
+          import json,os,pathlib,zipfile
+          t=pathlib.Path(os.environ['RUNNER_TEMP'])
+          def stats(p):
+              files=[x for x in p.rglob('*') if x.is_file()]
+              return dict(files=len(files),bytes=sum(x.stat().st_size for x in files))
+          report={}
+          for k,p in [('old_zip',t/'release/tux-desktop-pet-v1.3.1.zip'),('candidate_zip',t/'package/tux-cleanup-candidate.zip')]:
+              with zipfile.ZipFile(p) as z:report[k]=dict(bytes=p.stat().st_size,files=sum(not x.is_dir() for x in z.infolist()))
+          report['old_install']=stats(t/'old-install')
+          report['new_install']=stats(t/'new-install')
+          print('PACKAGING_METRICS '+json.dumps(report))
+          (t/'package/metrics.json').write_text(json.dumps(report,indent=2)+'\n')
+          PY
+          bash "$RUNNER_TEMP/new-install/start.sh" --version
+          bash "$RUNNER_TEMP/new-install/uninstall.sh" "$RUNNER_TEMP/new-install"
+          (cd "$RUNNER_TEMP/package" && sha256sum tux-cleanup-candidate.zip > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v6
+        with:
+          name: cleanup-metrics
+          path: ${{ runner.temp }}/package/metrics.json
+          retention-days: 7
+  distro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [arch, nix]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 4b946091b441ec6a547498fdaa6e402b707b16b3
+          persist-credentials: false
+      - name: Prepare source with existing verified stable assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/release"
+          gh release download v1.3.1 --repo trinadcatyi/tux-desktop-pet --pattern tux-desktop-pet-v1.3.1.zip --dir "$RUNNER_TEMP/release"
+          echo "ff633f5a4873176f53de7f400a9350030527105459ba2d4b479dca286b797a7c  $RUNNER_TEMP/release/tux-desktop-pet-v1.3.1.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/release/tux-desktop-pet-v1.3.1.zip" -d "$RUNNER_TEMP/release"
+      - name: Arch package install and headless app install
+        if: matrix.distro == 'arch'
+        run: |
+          docker run --rm -v "$PWD:/src:ro" archlinux:base bash -lc 'set -e; pacman -Syu --noconfirm python quickshell grim tesseract tesseract-data-eng tesseract-data-rus playerctl hyprland; command -v qs || command -v quickshell; tesseract --list-langs; tesseract --list-langs | grep -qx eng; tesseract --list-langs | grep -qx rus; bash /src/install.sh /tmp/tux; bash /tmp/tux/start.sh --version | grep -F 1.3.2; bash /tmp/tux/uninstall.sh /tmp/tux'
+      - name: Nix dependency environment and headless app install
+        if: matrix.distro == 'nix'
+        run: |
+          docker run --rm -v "$PWD:/src:ro" nixos/nix:latest sh -c 'set -e; nix-channel --add https://nixos.org/channels/nixos-26.05 nixpkgs; nix-channel --update; cd /src; nix-shell ./shell.nix --run "command -v python3 && (command -v qs || command -v quickshell) && tesseract --tessdata-dir \"\$TUX_TESSDATA_DIR\" --list-langs && bash ./install.sh /tmp/tux && bash /tmp/tux/start.sh --version && bash /tmp/tux/uninstall.sh /tmp/tux"'
+  documentation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 4b946091b441ec6a547498fdaa6e402b707b16b3
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install cmarkgfm playwright pillow
+      - run: npm install --no-save --ignore-scripts github-markdown-css
+      - run: python -m playwright install --with-deps chromium
+      - name: Check active links and render both README languages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tests/check_docs.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: readme-render-previews
+          path: ${{ runner.temp }}/readme-preview/*.png
+          retention-days: 7
+
+  publish:
+    needs: [audit, distro, documentation]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 4b946091b441ec6a547498fdaa6e402b707b16b3
+          persist-credentials: false
+      - name: Publish exact audited archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "4b946091b441ec6a547498fdaa6e402b707b16b3"
+          mkdir -p "$RUNNER_TEMP/release-assets"
+          gh run download 48312717445 --repo trinadcatyi/tux-desktop-pet --name v132-scan-candidate --dir "$RUNNER_TEMP/release-assets"
+          cd "$RUNNER_TEMP/release-assets"
+          test "$(cat SOURCE-COMMIT.txt)" = "4b946091b441ec6a547498fdaa6e402b707b16b3"
+          echo "3804d67e7ff45b479c7bb85ef83b50c501598d072f0ecb396b40088c92936879  tux-desktop-pet-v1.3.2.zip" | sha256sum -c -
+          sha256sum -c SHA256SUMS-full.txt
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          ## Wardrobe & Interaction Fixes
+
+          - Recalibrated the 40 public accessories across all 599 poses, including climbing and both directions.
+          - Refined accessory proportions, neck attachment and flipper occlusion.
+          - Immediate airborne re-grab and more responsive rethrow; ordinary click-to-pet behaviour retained.
+          - Synchronized the optional anatomy inspector with the regenerated wardrobe.
+          - Repository cleanup, simpler installation and improved documentation.
+          - Original character frames and established motion retained.
+
+          ### Install or update
+
+          Download the full ZIP and SHA256SUMS-full.txt into the same directory. Stop a running Tux before updating. Extract into a fresh directory and run the installer; settings and outfits are preserved.
+
+          ```bash
+          sha256sum -c SHA256SUMS-full.txt
+          python3 -m zipfile -e tux-desktop-pet-v1.3.2.zip tux-extracted
+          cd tux-extracted/tux-desktop-pet
+          bash install.sh
+          bash ~/.local/share/tux-desktop-pet/start.sh
+          ```
+
+          Requires the existing Hyprland/Wayland and Quickshell dependencies. No incremental patch is included for this release.
+
+          ### Integrity and verification
+
+          Source commit: `4b946091b441ec6a547498fdaa6e402b707b16b3`.
+          Full ZIP SHA-256: `3804d67e7ff45b479c7bb85ef83b50c501598d072f0ecb396b40088c92936879`.
+          The archive passed the release workflow's regression and installation checks. Live Hyprland visual testing has not been completed. The final ZIP differs from the earlier scanned candidate; its VirusTotal scan result is not yet confirmed.
+          NOTES
+          gh release create v1.3.2 tux-desktop-pet-v1.3.2.zip SHA256SUMS-full.txt SOURCE-COMMIT.txt --repo trinadcatyi/tux-desktop-pet --target "4b946091b441ec6a547498fdaa6e402b707b16b3" --title "v1.3.2 — Wardrobe & Interaction Fixes" --notes-file "$RUNNER_TEMP/notes.md" --draft
+          mkdir "$RUNNER_TEMP/redownload"
+          gh release download v1.3.2 --repo trinadcatyi/tux-desktop-pet --pattern tux-desktop-pet-v1.3.2.zip --pattern SHA256SUMS-full.txt --dir "$RUNNER_TEMP/redownload"
+          cd "$RUNNER_TEMP/redownload"
+          sha256sum -c SHA256SUMS-full.txt
+          echo "3804d67e7ff45b479c7bb85ef83b50c501598d072f0ecb396b40088c92936879  tux-desktop-pet-v1.3.2.zip" | sha256sum -c -
+          gh release edit v1.3.2 --repo trinadcatyi/tux-desktop-pet --draft=false --latest
+          gh release view v1.3.2 --repo trinadcatyi/tux-desktop-pet --json tagName,isDraft,isPrerelease,url
