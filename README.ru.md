@@ -5,12 +5,12 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-576d83?style=flat-square" alt="MIT code license"></a>
   <a href="docs/INSTALLATION.md"><img src="https://img.shields.io/badge/Hyprland-Wayland-576d83?style=flat-square" alt="Hyprland / Wayland"></a>
   <a href="https://github.com/trinadcatyi/tux-desktop-pet/actions/workflows/post-release-audit.yml?query=branch%3Acleanup%2Frepository-polish"><img src="https://img.shields.io/github/actions/workflow/status/trinadcatyi/tux-desktop-pet/post-release-audit.yml?branch=cleanup%2Frepository-polish&amp;style=flat-square" alt="Regression CI"></a>
-  <a href="https://www.virustotal.com/gui/file/03e0dd9e3441c46db5961bdc9cf93db096afb29a9e1f6614579dc02a714e9cd7"><img src="https://img.shields.io/badge/VirusTotal-v1.3.2%20%7C%200%2F62-brightgreen?style=flat-square" alt="VirusTotal v1.3.2 0/62"></a>
+  <a href="https://www.virustotal.com/gui/file/c65fe5dbf0d5819c14ddf3013340b7981fd7b9b9cb205a74615e92692cd31dea"><img src="https://img.shields.io/badge/VirusTotal-v1.3.3%20%7C%200%20detections-brightgreen?style=flat-square" alt="VirusTotal v1.3.3: 0 detections"></a>
 </p>
-<p align="center"><sub>VirusTotal: 0/62 для полного ZIP v1.3.2 (SHA-256 в отчёте).</sub></p>
+<p align="center"><sub>VirusTotal: 0 обнаружений по данным автора для v1.3.3. Подробности в отчёте по ссылке.</sub></p>
 <p align="center">
-  <strong><a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.2/tux-desktop-pet-v1.3.2.zip">Скачать v1.3.2 ↓</a></strong>
-  &nbsp;·&nbsp; <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.2">Все файлы релиза</a>
+  <strong><a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.3/tux-desktop-pet-v1.3.3.zip">Скачать v1.3.3 ↓</a></strong>
+  &nbsp;·&nbsp; <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.3">Все файлы релиза</a>
   &nbsp;·&nbsp; <a href="README.md">English</a>
   &nbsp;·&nbsp; <a href="README.ru.md">Русский</a>
 </p>
@@ -57,13 +57,13 @@
 
 ```bash
 bash -ec '
-base="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.2"
+base="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.3"
 work="$(mktemp -d)"
 cd "$work"
-curl -fLO "$base/tux-desktop-pet-v1.3.2.zip"
+curl -fLO "$base/tux-desktop-pet-v1.3.3.zip"
 curl -fLO "$base/SHA256SUMS-full.txt"
 sha256sum -c SHA256SUMS-full.txt
-python3 -m zipfile -e tux-desktop-pet-v1.3.2.zip extracted
+python3 -m zipfile -e tux-desktop-pet-v1.3.3.zip extracted
 cd extracted/tux-desktop-pet
 bash install.sh
 bash "$HOME/.local/share/tux-desktop-pet/start.sh" --version
@@ -125,6 +125,6 @@ bash ~/.local/share/tux-desktop-pet/uninstall.sh
 
 [Установка](docs/INSTALLATION.md) · [Настройки](docs/CONFIGURATION.md) · [Диагностика](docs/TROUBLESHOOTING.md) · [Разработка](docs/DEVELOPMENT.md) · [Производительность](docs/PERFORMANCE.md)
 
-[История изменений](CHANGELOG.md) · [Релизы](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.2) · [Архив отчётов](docs/history/README.md) · [Участие в проекте](CONTRIBUTING.md) · [Безопасность](SECURITY.md)
+[История изменений](CHANGELOG.md) · [Релизы](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.3) · [Архив отчётов](docs/history/README.md) · [Участие в проекте](CONTRIBUTING.md) · [Безопасность](SECURITY.md)
 
 Исходный код: [MIT](LICENSE). Графика: [происхождение и лицензии](ASSET_CREDITS.md).
