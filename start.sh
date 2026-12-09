@@ -4,7 +4,7 @@ cd -- "$(dirname -- "$0")"
 action=${1:-play}
 usage(){ echo 'Usage: bash start.sh [--demo | --check | --wardrobe | --wardrobe-debug | --toy ball|fish | --terminal STATUS | --status | --stop | --restart | --version]' >&2; }
 case "$action" in
- --version) echo 'Tux Desktop Pet 1.3.3 — Caps Fix';exit 0;;
+ --version) echo 'Tux Desktop Pet 1.3.4 — Weather & Instant Menu';exit 0;;
  --toy) [[ $# == 2 && ( "$2" == ball || "$2" == fish ) ]] || { usage;exit 2; };;
  --terminal) [[ $# == 2 && "$2" =~ ^[0-9]+$ ]] || { usage;exit 2; };;
  play|--demo|--check|--wardrobe|--wardrobe-debug|--status|--stop|--restart) [[ $# -le 1 ]] || { usage;exit 2; };;
