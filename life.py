@@ -233,6 +233,26 @@ def sound(kind):
         except (OSError,subprocess.SubprocessError):
             pass
 
+def binding_matches(binding, start, key):
+    """Recognize the expected command only; do not claim other/stale bindings."""
+    import shlex
+    if binding.get('dispatcher') != 'exec':
+        return False
+    try:
+        args = shlex.split(str(binding.get('arg', '')))
+        if args and args[0] in ('bash', '/bin/bash', 'python3'):
+            args = args[1:]
+        if not args:
+            return False
+        script = Path(args[0]).expanduser().resolve()
+        target = Path(start).resolve()
+        expected = ['--wardrobe'] if key == 'A' else ['--toy', 'ball' if key == 'B' else 'fish']
+        if script == target and args[1:] == expected:
+            return True
+        return key in ('B','F') and script == target.with_name('toy.py') and args[1:] == expected[1:]
+    except (ValueError, OSError, RuntimeError):
+        return False
+
 def bind_wardrobe(start):
     """Repair the three Tux shortcuts without replacing unrelated bindings."""
     import shlex
@@ -253,8 +273,8 @@ def bind_wardrobe(start):
             if matches:
                 # An unrelated binding is never overwritten. Existing legacy
                 # Tux shortcuts remain valid if they point at the installed path.
-                if not any(b.get('dispatcher')=='exec' and ('tux-desktop-pet' in str(b.get('arg','')) or str(Path(start).resolve()) in str(b.get('arg',''))) and (('--wardrobe' in str(b.get('arg',''))) if key=='A' else (('toy.py' in str(b.get('arg','')) or '--toy' in str(b.get('arg',''))) and ('ball' if key=='B' else 'fish') in str(b.get('arg','')))) for b in matches):
-                    print(f'Win + Alt + {key}: existing binding preserved');result=False
+                if len(matches)!=1 or not binding_matches(matches[0], start, key):
+                    print(f'Win + Alt + {key}: conflicting, duplicate or stale binding preserved');result=False
                 continue
             r=call('keyword','bind',f'SUPER ALT, {key}, exec, '+command)
             if r.returncode==0 and r.stdout.strip()=='ok':

@@ -651,11 +651,11 @@ ShellRoot {
  Image {anchors.centerIn:parent;source:win.toyKind==="fish"?"frames/v29_fish.png":"frames/v29_ball.png";width:32;height:32;smooth:true;rotation:win.toyHeld?0:Math.max(-35,Math.min(35,win.toyVx/12))}
  MouseArea {id:toyMouse;anchors.fill:parent;acceptedButtons:Qt.LeftButton;preventStealing:true;hoverEnabled:true
  onEntered:if(win.ballHovered)toyHit.forceActiveFocus()
- property real lx:0;property real ly:0;property real stamp:0
- onPressed:m=>{var p=mapToItem(toyHit.parent,m.x,m.y);lx=p.x;ly=p.y;stamp=Date.now();win.toyHeld=true;win.huntAttempts=0;win.toyVx=0;win.toyVy=0;win.toyAge=0}
- onPositionChanged:m=>{if(!win.toyHeld)return;var p=mapToItem(toyHit.parent,m.x,m.y);var now=Date.now();var dt=Math.max(.012,(now-stamp)/1000);win.toyVx=.35*win.toyVx+.65*Math.max(-1800,Math.min(1800,(p.x-lx)/dt));win.toyVy=.35*win.toyVy+.65*Math.max(-1800,Math.min(1800,(p.y-ly)/dt));lx=p.x;ly=p.y;stamp=now;win.toyX=Math.max(15,Math.min(win.width-15,p.x));win.toyY=Math.max(15,Math.min(win.toyFloor,p.y))}
- onReleased:{win.toyHeld=false;win.pickupDelay=.35;if(Date.now()-stamp>130){win.toyVx=0;win.toyVy=0}}
- onCanceled:{win.toyHeld=false;win.pickupDelay=.35;win.toyVx=0;win.toyVy=0}
+ property real lx:0;property real ly:0;property real stamp:0;property string dragToyId:""
+ onPressed:m=>{dragToyId=win.toyId;var p=mapToItem(toyHit.parent,m.x,m.y);lx=p.x;ly=p.y;stamp=Date.now();win.toyHeld=true;win.huntAttempts=0;win.toyVx=0;win.toyVy=0;win.toyAge=0}
+ onPositionChanged:m=>{if(!win.toyHeld||dragToyId!==win.toyId)return;var p=mapToItem(toyHit.parent,m.x,m.y);var now=Date.now();var dt=Math.max(.012,(now-stamp)/1000);win.toyVx=.35*win.toyVx+.65*Math.max(-1800,Math.min(1800,(p.x-lx)/dt));win.toyVy=.35*win.toyVy+.65*Math.max(-1800,Math.min(1800,(p.y-ly)/dt));lx=p.x;ly=p.y;stamp=now;win.toyX=Math.max(15,Math.min(win.width-15,p.x));win.toyY=Math.max(15,Math.min(win.toyFloor,p.y))}
+ onReleased:{if(dragToyId!==win.toyId)return;win.toyHeld=false;win.pickupDelay=.35;if(Date.now()-stamp>130){win.toyVx=0;win.toyVy=0}}
+ onCanceled:{if(dragToyId!==win.toyId)return;win.toyHeld=false;win.pickupDelay=.35;win.toyVx=0;win.toyVy=0}
  }}
  Item {id:menuMask;x:lifeMenu.x;y:lifeMenu.y;width:win.menuOpen?lifeMenu.width:0;height:win.menuOpen?lifeMenu.height:0}
  // Wardrobe: live controls, not a promotional mockup.
