@@ -1,0 +1,42 @@
+name: Post-release audit
+on:
+  push:
+    branches: ['fix/post-release-audit']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow cairosvg PySide6
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-rus fonts-dejavu-core libegl1 libgl1
+      - name: Verify published archive and overlay audit changes
+        env:
+          GH_${{ github.token }}: TOKEN
+        run: |
+          mkdir -p "$RUNNER_TEMP/release"
+          gh release download v1.3 --repo trinadcatyi/tux-desktop-pet --pattern tux-desktop-pet-v1.3.zip --pattern SHA256SUMS.txt --dir "$RUNNER_TEMP/release"
+          (cd "$RUNNER_TEMP/release" && sha256sum -c SHA256SUMS.txt)
+          unzip -q "$RUNNER_TEMP/release/tux-desktop-pet-v1.3.zip" -d "$RUNNER_TEMP/release"
+          cp -an "$RUNNER_TEMP/release/tux-desktop-pet/." .
+      - name: Regression tests
+        run: |
+          bash -n start.sh install.sh uninstall.sh
+          python -m unittest discover -s tests -p test_platform_geometry.py
+          python tests/test_audit.py
+          node tests/test_motion.js
+          node tests/test_wardrobe.js
+          python tests/test_runtime_integration.py
+          python tests/test_install_update.py "$RUNNER_TEMP/release/tux-desktop-pet-v1.3.zip"
+      - name: Real Qt software rendering
+        if: always()
+        run: python tests/test_ui_qt.py "$RUNNER_TEMP/qt-previews"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qt-previews
+          path: ${{ runner.temp }}/qt-previews
