@@ -1,5 +1,7 @@
 """Check active documentation and render GFM locally in Chromium (not GitHub UI)."""
+import base64
 import html
+import xml.etree.ElementTree as ET
 import json
 import os
 import re
@@ -9,6 +11,7 @@ from urllib.parse import urlsplit, unquote
 from cmarkgfm import github_flavored_markdown_to_html
 from cmarkgfm.cmark import Options
 from playwright.sync_api import sync_playwright
+from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=Path(os.environ["RUNNER_TEMP"])/"readme-preview"
@@ -22,7 +25,7 @@ releases={tag:gh("repos/"+REPO+"/releases/tags/"+tag) for tag in ("v1.3","v1.3.1
 assets={tag:{a["name"]:a for a in r["assets"]} for tag,r in releases.items()}
 assert assets["v1.3.1"]["tux-desktop-pet-v1.3.1.zip"]["digest"]=="sha256:"+SHA
 assert gh("repos/"+REPO+"/releases/latest")["tag_name"]=="v1.3.1"
-paths=[*ROOT.glob("*.md"),*ROOT.glob("docs/*.md"),ROOT/"docs/history/README.md",ROOT/"art/README.md",ROOT/".github/ISSUE_TEMPLATE/bug_report.md"]
+paths=[*ROOT.glob("*.md"),*ROOT.glob("docs/*.md"),ROOT/"docs/history/README.md",ROOT/"art/README.md",ROOT/"docs/media/BRANDING.md",ROOT/".github/ISSUE_TEMPLATE/bug_report.md"]
 pattern=re.compile(r'\]\(([^\s)]+)\)|(?:src|href)="([^"]+)"')
 checked=set()
 for path in paths:
@@ -48,17 +51,45 @@ for s in (en,ru):
     assert SHA in s and "0/64" in s
     assert all(name in s for name in ("Black Liquid Glass","OLED","Paper","Super + Alt + A","Super + Alt + B","Super + Alt + F"))
 print("PASS bilingual install/update/uninstall commands and core controls")
+assert re.findall(r'<a href="([^"]+)"><img src="([^"]+)" alt="([^"]+)"></a>',en)==re.findall(r'<a href="([^"]+)"><img src="([^"]+)" alt="([^"]+)"></a>',ru)
+sprite=(ROOT/"frames/idle0.png").read_bytes()
+media=ROOT/"docs/media"
+svg_ns="{http://www.w3.org/2000/svg}"
+for name,w,h in (("banner",1600,480),("social-preview",1280,640)):
+    for source in ("","-source"):
+        p=media/(name+source+".svg")
+        assert p.stat().st_size<50000,p
+        node=ET.parse(p).getroot()
+        assert (node.attrib["width"],node.attrib["height"],node.attrib["viewBox"])==(str(w),str(h),f"0 0 {w} {h}")
+        images=node.findall(".//"+svg_ns+"image")
+        assert len(images)==1
+        uri=images[0].attrib["{http://www.w3.org/1999/xlink}href"]
+        assert uri.startswith("data:image/png;base64,") and base64.b64decode(uri.split(",",1)[1])==sprite
+        assert not node.findall(".//"+svg_ns+"script")
+        assert bool(node.findall(".//"+svg_ns+"text"))==bool(source)
+        print("BRANDING",p.name,p.stat().st_size,"bytes",w,h)
+with Image.open(media/"demo.gif") as gif:
+    assert gif.is_animated and gif.n_frames>1
+    print("PASS original animated GIF",gif.size,gif.n_frames,"frames")
+print("PASS vector branding dimensions, original embedded sprite, source and font-independent outlines")
 # Fetch existing release preview PNGs only; never modify published assets.
 for name in ("04-wardrobe.png","theme-dark.png","theme-oled.png","theme-light.png"):
     subprocess.run(["gh","release","download","v1.3","--repo",REPO,"--pattern",name,"--dir",str(OUT)],check=True)
 css=(ROOT/"node_modules/github-markdown-css/github-markdown.css").read_text()
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
+    for name,w,h in (("banner",1600,480),("social-preview",1280,640)):
+        page=browser.new_page(viewport={"width":w,"height":h},device_scale_factor=1)
+        page.goto((media/(name+".svg")).as_uri(),wait_until="load")
+        page.locator("svg").screenshot(path=str(OUT/(name+".png")),omit_background=True)
+        with Image.open(OUT/(name+".png")) as img:
+            assert img.size==(w,h),(name,img.size)
+        page.close()
     for lang,s in (("en",en),("ru",ru)):
         body=github_flavored_markdown_to_html(s,options=Options.CMARK_OPT_UNSAFE)
         for name in ("04-wardrobe.png","theme-dark.png","theme-oled.png","theme-light.png"):
             body=body.replace(BASE+"/releases/download/v1.3/"+name,(OUT/name).as_uri())
-        for name in ("tux.png","demo.gif","wardrobe.png"):
+        for name in ("banner.svg","demo.gif","wardrobe.png"):
             body=body.replace('src="docs/media/'+name+'"','src="'+(ROOT/"docs/media"/name).as_uri()+'"')
         document='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'\nhtml{margin:0;background:#fff} @media(prefers-color-scheme:dark){html{background:#0d1117}} body{margin:0} .markdown-body{box-sizing:border-box;max-width:900px;margin:0 auto;padding:32px} @media(max-width:600px){.markdown-body{padding:16px}} </style></head><body class="markdown-body"><article>'+body+'</article></body></html>'
         p=OUT/(lang+".html");p.write_text(document)
@@ -67,11 +98,12 @@ with sync_playwright() as pw:
                 page=browser.new_page(viewport={"width":width,"height":900},color_scheme=mode)
                 page.goto(p.as_uri(),wait_until="domcontentloaded")
                 page.locator("img").evaluate_all("(imgs) => Promise.all(imgs.map(i => i.decode().catch(()=>{})))")
-                metrics=page.evaluate("""() => ({scroll:document.documentElement.scrollWidth, width:innerWidth, bad:[...document.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src), title:document.querySelector('h1').getBoundingClientRect().width})""")
+                metrics=page.evaluate("""() => ({scroll:document.documentElement.scrollWidth, width:innerWidth, bad:[...document.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src), title:document.querySelector('h1').getBoundingClientRect().width, hero:[...document.querySelectorAll('img')].filter(i=>i.src.endsWith('/banner.svg')||i.src.endsWith('/demo.gif')).map(i=>{const r=i.getBoundingClientRect();return {width:r.width,height:r.height,center:r.left+r.width/2}})})""")
                 # A network-blocked badge is reported, not silently treated as rendered.
                 local_bad=[u for u in metrics["bad"] if u.startswith("file:")]
                 assert not local_bad,local_bad
                 assert metrics["scroll"]<=width+1,(lang,mode,width,metrics)
+                assert len(metrics["hero"])==2 and all(abs(i["center"]-width/2)<=2 and i["width"]>0 and i["height"]>0 for i in metrics["hero"]),metrics
                 page.screenshot(path=str(OUT/f"{lang}-{mode}-{width}.png"),full_page=True,animations="disabled")
                 print("RENDER",lang,mode,width,metrics)
                 page.close()

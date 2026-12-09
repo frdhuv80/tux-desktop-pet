@@ -2,7 +2,7 @@
 
 [Home / Главная](../README.md) · [Installation](INSTALLATION.md) · [Configuration](CONFIGURATION.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Development](DEVELOPMENT.md) · [Performance](PERFORMANCE.md)
 
-The source checkout contains runtime assets and developer tools. Ordinary installation does not require Pillow or CairoSVG. Keep original frames and prepared work/dance frames unchanged unless deliberately changing artwork.
+The source checkout contains runtime assets and developer tools. See [brand assets](media/BRANDING.md) for the editable SVG headers and social card. Ordinary installation does not require Pillow or CairoSVG. Keep original frames and prepared work/dance frames unchanged unless deliberately changing artwork.
 
 - `wardrobe_art.py`, `anatomy.py`, `attachment.py`, `extra_attachments.py`: current atlas generator and pose helpers. SVG and source PNG pairs in art/ are reproducible inputs.
 - `fit_outfits.py`, `motion_art.py`, `make_work.py`: legacy fitting and dance/work generators; retained for reproducibility. Do not run legacy generators over a release tree: they overwrite old inventory icons. Use a disposable checkout.

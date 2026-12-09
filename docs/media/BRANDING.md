@@ -14,3 +14,11 @@ The original `frames/idle0.png` (Git blob `cc7fa7bd108c1b33a841a4cd986349a1f26fe
 For a PNG social preview, export `social-preview.svg` at 1280 × 640 using Inkscape or CairoSVG. Upload it in GitHub Settings → General → Social preview. The editable variants retain text; the outlined files are presentation exports.
 
 Palette: graphite `#20252b` / `#111418`, warm white `#f5f4ef`, gold `#f5c65c`, muted gray `#b2b9c2`.
+
+## Repository presentation
+
+Suggested About description (repository settings):
+
+> An interactive desktop penguin for Hyprland — playful physics, animated wardrobe, game reactions and local-first privacy. Your desktop. His playground.
+
+Topics: `desktop-pet`, `hyprland`, `linux`, `quickshell`, `wayland`, `tux`, `penguin`, `qml`, `desktop-companion`, `desktop-mascot`, `archlinux`, `nixos`.
