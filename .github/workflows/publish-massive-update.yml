@@ -28,8 +28,8 @@ jobs:
           cat .release-stage/chunk-*.bin > "$RUNNER_TEMP/original.zip"
           python3 .release-stage/rebuild.py "$RUNNER_TEMP"
           endpoint="repos/$GITHUB_REPOSITORY/releases"
-          id=$(gh api --paginate "$endpoint" --jq '.[] | select(.tag_name=="v1.3" and .draft==true) | .id' | head -n1)
-          test -n "$id"
+          id=474655429
+          test "$(gh api "$endpoint/$id" --jq .draft)" = true
           echo "id=$id" >> "$GITHUB_OUTPUT"
           echo "ready=true" >> "$GITHUB_OUTPUT"
       - name: Verify and extract exact approved release
@@ -140,11 +140,30 @@ jobs:
           test "$(gh api "$endpoint" --jq .draft)" = true
           cp "$src/RELEASE_NOTES.md" "$RUNNER_TEMP/release-body.md"
           printf '\n\n## CI verification\n\nThe packaged source and assets were verified against the approved v1.6.3-based archive. Automated regression, installer, OCR and offscreen Qt checks passed on GitHub Actions. The theme screenshots are Qt test-harness captures, not a live Hyprland recording.\n' >> "$RUNNER_TEMP/release-body.md"
-          gh api --method PATCH "$endpoint" -f target_commitish="$TARGET_SHA" -f body="$(cat "$RUNNER_TEMP/release-body.md")" -F draft=true > /dev/null
-          gh release upload v1.3 tux-desktop-pet-v1.3.zip SHA256SUMS.txt "$src/docs/media/demo.gif" "$src/docs/media/wardrobe.png" "$src/RELEASE_VERIFICATION.md" "$RUNNER_TEMP/qt-previews/04-wardrobe.png" "$RUNNER_TEMP/qt-previews/theme-dark.png" "$RUNNER_TEMP/qt-previews/theme-light.png" "$RUNNER_TEMP/qt-previews/theme-oled.png" --repo "$GITHUB_REPOSITORY" --clobber
+          gh api --method PATCH "$endpoint" -f tag_name=v1.3 -f target_commitish="$TARGET_SHA" -f body="$(cat "$RUNNER_TEMP/release-body.md")" -F draft=true > /dev/null
+          upload_url=$(gh api "$endpoint" --jq '.upload_url | split("{")[0]')
+          test "$upload_url" = "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets"
+          for f in tux-desktop-pet-v1.3.zip SHA256SUMS.txt "$src/docs/media/demo.gif" "$src/docs/media/wardrobe.png" "$src/RELEASE_VERIFICATION.md" "$RUNNER_TEMP/qt-previews/04-wardrobe.png" "$RUNNER_TEMP/qt-previews/theme-dark.png" "$RUNNER_TEMP/qt-previews/theme-light.png" "$RUNNER_TEMP/qt-previews/theme-oled.png"; do
+            name=$(basename "$f")
+            digest=$(sha256sum "$f" | cut -d ' ' -f 1)
+            current=$(gh api "$endpoint/assets" --jq ".[] | select(.name==\"$name\") | .id")
+            if [[ -n "$current" ]]; then
+              gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$current" >/dev/null
+            fi
+            curl --fail-with-body --silent --show-error --retry 2 -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' -H 'Content-Type: application/octet-stream' --data-binary "@$f" "$upload_url?name=$name" > upload-result.json
+            python3 - "$name" "$digest" "$(stat -c %s "$f")" <<'PY'
+          import json,sys
+          a=json.load(open('upload-result.json'))
+          name,digest,size=sys.argv[1:]
+          assert a['name']==name and a['state']=='uploaded' and a['size']==int(size), a
+          if a.get('digest'):
+              assert a['digest']=='sha256:'+digest, a
+          print('Verified uploaded asset:',name,a['size'])
+          PY
+          done
           gh api "$endpoint/assets" --jq '.[].name' | sort > assets.txt
           for f in tux-desktop-pet-v1.3.zip SHA256SUMS.txt demo.gif wardrobe.png RELEASE_VERIFICATION.md 04-wardrobe.png theme-dark.png theme-light.png theme-oled.png; do grep -Fx "$f" assets.txt; done
-          gh api --method PATCH "$endpoint" -f target_commitish="$TARGET_SHA" -F draft=false -F prerelease=false -f make_latest=true > /dev/null
+          gh api --method PATCH "$endpoint" -f tag_name=v1.3 -f target_commitish="$TARGET_SHA" -F draft=false -F prerelease=false -f make_latest=true > /dev/null
           mkdir -p verify-download
           gh release download v1.3 --repo "$GITHUB_REPOSITORY" --pattern tux-desktop-pet-v1.3.zip --pattern SHA256SUMS.txt --dir verify-download
           (cd verify-download && sha256sum -c SHA256SUMS.txt)
