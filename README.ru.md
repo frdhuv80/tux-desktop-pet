@@ -53,18 +53,25 @@
 
 Требуются Hyprland / Wayland, Quickshell, Bash, Python 3, grim и Tesseract. Зависимости для Arch Linux и NixOS — в [инструкции установки](docs/INSTALLATION.md).
 
-Скачайте [полный ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.2/tux-desktop-pet-v1.3.2.zip) и [SHA256SUMS-full.txt](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.2/SHA256SUMS-full.txt) в одну папку. Откройте в ней терминал:
+Вставьте команду целиком в терминал (Bash, Zsh или Fish). Она скачает полный ZIP релиза и проверит SHA-256 перед установкой. Требуются curl и sha256sum; перед обновлением остановите работающий Tux.
 
 ```bash
+bash -ec '
+base="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.2"
+work="$(mktemp -d)"
+cd "$work"
+curl -fLO "$base/tux-desktop-pet-v1.3.2.zip"
+curl -fLO "$base/SHA256SUMS-full.txt"
 sha256sum -c SHA256SUMS-full.txt
-python3 -m zipfile -e tux-desktop-pet-v1.3.2.zip tux-extracted
-cd tux-extracted/tux-desktop-pet
+python3 -m zipfile -e tux-desktop-pet-v1.3.2.zip extracted
+cd extracted/tux-desktop-pet
 bash install.sh
-bash ~/.local/share/tux-desktop-pet/start.sh --version
-bash ~/.local/share/tux-desktop-pet/start.sh
+bash "$HOME/.local/share/tux-desktop-pet/start.sh" --version
+bash "$HOME/.local/share/tux-desktop-pet/start.sh"
+'
 ```
 
-Установка офлайн, без sudo, при наличии зависимостей. Используйте полный ZIP релиза, а не автоматический архив исходников GitHub. Перед обновлением остановите Tux; образы, настройки и словари сохраняются.
+После скачивания установка выполняется без sudo и без доступа к сети при наличии зависимостей. Используйте полный ZIP релиза, а не автоматический архив исходников GitHub. Образы, настройки и словари сохраняются. Команда устанавливает в стандартную папку; не запускайте её поверх приватной Creator’s Edition, если хотите сохранить её без изменений.
 
 <details>
 <summary>Архивный патч v1.3 → v1.3.1</summary>
