@@ -10,7 +10,7 @@
 
 [Скачать v1.3.1](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.1) · [История изменений](CHANGELOG.md)
 
-[![VirusTotal — 0 обнаружений](https://img.shields.io/badge/VirusTotal-0%20detections-brightgreen)](https://www.virustotal.com/gui/file/ff633f5a4873176f53de7f400a9350030527105459ba2d4b479dca286b797a7c?nocache=1) — по результату проверки полного ZIP v1.3.1, сообщённому автором проекта. Отсутствие обнаружений не гарантирует безопасность.
+[![VirusTotal — 0 обнаружений](https://img.shields.io/badge/VirusTotal-0%20detections-brightgreen)](https://www.virustotal.com/gui/file/ff633f5a4873176f53de7f400a9350030527105459ba2d4b479dca286b797a7c?nocache=1)
 
 ![Демонстрация кадров приложения](docs/media/demo.gif)
 

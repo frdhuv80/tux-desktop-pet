@@ -10,7 +10,7 @@
 
 [Download v1.3.1](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.1) · [Changelog](CHANGELOG.md)
 
-[![VirusTotal — 0 detections reported](https://img.shields.io/badge/VirusTotal-0%20detections-brightgreen)](https://www.virustotal.com/gui/file/ff633f5a4873176f53de7f400a9350030527105459ba2d4b479dca286b797a7c?nocache=1) — maintainer-reported scan result for the full v1.3.1 ZIP. A clean scan is not a guarantee of safety.
+[![VirusTotal — 0 detections reported](https://img.shields.io/badge/VirusTotal-0%20detections-brightgreen)](https://www.virustotal.com/gui/file/ff633f5a4873176f53de7f400a9350030527105459ba2d4b479dca286b797a7c?nocache=1)
 
 ![Animation sampler from the packaged sprites](docs/media/demo.gif)
 
