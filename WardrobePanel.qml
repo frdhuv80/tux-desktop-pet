@@ -8,7 +8,6 @@ Rectangle {
     id: panel
     required property var controller
     property string page: "Wardrobe"
-    onPageChanged: if (scroll) scroll.contentY=0
     property string category: "All"
     property string searchQuery: ""
     property string presetName: ""
