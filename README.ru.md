@@ -1,72 +1,61 @@
-<p align="center"><img src="docs/media/tux.png" alt="Tux" width="112"></p>
+<p align="center">
+  <img src="docs/media/tux.png" width="112" alt="Tux">
+</p>
+<h1 align="center">Tux Desktop Pet</h1>
+<p align="center"><strong>Твой рабочий стол. Его игровая площадка.</strong></p>
+<p align="center">Интерактивный пингвин для Linux: карабкается по окнам, играет, примеряет одежду и смеётся при поражениях.</p>
+<p align="center">
+  <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.1"><img src="https://img.shields.io/github/v/release/trinadcatyi/tux-desktop-pet?style=flat-square&amp;color=576d83" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-576d83?style=flat-square" alt="MIT code license"></a>
+  <a href="docs/INSTALLATION.md"><img src="https://img.shields.io/badge/Hyprland-Wayland-576d83?style=flat-square" alt="Hyprland / Wayland"></a>
+  <a href="https://github.com/trinadcatyi/tux-desktop-pet/actions/workflows/post-release-audit.yml?query=branch%3Acleanup%2Frepository-polish"><img src="https://img.shields.io/github/actions/workflow/status/trinadcatyi/tux-desktop-pet/post-release-audit.yml?branch=cleanup%2Frepository-polish&amp;style=flat-square" alt="Regression CI"></a>
+  <a href="https://www.virustotal.com/gui/file/ff633f5a4873176f53de7f400a9350030527105459ba2d4b479dca286b797a7c"><img src="https://img.shields.io/badge/VirusTotal-0%2F64-brightgreen?style=flat-square" alt="VirusTotal 0/64"></a>
+</p>
+<p align="center">
+  <strong><a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.1/tux-desktop-pet-v1.3.1.zip">Скачать v1.3.1 ↓</a></strong>
+  &nbsp;·&nbsp; <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.1">Все файлы релиза</a>
+  &nbsp;·&nbsp; <a href="README.md">English</a>
+  &nbsp;·&nbsp; <a href="README.ru.md">Русский</a>
+</p>
+<p align="center">
+  <img src="docs/media/demo.gif" alt="Демонстрация анимаций Tux" width="680">
+</p>
+<p align="center"><sub>Демонстрация из кадров и атласов приложения, не запись рабочего стола. VirusTotal: 0/64 для полного ZIP v1.3.1 с SHA-256 из отчёта.</sub></p>
 
-# Tux Desktop Pet · v1.3.1
+## Знакомьтесь: Tux
 
-**Твой рабочий стол. Его игровая площадка.**
+- **Компаньон на рабочем столе.** Ходит, бегает, карабкается по окнам, спит, реагирует на курсор и поглаживания. Работает за ноутбуком и танцует под музыку.
+- **Мультяшная физика.** Подбрасывайте Tux, бросайте мяч, предлагайте рыбку или наблюдайте за его лазерами.
+- **Игровые реакции.** Радуется победам и смеётся при поражениях, распознавая поддерживаемые игровые надписи.
+- **Свой стиль.** Наряжайте Tux и настраивайте поведение, компаньона и мониторы в Tux Studio.
 
-Интерактивный пингвин для Linux: карабкается по окнам, играет, примеряет одежду и смеётся при поражениях.
+## Tux Studio
 
-[English](README.md) · [Русский](README.ru.md) · [Релизы](https://github.com/trinadcatyi/tux-desktop-pet/releases) · [Ошибки](https://github.com/trinadcatyi/tux-desktop-pet/issues)
+Откройте гардероб и настройки сочетанием **Super + Alt + A**.
 
-![GitHub release](https://img.shields.io/github/v/release/trinadcatyi/tux-desktop-pet) ![License](https://img.shields.io/github/license/trinadcatyi/tux-desktop-pet) ![Platform](https://img.shields.io/badge/platform-Hyprland%20%2F%20Wayland-1698a5)
+<p align="center"><img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/04-wardrobe.png" width="720" alt="Гардероб Tux Studio"></p>
 
-[Скачать v1.3.1](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.1) · [История изменений](CHANGELOG.md)
+**40 аксессуаров · 4 независимых слота · 12 сохраняемых образов · 12 режимов предпросмотра**
 
-[![VirusTotal — 0 обнаружений](https://img.shields.io/badge/VirusTotal-0%20detections-brightgreen)](https://www.virustotal.com/gui/file/ff633f5a4873176f53de7f400a9350030527105459ba2d4b479dca286b797a7c?nocache=1)
+Сочетайте головные уборы, очки, шейные и аудиоаксессуары. Ищите предметы, просматривайте анимации и сохраняйте любимые образы. Выбирайте из трёх уровней эффектов и пяти акцентных цветов.
 
-0/64 обнаружений для полного ZIP v1.3.1 (SHA-256 указан в отчёте).
+<p align="center"><img src="docs/media/wardrobe.png" width="680" alt="Все 40 аксессуаров на Tux"></p>
 
-![Демонстрация кадров приложения](docs/media/demo.gif)
+### Три темы
 
-*Офлайн-демонстрация из настоящих спрайтов и атласов одежды; не запись работающего рабочего стола.*
+<p align="center">
+  <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-dark.png"><img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-dark.png" width="220" alt="Black Liquid Glass"></a>
+  <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-oled.png"><img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-oled.png" width="220" alt="OLED"></a>
+  <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-light.png"><img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-light.png" width="220" alt="Paper"></a>
+</p>
+<p align="center"><strong>Black Liquid Glass · OLED · Paper</strong></p>
+<p align="center"><sub>Полупрозрачная тёмная, глубокая чёрная и тёплая светлая темы. Нажмите на изображение, чтобы увеличить. Предпросмотры панели, не запись работающего Hyprland.</sub></p>
 
-## Возможности
+## Установка
 
-- Ходит, бегает, карабкается, прыгает, спит, кувыркается, смеётся и стреляет лазерами.
-- Играет с мячом, ловит рыбку, реагирует на курсор и поглаживание. Распознаёт игровые надписи через локальный OCR.
-- Работает за ноутбуком в режиме Work Together и танцует под включённую музыку. Дополнительные реакции на батарею, терминал и режим компаньона.
-- Темы Black Liquid Glass, OLED и Paper, три уровня эффектов, пять цветов акцента, поиск по гардеробу.
-- 40 предметов в четырёх слотах (18 на голову, 8 на лицо, 9 на шею, 5 аудио), до 12 сохраняемых комплектов, предпросмотр анимаций.
+Требуются Hyprland / Wayland, Quickshell, Bash, Python 3, grim и Tesseract. Зависимости для Arch Linux и NixOS — в [инструкции установки](docs/INSTALLATION.md).
 
-![Все 40 предметов на исходных спрайтах](docs/media/wardrobe.png)
-
-## Гардероб и настройки
-
-Откройте **Tux Studio** сочетанием `Super + Alt + A`. Гардероб и настройки собраны в четырёх вкладках.
-
-### Гардероб
-
-<p align="center"><img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/04-wardrobe.png" alt="Предпросмотр гардероба Tux Studio" width="760"></p>
-
-- **40 аксессуаров:** 18 головных уборов, 8 очков, 9 шейных и 5 аудиоаксессуаров.
-- Сочетайте по одному предмету из каждого слота. Новый предмет заменяет только свой слот, повторное нажатие снимает надетый аксессуар.
-- Поиск и фильтры по каталогу, анимированная примерочная и сохранение до 12 именованных образов.
-- Предпросмотр движений, карабканья, сна и других анимаций прямо в панели.
-
-### Настройки
-
-| Вкладка | Возможности |
-|---|---|
-| **Behaviour** | Музыка, работа за ноутбуком, взаимодействие с курсором, второй пингвин, игровые реакции, терминал, батарея, звуки, производительность. |
-| **Displays** | Текущий монитор и необязательное перемещение между мониторами в состоянии покоя. |
-| **Appearance** | Три темы, три уровня эффектов и пять акцентных цветов. |
-
-| Black Liquid Glass | OLED | Paper |
-| :---: | :---: | :---: |
-| <img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-dark.png" alt="Предпросмотр Black Glass" width="270"> | <img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-oled.png" alt="Предпросмотр OLED" width="270"> | <img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-light.png" alt="Предпросмотр Paper" width="270"> |
-| Полупрозрачная тёмная тема | Глубокий чёрный без прозрачности | Тёплая светлая тема |
-
-Доступны режимы **Performance**, **Balanced** и **Ultra Glass**, а также золотой, голубой, мятный, розовый и фиолетовый акценты. Эффекты Ultra Glass применяются к теме Black Glass.
-
-*Предпросмотры панели взяты из файлов релиза, это не запись работающего Hyprland.*
-
-## Требования
-
-Hyprland, Quickshell, Python 3, Bash, grim и Tesseract. [Зависимости Arch и Nix](docs/INSTALLATION.md).
-
-## Установка и запуск
-
-Скачайте `tux-desktop-pet-v1.3.1.zip` и `SHA256SUMS-full.txt` из файлов релиза. В каталоге загрузки:
+Скачайте [полный ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.1/tux-desktop-pet-v1.3.1.zip) и [SHA256SUMS-full.txt](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.1/SHA256SUMS-full.txt) в одну папку. Откройте в ней терминал:
 
 ```bash
 sha256sum -c SHA256SUMS-full.txt
@@ -77,9 +66,12 @@ bash ~/.local/share/tux-desktop-pet/start.sh --version
 bash ~/.local/share/tux-desktop-pet/start.sh
 ```
 
-Полный пакет устанавливается офлайн, без sudo, в `~/.local/share/tux-desktop-pet/`. Можно передать другой каталог в `install.sh`, изменив пути запуска. Установщик проверяет контрольные суммы кадров и гардероба до записи файлов.
+Установка офлайн, без sudo, при наличии зависимостей. Используйте полный ZIP релиза, а не автоматический архив исходников GitHub. Перед обновлением остановите Tux; образы, настройки и словари сохраняются.
 
-**Обновление с v1.3 небольшим патчем:** скачайте `tux-desktop-pet-v1.3.1-patch.zip` и `SHA256SUMS.txt` из того же релиза. Понадобится ранее полученный локальный ZIP v1.3. Остановите Tux перед обновлением (если уже остановлен, пропустите первую команду).
+<details>
+<summary>Обновление с v1.3 небольшим патчем</summary>
+
+Скачайте [ZIP патча](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.1/tux-desktop-pet-v1.3.1-patch.zip) и [SHA256SUMS.txt](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.1/SHA256SUMS.txt). Сохраните исходный локальный ZIP v1.3 в той же папке. Если Tux уже остановлен, пропустите команду остановки.
 
 ```bash
 bash ~/.local/share/tux-desktop-pet/start.sh --stop
@@ -90,33 +82,44 @@ bash ~/.local/share/tux-desktop-pet/start.sh --version
 bash ~/.local/share/tux-desktop-pet/start.sh
 ```
 
-Для расширенной установки и обновления см. [инструкцию](docs/INSTALLATION.md).
+</details>
+
+[Нестандартные пути, зависимости и параметры запуска →](docs/INSTALLATION.md)
 
 ## Управление
 
-| Действие | Управление |
-|---|---|
-| Погладить | ЛКМ / ПКМ по Tux |
-| Переместить или бросить | ЛКМ, перетащить и отпустить |
-| Гардероб и настройки | Super + Alt + A |
-| Мяч | Super + Alt + B |
-| Рыбка | Super + Alt + F |
-| Бросить игрушку | ЛКМ, перетащить и отпустить |
+| Действие | Назначение |
+| --- | --- |
+| ЛКМ / ПКМ по Tux | Погладить |
+| Перетащить и отпустить Tux | Переместить или бросить |
+| Super + Alt + A | Гардероб и настройки |
+| Super + Alt + B | Создать мяч |
+| Super + Alt + F | Создать рыбку |
+| Перетащить и отпустить игрушку | Бросить её |
+| Delete над свободным мячом | Удалить (доставка клавиши в Hyprland ещё не проверена) |
 
-Delete над свободным мячом (доставка клавиши в Hyprland пока не проверена). [Настройка сочетаний](docs/CONFIGURATION.md).
+[Настройка сочетаний и автозапуска →](docs/CONFIGURATION.md)
 
-**Удаление** (сначала остановите Tux):
+<details>
+<summary>Удаление</summary>
+
 ```bash
 bash ~/.local/share/tux-desktop-pet/start.sh --stop
 bash ~/.local/share/tux-desktop-pet/uninstall.sh
 ```
 
+Настройки и словари сохраняются. Добавленные вручную сочетания удаляются отдельно.
+
+</details>
+
 ## Конфиденциальность
 
-OCR обрабатывает игровые снимки локально. Нет телеметрии. Настройки остаются на устройстве. [Подробнее](PRIVACY.md).
+Игровые реакции используют локальный захват экрана и Tesseract, без телеметрии и отправки снимков. Автоматическое распознавание отключается в Behaviour. Настройки остаются на устройстве. [Политика конфиденциальности](PRIVACY.md).
 
 ## Документация
 
-[Установка](docs/INSTALLATION.md) · [Настройки](docs/CONFIGURATION.md) · [Диагностика](docs/TROUBLESHOOTING.md) · [Разработка](docs/DEVELOPMENT.md) · [Производительность](docs/PERFORMANCE.md) · [История](docs/history/README.md)
+[Установка](docs/INSTALLATION.md) · [Настройки](docs/CONFIGURATION.md) · [Диагностика](docs/TROUBLESHOOTING.md) · [Разработка](docs/DEVELOPMENT.md) · [Производительность](docs/PERFORMANCE.md)
 
-Код: [MIT](LICENSE) · [Графика](ASSET_CREDITS.md) · [Безопасность](SECURITY.md) · [Изменения](CHANGELOG.md).
+[История изменений](CHANGELOG.md) · [Релизы](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.1) · [Архив отчётов](docs/history/README.md) · [Участие в проекте](CONTRIBUTING.md) · [Безопасность](SECURITY.md)
+
+Исходный код: [MIT](LICENSE). Графика: [происхождение и лицензии](ASSET_CREDITS.md).

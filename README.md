@@ -1,72 +1,61 @@
-<p align="center"><img src="docs/media/tux.png" alt="Tux" width="112"></p>
-
-# Tux Desktop Pet · v1.3.1
-
-**Your desktop. His playground.**
-
-An interactive Linux penguin that climbs, plays, dresses up and laughs when you lose.
-
-[English](README.md) · [Русский](README.ru.md) · [Releases](https://github.com/trinadcatyi/tux-desktop-pet/releases) · [Issues](https://github.com/trinadcatyi/tux-desktop-pet/issues)
-
-![GitHub release](https://img.shields.io/github/v/release/trinadcatyi/tux-desktop-pet) ![License](https://img.shields.io/github/license/trinadcatyi/tux-desktop-pet) ![Platform](https://img.shields.io/badge/platform-Hyprland%20%2F%20Wayland-1698a5)
-
-[Download v1.3.1](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.1) · [Changelog](CHANGELOG.md)
-
-[![VirusTotal — 0 detections reported](https://img.shields.io/badge/VirusTotal-0%20detections-brightgreen)](https://www.virustotal.com/gui/file/ff633f5a4873176f53de7f400a9350030527105459ba2d4b479dca286b797a7c?nocache=1)
-
-0/64 detections for the full v1.3.1 ZIP (SHA-256 in the report).
-
-![Animation sampler from the packaged sprites](docs/media/demo.gif)
-
-*Offline animation sampler from the actual packaged sprites and accessory atlases; not a recording of the live desktop.*
+<p align="center">
+  <img src="docs/media/tux.png" width="112" alt="Tux">
+</p>
+<h1 align="center">Tux Desktop Pet</h1>
+<p align="center"><strong>Your desktop. His playground.</strong></p>
+<p align="center">An interactive Linux penguin that climbs, plays, dresses up and laughs when you lose.</p>
+<p align="center">
+  <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.1"><img src="https://img.shields.io/github/v/release/trinadcatyi/tux-desktop-pet?style=flat-square&amp;color=576d83" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-576d83?style=flat-square" alt="MIT code license"></a>
+  <a href="docs/INSTALLATION.md"><img src="https://img.shields.io/badge/Hyprland-Wayland-576d83?style=flat-square" alt="Hyprland / Wayland"></a>
+  <a href="https://github.com/trinadcatyi/tux-desktop-pet/actions/workflows/post-release-audit.yml?query=branch%3Acleanup%2Frepository-polish"><img src="https://img.shields.io/github/actions/workflow/status/trinadcatyi/tux-desktop-pet/post-release-audit.yml?branch=cleanup%2Frepository-polish&amp;style=flat-square" alt="Regression CI"></a>
+  <a href="https://www.virustotal.com/gui/file/ff633f5a4873176f53de7f400a9350030527105459ba2d4b479dca286b797a7c"><img src="https://img.shields.io/badge/VirusTotal-0%2F64-brightgreen?style=flat-square" alt="VirusTotal 0/64"></a>
+</p>
+<p align="center">
+  <strong><a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.1/tux-desktop-pet-v1.3.1.zip">Download v1.3.1 ↓</a></strong>
+  &nbsp;·&nbsp; <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.1">Release assets</a>
+  &nbsp;·&nbsp; <a href="README.md">English</a>
+  &nbsp;·&nbsp; <a href="README.ru.md">Русский</a>
+</p>
+<p align="center">
+  <img src="docs/media/demo.gif" alt="Tux animation demo" width="680">
+</p>
+<p align="center"><sub>Demo composed from packaged sprites and atlases, not a desktop recording. VirusTotal: 0/64 for the full v1.3.1 ZIP with the SHA-256 in the report.</sub></p>
 
 ## Meet Tux
 
-- Walks, runs, climbs and jumps on your desktop; sleeps, tumbles, laughs and shoots lasers.
-- Fetches a ball, catches a fish, responds to the cursor and petting. Reacts to supported game result banners with local OCR.
-- Types on a laptop with Work Together and dances while music is playing. Optional battery, terminal and companion reactions.
-- Black Liquid Glass, OLED and Paper themes, with three effect levels, five accent colours and a searchable wardrobe.
-- 40 accessories in four independent slots (18 head, 8 face, 9 neck, 5 audio), with up to 12 saved outfits and animation previews.
+- **Desktop companion.** Walks, runs, climbs windows, sleeps and reacts to the cursor and petting. Works at a laptop and dances to music.
+- **Playful physics.** Toss Tux, throw a ball, offer a fish or watch him fire lasers.
+- **Game reactions.** Celebrates victories and laughs at defeats when supported game banners are recognized.
+- **Make him yours.** Dress up Tux and personalize the companion, behaviour and display settings in Tux Studio.
 
-![All 40 items rendered on the packaged Tux sprite](docs/media/wardrobe.png)
+## Tux Studio
 
-## Wardrobe & settings
+Open the wardrobe and settings with **Super + Alt + A**.
 
-Open **Tux Studio** with `Super + Alt + A`. Four tabs keep the wardrobe and preferences in one place.
+<p align="center"><img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/04-wardrobe.png" width="720" alt="Tux Studio wardrobe"></p>
 
-### Wardrobe
+**40 accessories · 4 independent slots · 12 saved outfits · 12 animation previews**
 
-<p align="center"><img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/04-wardrobe.png" alt="Tux Studio wardrobe preview" width="760"></p>
+Mix headwear, eyewear, neckwear and audio accessories. Search the collection, preview animations and save your favourite looks. Choose from three effect levels and five accent colours.
 
-- **40 accessories:** 18 headwear, 8 eyewear, 9 neckwear and 5 audio items.
-- Combine one item from each of the four slots. Equipping another item replaces only its own slot; click an equipped item again to remove it.
-- Search and filter the inventory, try outfits in the animated fitting room, and save up to 12 named looks.
-- Preview movement, climbing, sleeping and other animations without leaving the panel.
+<p align="center"><img src="docs/media/wardrobe.png" width="680" alt="All 40 accessories rendered on Tux"></p>
 
-### Settings
+### Three themes
 
-| Tab | Controls |
-|---|---|
-| **Behaviour** | Music, laptop work, cursor interaction, second penguin, game recognition, terminal and battery reactions, sounds, performance mode. |
-| **Displays** | Current monitor and optional following across displays while idle. |
-| **Appearance** | Three themes, three effect levels and five accent colours. |
+<p align="center">
+  <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-dark.png"><img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-dark.png" width="220" alt="Black Liquid Glass"></a>
+  <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-oled.png"><img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-oled.png" width="220" alt="OLED"></a>
+  <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-light.png"><img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-light.png" width="220" alt="Paper"></a>
+</p>
+<p align="center"><strong>Black Liquid Glass · OLED · Paper</strong></p>
+<p align="center"><sub>Translucent dark, true black and warm light. Tap a preview to enlarge. Rendered panel previews, not a live Hyprland recording.</sub></p>
 
-| Black Liquid Glass | OLED | Paper |
-| :---: | :---: | :---: |
-| <img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-dark.png" alt="Black Glass preview" width="270"> | <img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-oled.png" alt="OLED preview" width="270"> | <img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-light.png" alt="Paper preview" width="270"> |
-| Translucent dark surface | Opaque true black | Warm light surface |
+## Install
 
-Choose **Performance**, **Balanced** or **Ultra Glass** effects and a gold, ice, mint, rose or violet accent. Ultra Glass effects apply to the Black Glass theme.
+Requires Hyprland / Wayland, Quickshell, Bash, Python 3, grim and Tesseract. See [installation requirements](docs/INSTALLATION.md) for Arch Linux and NixOS.
 
-*Panel previews are from the release assets, not a live Hyprland recording.*
-
-## Requirements
-
-Hyprland, Quickshell, Python 3, Bash, grim and Tesseract. [Arch and Nix dependencies](docs/INSTALLATION.md).
-
-## Install and run
-
-Download `tux-desktop-pet-v1.3.1.zip` and `SHA256SUMS-full.txt` from the release assets. In the download directory:
+Download the [full ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.1/tux-desktop-pet-v1.3.1.zip) and [SHA256SUMS-full.txt](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.1/SHA256SUMS-full.txt) into the same folder. Open a terminal there:
 
 ```bash
 sha256sum -c SHA256SUMS-full.txt
@@ -77,9 +66,12 @@ bash ~/.local/share/tux-desktop-pet/start.sh --version
 bash ~/.local/share/tux-desktop-pet/start.sh
 ```
 
-The full package installs offline to `~/.local/share/tux-desktop-pet/` without sudo. To use a different directory, pass it to `install.sh`; adjust all launcher paths accordingly. The installer validates both sprite and wardrobe manifests before writing.
+Installs offline without sudo when dependencies are available. Use the full release ZIP rather than GitHub's automatic source ZIP. For an upgrade, stop Tux first; existing outfits, settings and dictionaries are retained.
 
-**Small patch for existing v1.3 users:** download `tux-desktop-pet-v1.3.1-patch.zip` and `SHA256SUMS.txt` from the same release. Keep your existing local v1.3 ZIP. Stop Tux first (skip the first command if already stopped).
+<details>
+<summary>Update from v1.3 using the small patch</summary>
+
+Download the [patch ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.1/tux-desktop-pet-v1.3.1-patch.zip) and [SHA256SUMS.txt](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.1/SHA256SUMS.txt). Keep the original local v1.3 ZIP in the same folder. Skip the stop command if Tux is already stopped.
 
 ```bash
 bash ~/.local/share/tux-desktop-pet/start.sh --stop
@@ -90,33 +82,44 @@ bash ~/.local/share/tux-desktop-pet/start.sh --version
 bash ~/.local/share/tux-desktop-pet/start.sh
 ```
 
-For custom paths, upgrades and source snapshots, see [installation](docs/INSTALLATION.md).
+</details>
+
+[Custom paths, dependencies and launcher options →](docs/INSTALLATION.md)
 
 ## Controls
 
 | Input | Action |
-|---|---|
-| Left click / right click Tux | Pet Tux |
-| Left drag and release Tux | Move or throw him |
-| Super + Alt + A | Wardrobe & Settings |
-| Super + Alt + B | Spawn ball at cursor |
-| Super + Alt + F | Spawn fish at cursor |
-| Left drag and release toy | Throw the toy |
+| --- | --- |
+| Left / right click Tux | Pet Tux |
+| Drag and release Tux | Move or throw him |
+| Super + Alt + A | Wardrobe & settings |
+| Super + Alt + B | Spawn a ball |
+| Super + Alt + F | Spawn a fish |
+| Drag and release a toy | Throw it |
+| Delete over a loose ball | Remove it (live key routing not yet verified) |
 
-Delete while hovering over a loose ball (live Hyprland key routing not yet verified). [Configure shortcuts](docs/CONFIGURATION.md).
+[Configure shortcuts and autostart →](docs/CONFIGURATION.md)
 
-**Uninstall** (stop Tux first):
+<details>
+<summary>Uninstall</summary>
+
 ```bash
 bash ~/.local/share/tux-desktop-pet/start.sh --stop
 bash ~/.local/share/tux-desktop-pet/uninstall.sh
 ```
 
-## Privacy
+Settings and dictionaries are retained. Remove manually configured shortcuts separately.
 
-Game OCR runs locally. No telemetry. Settings stay on your device. [Details](PRIVACY.md).
+</details>
+
+## Local-first privacy
+
+Game recognition uses local screen capture and Tesseract, with no telemetry or screenshot uploads. Disable automatic recognition in Behaviour. Preferences stay on your device. [Privacy policy](PRIVACY.md).
 
 ## Documentation
 
-[Installation](docs/INSTALLATION.md) · [Configuration](docs/CONFIGURATION.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Development](docs/DEVELOPMENT.md) · [Performance](docs/PERFORMANCE.md) · [History](docs/history/README.md)
+[Installation](docs/INSTALLATION.md) · [Configuration](docs/CONFIGURATION.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Development](docs/DEVELOPMENT.md) · [Performance](docs/PERFORMANCE.md)
 
-Code: [MIT](LICENSE) · [Artwork](ASSET_CREDITS.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md).
+[Changelog](CHANGELOG.md) · [Releases](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.1) · [History](docs/history/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+Source code: [MIT](LICENSE). Artwork: [credits and licensing](ASSET_CREDITS.md).
