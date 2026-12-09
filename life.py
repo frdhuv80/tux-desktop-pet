@@ -14,7 +14,7 @@ CONFIG = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home()/'.config')/'tux-d
 RUNTIME = Path(os.environ.get('XDG_RUNTIME_DIR') or (CONFIG/'runtime'))
 DEFAULTS = dict(music=True, battery=True, terminal=True, cursor=True,
                 sounds=False, performance=False, outfit={}, outfit_presets=[], companion=False,
-                follow_monitor=False, work=True, ocr=True, onboarding_seen=False, ui_theme='dark', effects='balanced', accent='gold')
+                follow_monitor=False, work=True, ocr=True, onboarding_seen=False, ui_theme='dark', effects='balanced', accent='gold', desktop_weather='none')
 # A single generated catalog is shared by Python and QML; legacy IDs remain stable.
 CATALOG = json.loads((Path(__file__).resolve().parent/'wardrobe_catalog.json').read_text(encoding='utf-8'))
 SLOTS = {slot: tuple(item['key'] for item in CATALOG if item['slot'].lower()==slot)
@@ -73,6 +73,8 @@ def load_settings():
             result[key]=value
         elif key=='effects' and value in ('performance','balanced','ultra'):
             result[key]=value
+        elif key=='desktop_weather' and value in ('none','snow','rain','sun'):
+            result[key]=value
         elif key=='accent' and value in ('gold','ice','mint','rose','violet'):
             result[key]=value
     if 'outfit' not in raw and isinstance(raw.get('accessory'),str) and raw['accessory'] in ACCESSORIES:
@@ -111,6 +113,7 @@ def update_settings(changes):
                 value=normalize_presets(value)
             elif key=='ui_theme' and value not in ('dark','light','oled'):raise ValueError('invalid theme')
             elif key=='effects' and value not in ('performance','balanced','ultra'):raise ValueError('invalid effects')
+            elif key=='desktop_weather' and value not in ('none','snow','rain','sun'):raise ValueError('invalid desktop weather')
             elif key=='accent' and value not in ('gold','ice','mint','rose','violet'):raise ValueError('invalid accent')
             settings[key]=value
         atomic_json(CONFIG/'life.json',settings)
