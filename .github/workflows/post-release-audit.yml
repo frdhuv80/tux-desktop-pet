@@ -127,3 +127,26 @@ jobs:
         if: matrix.distro == 'nix'
         run: |
           docker run --rm -v "$PWD:/src:ro" nixos/nix:latest sh -c 'set -e; nix-channel --add https://nixos.org/channels/nixos-26.05 nixpkgs; nix-channel --update; cd /src; nix-shell ./shell.nix --run "command -v python3 && (command -v qs || command -v quickshell) && tesseract --tessdata-dir \"\$TUX_TESSDATA_DIR\" --list-langs && bash ./install.sh /tmp/tux && bash /tmp/tux/start.sh --version && bash /tmp/tux/uninstall.sh /tmp/tux"'
+  documentation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install cmarkgfm playwright
+      - run: npm install --no-save --ignore-scripts github-markdown-css
+      - run: python -m playwright install --with-deps chromium
+      - name: Check active links and render both README languages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tests/check_docs.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: readme-render-previews
+          path: ${{ runner.temp }}/readme-preview/*.png
+          retention-days: 7
