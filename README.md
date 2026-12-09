@@ -1,7 +1,7 @@
 <h1 align="center"><img src="docs/media/banner.svg" alt="Tux Desktop Pet — Your desktop. His playground." width="800"></h1>
 <p align="center">An interactive Linux penguin that climbs, plays, dresses up and laughs when you lose.</p>
 <p align="center">
-  <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.1"><img src="https://img.shields.io/github/v/release/trinadcatyi/tux-desktop-pet?style=flat-square&amp;color=576d83" alt="Latest release"></a>
+  <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/latest"><img src="https://img.shields.io/github/v/release/trinadcatyi/tux-desktop-pet?style=flat-square&amp;color=576d83" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-576d83?style=flat-square" alt="MIT code license"></a>
   <a href="docs/INSTALLATION.md"><img src="https://img.shields.io/badge/Hyprland-Wayland-576d83?style=flat-square" alt="Hyprland / Wayland"></a>
   <a href="https://github.com/trinadcatyi/tux-desktop-pet/actions/workflows/post-release-audit.yml?query=branch%3Acleanup%2Frepository-polish"><img src="https://img.shields.io/github/actions/workflow/status/trinadcatyi/tux-desktop-pet/post-release-audit.yml?branch=cleanup%2Frepository-polish&amp;style=flat-square" alt="Regression CI"></a>
@@ -15,7 +15,7 @@
   &nbsp;·&nbsp; <a href="README.ru.md">Русский</a>
 </p>
 <p align="center">
-  <img src="docs/media/demo.gif" alt="Tux animation demo" width="560">
+  <img src="docs/media/demo.gif" alt="Tux animation demo" width="448">
 </p>
 <p align="center"><sub>Demo composed from packaged sprites and atlases, not a desktop recording.</sub></p>
 
