@@ -6,11 +6,11 @@ Automatic game recognition uses grim to capture the focused supported game windo
 
 Settings and mood are stored under `${XDG_CONFIG_HOME:-$HOME/.config}/tux-desktop-pet/`. Local runtime messages include toy coordinates, wardrobe events and explicitly supplied terminal exit-status categories. No command text or keystrokes are collected. Music status is obtained via local MPRIS.
 
-The installer can download the verified original frame archive from GitHub. Weather is disabled, including previously saved Auto settings. Updates are installed manually. No background update download or installation is implemented in this build.
+The installer can download the verified original frame archive from GitHub. Legacy weather preferences are ignored; weather is not implemented. Updates are installed manually. No background update download or installation is implemented in this build.
 
 Remove local settings/cache and runtime files if you want to reset data; see the README for paths. Other software, such as system package managers, GitHub and the compositor, follows its own privacy policy.
 
 ## Кратко по-русски
-OCR обрабатывает игровые снимки локально; его можно выключить в Behaviour. Снимки не отправляются в облако. Диагностика --check может захватывать целый монитор. История команд и нажатия клавиш не записываются. Погода по заданным координатам — необязательная сетевая функция. Установка и ручная проверка обновлений могут обращаться к GitHub.
+OCR обрабатывает игровые снимки локально; его можно выключить в Behaviour. Снимки не отправляются в облако. Диагностика --check может захватывать целый монитор. История команд и нажатия клавиш не записываются. Погодная функция удалена; старые погодные настройки игнорируются. Установка и ручная проверка обновлений могут обращаться к GitHub.
 
-Release preparation note: the reviewed build has no automatic update downloader or telemetry endpoint. Weather requests are disabled in `life.py`; the installer retains a checksum-pinned GitHub fallback for missing original frames. The full prepared ZIP includes those frames. This is a source inspection, not a network trace of a live compositor session.
+The full prepared ZIP includes the original frames. These statements are based on source inspection and tests, not a live network trace.

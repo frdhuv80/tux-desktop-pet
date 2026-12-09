@@ -39,9 +39,9 @@ with tempfile.TemporaryDirectory() as d:
     with patch.object(life,'CONFIG',root),patch.object(life,'RUNTIME',root):
         for broken in ('{broken','['*2000+'0'+']'*2000,'x'*262145):
             (root/'life.json').write_text(broken);assert life.load_settings()==life.DEFAULTS
-        life.atomic_json(root/'life.json',{'accessory':'crown','snow':True,'activities':True})
+        life.atomic_json(root/'life.json',{'accessory':'crown','snow':True,'activities':True,'weather':'auto','weather_lat':'12','weather_lon':'34'})
         assert life.load_settings()['outfit']=={'head':'crown'}
-        assert 'snow' not in life.load_settings() and 'activities' not in life.load_settings()
+        assert not {'snow','activities','weather','weather_lat','weather_lon'} & life.load_settings().keys()
         combo={'head':'crown','face':'glasses','neck':'scarf','audio':'headphones'}
         life.update_settings({'outfit':combo,'music':False,'ocr':False,'onboarding_seen':True})
         for theme in ('dark','light','oled'):
@@ -73,8 +73,9 @@ with tempfile.TemporaryDirectory() as d:
             life.atomic_json(root/'tux-terminal-event.json',bad);assert life.terminal_event() is None
         life.atomic_json(root/'tux-terminal-event.json',{'time':time.time(),'id':'good','kind':'win'});assert life.terminal_event()['kind']=='win'
         life.atomic_json(root/'tux-wardrobe.json',{'time':time.time(),'id':'good'});assert life.menu_event()=='good'
-        with patch.object(life.urllib.request,'urlopen') as request:
-            assert life.weather_mode(life.load_settings())=='none'; request.assert_not_called()
+        assert not {'weather','weather_lat','weather_lon'} & life.load_settings().keys()
+        assert not hasattr(life,'weather_mode') and 'weather_mode' not in life.snapshot()
+        assert not any((ROOT/'art'/name).exists() for name in ('rain.png','snow.png','sun.png'))
         assert not life.music_playing() if not life.shutil.which('playerctl') else True
 print('PASS preferences: corruption, 45 theme/effect/accent combinations, migration, exclusive slots, invalid input, event expiration, offline default')
 

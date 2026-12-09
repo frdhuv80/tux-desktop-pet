@@ -9,20 +9,17 @@ import tempfile
 import time
 import math
 import fcntl
-import urllib.request
-import urllib.parse
 
 CONFIG = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home()/'.config')/'tux-desktop-pet'
 RUNTIME = Path(os.environ.get('XDG_RUNTIME_DIR') or (CONFIG/'runtime'))
 DEFAULTS = dict(music=True, battery=True, terminal=True, cursor=True,
-                sounds=False, performance=False, outfit={}, outfit_presets=[], weather='none', companion=False,
-                follow_monitor=False, work=True, ocr=True, onboarding_seen=False, ui_theme='dark', effects='balanced', accent='gold', weather_lat='', weather_lon='')
+                sounds=False, performance=False, outfit={}, outfit_presets=[], companion=False,
+                follow_monitor=False, work=True, ocr=True, onboarding_seen=False, ui_theme='dark', effects='balanced', accent='gold')
 # A single generated catalog is shared by Python and QML; legacy IDs remain stable.
 CATALOG = json.loads((Path(__file__).resolve().parent/'wardrobe_catalog.json').read_text(encoding='utf-8'))
 SLOTS = {slot: tuple(item['key'] for item in CATALOG if item['slot'].lower()==slot)
          for slot in ('head','face','neck','audio')}
 ACCESSORIES = ('none',)+tuple(item['key'] for item in CATALOG)
-WEATHER = ('none','rain','cold','sun','auto')
 MAX_PRESETS=12
 def normalize_outfit(value):
     if not isinstance(value,dict):return {}
@@ -78,10 +75,6 @@ def load_settings():
             result[key]=value
         elif key=='accent' and value in ('gold','ice','mint','rose','violet'):
             result[key]=value
-        elif key=='weather' and value in WEATHER:
-            result[key]=value
-        elif key in ('weather_lat','weather_lon') and isinstance(value,str):
-            result[key]=value
     if 'outfit' not in raw and isinstance(raw.get('accessory'),str) and raw['accessory'] in ACCESSORIES:
         result['outfit']=replace_item({},raw['accessory'])
     return result
@@ -116,12 +109,6 @@ def update_settings(changes):
             elif key=='outfit_presets':
                 if not isinstance(value,list) or normalize_presets(value)!=value:raise ValueError('invalid outfit presets')
                 value=normalize_presets(value)
-            elif key in ('weather_lat','weather_lon'):
-                if not isinstance(value,str):raise ValueError('expected coordinates')
-                if value:
-                    n=float(value)
-                    if not math.isfinite(n) or abs(n)>(90 if key=='weather_lat' else 180):raise ValueError('invalid coordinates')
-            elif key=='weather' and value not in WEATHER:raise ValueError('invalid weather')
             elif key=='ui_theme' and value not in ('dark','light','oled'):raise ValueError('invalid theme')
             elif key=='effects' and value not in ('performance','balanced','ultra'):raise ValueError('invalid effects')
             elif key=='accent' and value not in ('gold','ice','mint','rose','violet'):raise ValueError('invalid accent')
@@ -187,10 +174,6 @@ def menu_event():
     except (OSError,ValueError,TypeError,KeyError):
         return ''
 
-def weather_mode(settings):
-    # Temporarily disabled, including legacy saved Auto settings.
-    return 'none'
-
 WORK_CLASSES=frozenset((
     'kitty','alacritty','foot','footclient','wezterm','org.wezfurlong.wezterm',
     'com.mitchellh.ghostty','ghostty','konsole','org.kde.konsole',
@@ -220,7 +203,7 @@ def snapshot():
     return {'settings':settings,'playing':settings['music'] and music_playing(),
             'battery':battery_info() if settings['battery'] else {'level':-1,'charging':False},
             'terminal':terminal_event() if settings['terminal'] else None,'mood':read_profile(),
-            'wardrobe':menu_event(),'weather_mode':weather_mode(settings),
+            'wardrobe':menu_event(),
             'working':settings['work'] and not settings['performance'] and work_focused()}
 
 def sound(kind):

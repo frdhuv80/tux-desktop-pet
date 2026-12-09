@@ -1,18 +1,13 @@
-# Artwork credits
+# Code and artwork credits
 
-- Additional artwork: Microsoft Fluent Emoji 3D PNGs, copyright Microsoft Corporation, MIT. Exact source revision and license in [art/README.md](art/README.md) and [art/LICENSE](art/LICENSE). Fitted clothing is derived from those images by fit_outfits.py.
-- Original pet animation frames (v38): these images were generated using ChatGPT specifically for Tux Desktop Pet. The frames are preserved byte-for-byte from the project's v1.2 archive and listed in `frames.sha256`. This provenance statement is not a grant of third-party rights. An image from Reddit was used as a visual reference when generating the original frames through ChatGPT. The identity and license of that reference have not been independently established. OpenAI's [Terms of Use](https://openai.com/policies/terms-of-use/) assign OpenAI's rights in output to the user to the extent permitted by law, but do not clear third-party input or output rights. The exact generation-date terms have not been independently established. No change to the original artwork or animation is made by v1.3.1.
-- Work animation: make_work.py derives frames from the existing pet sprite and draws a laptop. Its underlying sprite has the same provenance limitation.
-- AI-generated promotional mockups are not application assets and should not be represented as live screenshots.
+## Original project code
+The project's original source code is licensed under [MIT](LICENSE).
 
-- motion_art.py derives transparent clothing layers and dance frames from the existing original frames and fitted Fluent PNGs. The original sprite provenance limitation still applies.
+## Original Tux animation frames
+The original v38 animation frames were generated with ChatGPT specifically for Tux Desktop Pet, using an image from Reddit as a visual reference. The frames are preserved byte-for-byte and listed in `frames.sha256`; work/dance art derives from these sprites. The reference image's identity and license have not been independently established. OpenAI's [Terms of Use](https://openai.com/policies/terms-of-use/) assign its rights in output to the user to the extent permitted by law, but do not clear third-party rights; the exact generation-date terms have not been independently established.
 
-- attachment.py uses original vector-style glasses, headphone and scarf geometry; headwear and bow tie retain the licensed Fluent PNG artwork. The underlying pet frames are unchanged.
+## Project-specific wardrobe artwork
+The 40-item wardrobe uses SVG artwork created for the project by `wardrobe_art.py` and its prepared PNGs, icons and fitted atlases. The current wardrobe does not use the legacy Fluent fitting layers.
 
-- 1.6 wardrobe: `wardrobe_art.py` generates original shaded SVG artwork specific to this project's pose overlay system. SVG sources and a reproducible compositor are included. The new runtime overlays use these assets, not the legacy Fluent emoji artwork. Prior credits remain for the legacy inputs retained in the archive.
-
-## Code license and artwork provenance
-
-The project's MIT license applies to its original source code. It does not automatically license third-party images, reference artwork, or AI-generated output; separately credited resources retain their own applicable terms. The documented method of creation does not establish the scope of permission to redistribute the resulting images.
-
-The v1.2 release description and its English/Russian README were inspected: they describe mechanics but do not identify the upstream sprite author or a redistribution license. No LICENSE file was found at that historical tag. The preserved frame checksums establish identity, not permission. The full v1.3.1 package includes the unchanged generated frames; a separate code-only patch is also available. This does not represent independent legal clearance or an assertion about the reference image's license. The existing release history remains untouched.
+## Third-party artwork
+Microsoft Fluent Emoji 3D PNGs (copyright Microsoft Corporation, MIT) remain for the music, low-battery and charging indicators (`music.png`, `battery.png`, `charge.png`), and seven legacy generator source images (`glasses.png`, `headphones.png`, `hat.png`, `cap.png`, `crown.png`, `scarf.png`, `bowtie.png`). The latter are developer inputs only. See [source revision and attribution](art/README.md) and [Microsoft MIT license](art/LICENSE).

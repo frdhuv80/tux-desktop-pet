@@ -56,7 +56,7 @@ ShellRoot {
      else if(!gamewatch.running && !ocrRetry.running)gamewatch.running=true
  }}
  // Local optional features: leave the existing physics and sprite sheets intact.
- property var lifeSettings: ({music:true,battery:true,terminal:true,cursor:true,sounds:false,performance:false,outfit:{},outfit_presets:[],weather:"none",companion:false,follow_monitor:false,work:true,ocr:true,onboarding_seen:false,ui_theme:"dark",effects:"balanced",accent:"gold"})
+ property var lifeSettings: ({music:true,battery:true,terminal:true,cursor:true,sounds:false,performance:false,outfit:{},outfit_presets:[],companion:false,follow_monitor:false,work:true,ocr:true,onboarding_seen:false,ui_theme:"dark",effects:"balanced",accent:"gold"})
  property bool profileLoaded: false
  property bool musicPlaying: false
  property real musicEpoch: 0
