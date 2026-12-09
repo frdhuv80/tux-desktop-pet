@@ -5,9 +5,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-576d83?style=flat-square" alt="MIT code license"></a>
   <a href="docs/INSTALLATION.md"><img src="https://img.shields.io/badge/Hyprland-Wayland-576d83?style=flat-square" alt="Hyprland / Wayland"></a>
   <a href="https://github.com/trinadcatyi/tux-desktop-pet/actions/workflows/post-release-audit.yml?query=branch%3Acleanup%2Frepository-polish"><img src="https://img.shields.io/github/actions/workflow/status/trinadcatyi/tux-desktop-pet/post-release-audit.yml?branch=cleanup%2Frepository-polish&amp;style=flat-square" alt="Regression CI"></a>
-  <a href="https://www.virustotal.com/gui/file/ff633f5a4873176f53de7f400a9350030527105459ba2d4b479dca286b797a7c"><img src="https://img.shields.io/badge/VirusTotal-v1.3.1%20%7C%200%2F64-brightgreen?style=flat-square" alt="VirusTotal v1.3.1 0/64"></a>
+  <a href="https://www.virustotal.com/gui/file/03e0dd9e3441c46db5961bdc9cf93db096afb29a9e1f6614579dc02a714e9cd7"><img src="https://img.shields.io/badge/VirusTotal-v1.3.2%20%7C%200%2F62-brightgreen?style=flat-square" alt="VirusTotal v1.3.2 0/62"></a>
 </p>
-<p align="center"><sub>VirusTotal: 0/64 for the previous full v1.3.1 ZIP only. v1.3.2 scan pending.</sub></p>
+<p align="center"><sub>VirusTotal: 0/62 for the full v1.3.2 ZIP only (SHA-256 in the report).</sub></p>
 <p align="center">
   <strong><a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.2/tux-desktop-pet-v1.3.2.zip">Download v1.3.2 ↓</a></strong>
   &nbsp;·&nbsp; <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.2">Release assets</a>
