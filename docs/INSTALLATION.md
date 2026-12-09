@@ -55,7 +55,7 @@ All the following are supported launcher arguments:
 
 Pass these to `bash ~/.local/share/tux-desktop-pet/start.sh`.
 
-**Update:** stop the old pet, extract the matching new ZIP into a fresh directory, and rerun its installer. Existing dictionaries, preferences and outfits are preserved; new dictionary defaults are stored as `.dist` files. For a complete source checkout, fetch tags and switch to the desired verified release before reinstalling. Do not mix asset files from different versions.
+**Update:** stop the old pet, extract the matching new ZIP into a fresh directory, and rerun its installer. Existing dictionaries, preferences and outfits are preserved; new dictionary defaults are stored as `.dist` files. The v1.3.1 tag contains the original patch snapshot, not the full tree. For source-based reproduction of the full v1.3.1 ZIP use the recorded snapshot `6274cb679a76d92c6a23b25a2b3784ef807367d0`; prefer the checksum-verified published full ZIP for installation. Do not mix asset files from different versions.
 
 **Uninstall:**
 
@@ -123,7 +123,7 @@ bash ~/.local/share/tux-desktop-pet/start.sh
 
 Передавайте параметр в `bash ~/.local/share/tux-desktop-pet/start.sh`.
 
-**Обновление:** остановите старую версию, распакуйте новый ZIP в отдельный каталог и запустите его установщик. Словари, настройки и комплекты сохраняются; новые образцы словарей записываются как `.dist`. При установке из полного репозитория получите теги и переключитесь на нужную проверенную версию. Не смешивайте ассеты разных версий.
+**Обновление:** остановите старую версию, распакуйте новый ZIP в отдельный каталог и запустите его установщик. Словари, настройки и комплекты сохраняются; новые образцы словарей записываются как `.dist`. Тег v1.3.1 содержит первоначальный снимок патча, а не полное дерево. Снимок исходников полной сборки: `6274cb679a76d92c6a23b25a2b3784ef807367d0`; для установки предпочтителен опубликованный ZIP с проверенной SHA-256. Не смешивайте ассеты разных версий.
 
 **Удаление:**
 

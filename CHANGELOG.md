@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — repository cleanup
+
+- Shorter bilingual README; detailed guides and historical reports moved to `docs/`.
+- Retired unused weather settings and old fitted PNGs; legacy saved weather keys are ignored.
+- Runtime-only installation with the frame inspector retained; development tools and legacy generator inputs remain in source.
+- Uninstall ownership validation and disabled-OCR regression coverage.
+- No changes to original frames, physics, themes, wardrobe catalog or retained artwork. Published releases and tags remain unchanged.
+
 ## v1.3.1 — Bug Fix & Stability Update
 
 - Reject invalid zero/negative-height window platforms.
@@ -10,7 +18,7 @@
 - Retire obsolete release workflows and extend read-only regression CI.
 - Original sprites, accessory catalog, themes and physics parameters unchanged.
 
-Distribution: full offline ZIP and a separate small code-only patch. Arch and Nix container checks passed; live Hyprland and GPU measurements remain unverified. See ASSET_CREDITS.md for the maintainer-reported artwork provenance.
+Distribution: full offline ZIP and a separate small code-only patch. Arch and Nix container checks passed; live Hyprland and GPU measurements remain unverified. See ASSET_CREDITS.md for the artwork provenance.
 
 ## v1.3 — Massive Update
 
