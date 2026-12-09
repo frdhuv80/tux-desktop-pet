@@ -285,7 +285,7 @@ Rectangle {
             Layout.fillWidth:true;Layout.preferredHeight:58;Layout.leftMargin:16;Layout.rightMargin:12;spacing:10
             Image{source:panel.reactionTicks>8?"frames/blink"+(12-panel.reactionTicks)%4+".png":"frames/idle0.png";Layout.preferredWidth:32;Layout.preferredHeight:32;fillMode:Image.PreserveAspectFit;smooth:true}
             Label{text:"Tux Desktop Pet";font.pixelSize:15;font.weight:Font.DemiBold}
-            Label{text:"STUDIO / 1.3.4";color:panel.muted;font.pixelSize:11;visible:panel.width>390}
+            Label{text:"STUDIO / 1.3.5";color:panel.muted;font.pixelSize:11;visible:panel.width>390}
             Item{Layout.fillWidth:true}
             Label{text:panel.reactionTicks>0?panel.reactionText:"SUPER  ALT  A";color:panel.reactionTicks>0?panel.accent:panel.muted;font.pixelSize:11;visible:panel.width>600}
             Button{objectName:"helpButton";glyph:"help";tip:"Quick guide";quiet:true;implicitWidth:34;Accessible.name:"Quick guide";onClicked:panel.openGuide()}
