@@ -29,7 +29,7 @@ source=Path(sys.argv[1]).resolve()
 requested=Path(sys.argv[2]).expanduser().absolute()
 if requested.is_symlink():sys.exit("Refusing symlinked install destination")
 destination=requested.resolve()
-files = ["install.sh","uninstall.sh","start.sh","shell.qml","motion.js","WardrobePanel.qml","shell.nix","gamewatch.py","toy.py","life.py","outcomes.txt","games.json","SECURITY.md","PRIVACY.md","ASSET_CREDITS.md","LICENSE","frames.sha256","wardrobe_catalog.json","wardrobe_atlas.json","wardrobe.js","WardrobeOverlay.qml","wardrobe.sha256","anatomy_debug.js","WardrobeDebug.qml","CHANGELOG.md"]
+files = ["install.sh","uninstall.sh","start.sh","shell.qml","motion.js","WardrobePanel.qml","WeatherLayer.qml","weather.js","shell.nix","gamewatch.py","toy.py","life.py","outcomes.txt","games.json","SECURITY.md","PRIVACY.md","ASSET_CREDITS.md","LICENSE","frames.sha256","wardrobe_catalog.json","wardrobe_atlas.json","wardrobe.js","WardrobeOverlay.qml","wardrobe.sha256","anatomy_debug.js","WardrobeDebug.qml","CHANGELOG.md"]
 obsolete_root = set(["fit_outfits.py","make_work.py","motion_art.py","attachment.py","extra_attachments.py","README.md","README.ru.md","AUDIT.md","wardrobe_art.py","WARDROBE_UPDATE.md","anatomy.py","anatomy_landmarks.json","wardrobe_audit.py","ANATOMY_UPDATE.md","RUNTIME_UPDATE.md","CONTRIBUTING.md","RELEASE_NOTES.md"])
 obsolete_art = set(["attachment-v3.txt","attachment-v4.txt","bowtie.png","cap.png","crown.png","glasses.png","hat.png","headphones.png","rain.png","scarf.png","snow.png","sun.png","worn-bowtie.png","worn-cap.png","worn-crown.png","worn-glasses.png","worn-hat.png","worn-headphones.png","worn-scarf.png"])
 configs = ('outcomes.txt', 'games.json')
@@ -48,10 +48,10 @@ try:
         # Prepared runtime only; source art and generators stay in the checkout.
         import re
         for p in (source/'art').iterdir():
-            if p.name in ('LICENSE','README.md','wardrobe-v5.txt','battery.png','charge.png','music.png') or re.fullmatch(r'(?:atlas|icon)-[a-z0-9_-]+\.png',p.name) or re.fullmatch(r'(?:work|dance)-[0-9]{2}\.png',p.name):
+            if p.name in ('LICENSE','README.md','wardrobe-v5.txt','battery.png','charge.png','music.png','sand.png') or re.fullmatch(r'(?:atlas|icon)-[a-z0-9_-]+\.png',p.name) or re.fullmatch(r'(?:work|dance)-[0-9]{2}\.png',p.name):
                 if p.is_symlink() or not p.is_file():raise ValueError('Unexpected art path: '+p.name)
                 shutil.copyfile(p,art/p.name)
-        for name in ('LICENSE','README.md','wardrobe-v5.txt','battery.png','charge.png','music.png',*[f'work-{n:02}.png' for n in range(36)],*[f'dance-{n:02}.png' for n in range(48)]):
+        for name in ('LICENSE','README.md','wardrobe-v5.txt','battery.png','charge.png','music.png','sand.png',*[f'work-{n:02}.png' for n in range(36)],*[f'dance-{n:02}.png' for n in range(48)]):
             if not (art/name).is_file():raise ValueError('Missing prepared runtime asset: '+name)
         frames = stage / 'frames'
         frames.mkdir()
