@@ -60,7 +60,9 @@ jobs:
           python wardrobe_audit.py --output "$RUNNER_TEMP/wardrobe-audit"
           python tests/render_fit_gifs.py "$RUNNER_TEMP/release/tux-desktop-pet-v1.3.zip" "$RUNNER_TEMP/fit-gifs"
       - name: Real Qt software rendering
-        run: python tests/test_ui_qt.py "$RUNNER_TEMP/qt-previews"
+        run: |
+          python tests/test_toy_qt.py
+          python tests/test_ui_qt.py "$RUNNER_TEMP/qt-previews"
       - name: License gate and code-only audit artifact
         run: |
           mkdir -p "$RUNNER_TEMP/code-only"

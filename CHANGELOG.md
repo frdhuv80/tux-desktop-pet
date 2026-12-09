@@ -6,6 +6,7 @@
 - Prevent ball pickup during dragging, preserve catching a raised fish, reset stale pursuit on toy replacement, ignore obsolete drag callbacks.
 - Add a scoped Delete handler for a hovered loose ball; live compositor key routing remains unverified.
 - Detect duplicate, conflicting and stale A/B/F bindings without overwriting other applications' shortcuts.
+- Fix vertically misplaced fitting room and overflow of long equipped-item labels without changing the visual design.
 - Retire obsolete release workflows and extend read-only regression CI.
 - Original sprites, accessory catalog, themes and physics parameters unchanged.
 

@@ -10,3 +10,7 @@
 - attachment.py uses original vector-style glasses, headphone and scarf geometry; headwear and bow tie retain the licensed Fluent PNG artwork. The underlying pet frames are unchanged.
 
 - 1.6 wardrobe: `wardrobe_art.py` generates original shaded SVG artwork specific to this project's pose overlay system. SVG sources and a reproducible compositor are included. The new runtime overlays use these assets, not the legacy Fluent emoji artwork. Prior credits remain for the legacy inputs retained in the archive.
+
+## v1.3.1 publication gate
+
+The v1.2 release description and its English/Russian README were inspected: they describe mechanics but do not identify the upstream sprite author or a redistribution license. No LICENSE file was found at that historical tag. The preserved frame checksums establish identity, not permission. No new distributable archive or stable release is authorized until the provenance and applicable redistribution terms are documented. The existing release history remains untouched.
