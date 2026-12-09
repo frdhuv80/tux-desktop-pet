@@ -1,8 +1,4 @@
-<p align="center">
-  <img src="docs/media/tux.png" width="112" alt="Tux">
-</p>
-<h1 align="center">Tux Desktop Pet</h1>
-<p align="center"><strong>Your desktop. His playground.</strong></p>
+<h1 align="center"><img src="docs/media/banner.svg" alt="Tux Desktop Pet — Your desktop. His playground." width="800"></h1>
 <p align="center">An interactive Linux penguin that climbs, plays, dresses up and laughs when you lose.</p>
 <p align="center">
   <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.1"><img src="https://img.shields.io/github/v/release/trinadcatyi/tux-desktop-pet?style=flat-square&amp;color=576d83" alt="Latest release"></a>
@@ -19,15 +15,16 @@
   &nbsp;·&nbsp; <a href="README.ru.md">Русский</a>
 </p>
 <p align="center">
-  <img src="docs/media/demo.gif" alt="Tux animation demo" width="420">
+  <img src="docs/media/demo.gif" alt="Tux animation demo" width="560">
 </p>
 <p align="center"><sub>Demo composed from packaged sprites and atlases, not a desktop recording.</sub></p>
 
 ## Meet Tux
 
-- **Desktop companion.** Walks, runs, climbs windows, sleeps and reacts to the cursor and petting. Works at a laptop and dances to music.
+- **Desktop companion.** Walks, runs, climbs windows, sleeps and reacts to the cursor and petting.
 - **Playful physics.** Toss Tux, throw a ball, offer a fish or watch him fire lasers.
 - **Game reactions.** Celebrates victories and laughs at defeats when supported game banners are recognized.
+- **Music & Work Together.** Dances to music and works at a laptop alongside you.
 - **Make him yours.** Dress up Tux and personalize the companion, behaviour and display settings in Tux Studio.
 
 ## Tux Studio

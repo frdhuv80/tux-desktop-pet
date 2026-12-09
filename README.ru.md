@@ -1,8 +1,4 @@
-<p align="center">
-  <img src="docs/media/tux.png" width="112" alt="Tux">
-</p>
-<h1 align="center">Tux Desktop Pet</h1>
-<p align="center"><strong>Твой рабочий стол. Его игровая площадка.</strong></p>
+<h1 align="center"><img src="docs/media/banner.svg" alt="Tux Desktop Pet — Your desktop. His playground." width="800"></h1>
 <p align="center">Интерактивный пингвин для Linux: карабкается по окнам, играет, примеряет одежду и смеётся при поражениях.</p>
 <p align="center">
   <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.1"><img src="https://img.shields.io/github/v/release/trinadcatyi/tux-desktop-pet?style=flat-square&amp;color=576d83" alt="Latest release"></a>
@@ -19,15 +15,16 @@
   &nbsp;·&nbsp; <a href="README.ru.md">Русский</a>
 </p>
 <p align="center">
-  <img src="docs/media/demo.gif" alt="Демонстрация анимаций Tux" width="420">
+  <img src="docs/media/demo.gif" alt="Демонстрация анимаций Tux" width="560">
 </p>
 <p align="center"><sub>Демонстрация из кадров и атласов приложения, не запись рабочего стола.</sub></p>
 
 ## Знакомьтесь: Tux
 
-- **Компаньон на рабочем столе.** Ходит, бегает, карабкается по окнам, спит, реагирует на курсор и поглаживания. Работает за ноутбуком и танцует под музыку.
+- **Компаньон на рабочем столе.** Ходит, бегает, карабкается по окнам, спит, реагирует на курсор и поглаживания.
 - **Мультяшная физика.** Подбрасывайте Tux, бросайте мяч, предлагайте рыбку или наблюдайте за его лазерами.
 - **Игровые реакции.** Радуется победам и смеётся при поражениях, распознавая поддерживаемые игровые надписи.
+- **Музыка и Work Together.** Танцует под музыку и работает за ноутбуком рядом с вами.
 - **Свой стиль.** Наряжайте Tux и настраивайте поведение, компаньона и мониторы в Tux Studio.
 
 ## Tux Studio
