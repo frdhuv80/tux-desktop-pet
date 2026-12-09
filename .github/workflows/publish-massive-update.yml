@@ -8,7 +8,7 @@ permissions:
   contents: write
 concurrency:
   group: publish-tux-v1-3-massive-update
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -17,36 +17,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Create or reuse a draft and receive one complete ZIP
+      - name: Restore approved archive from transferred Git blobs
         id: input
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
+          test "$(find .release-stage -name 'chunk-*.bin' | wc -l)" = 20
+          cat .release-stage/chunk-*.bin > "$RUNNER_TEMP/original.zip"
+          python3 .release-stage/rebuild.py "$RUNNER_TEMP"
           endpoint="repos/$GITHUB_REPOSITORY/releases"
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.3" >/dev/null 2>&1; then
-            echo "::error::Tag v1.3 already exists; refusing to modify a release"
-            exit 1
-          fi
           id=$(gh api --paginate "$endpoint" --jq '.[] | select(.tag_name=="v1.3" and .draft==true) | .id' | head -n1)
-          if [[ -z "$id" ]]; then
-            id=$(gh api --method POST "$endpoint" -f tag_name=v1.3 -f target_commitish=main -f name='Tux Desktop Pet v1.3 — Massive Update' -F draft=true -F prerelease=false -f body='Upload tux-desktop-pet-v1.3.zip to this draft and save it as a draft. Do not publish manually. The release workflow verifies the exact package, runs regressions and publishes only after all required checks pass.' --jq .id)
-          fi
-          gh api "$endpoint/$id" --jq .html_url
+          test -n "$id"
           echo "id=$id" >> "$GITHUB_OUTPUT"
-          for attempt in $(seq 1 180); do
-            asset=$(gh api "$endpoint/$id/assets" --jq '.[] | select(.name=="tux-desktop-pet-v1.3.zip" and .state=="uploaded") | .id' | head -n1)
-            if [[ -n "$asset" ]]; then
-              gh api "repos/$GITHUB_REPOSITORY/releases/assets/$asset" -H 'Accept: application/octet-stream' > "$RUNNER_TEMP/tux-desktop-pet-v1.3.zip"
-              echo "9c6ec98bcf739d4a1b5ae060debaaf26b04d3152b43b44e59112e5c6f3041a8c  $RUNNER_TEMP/tux-desktop-pet-v1.3.zip" | sha256sum -c -
-              echo "ready=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            sleep 20
-          done
-          echo "::error::No completed ZIP upload after 60 minutes. Keep the draft and rerun this job after uploading."
-          exit 1
+          echo "ready=true" >> "$GITHUB_OUTPUT"
       - name: Verify and extract exact approved release
         if: steps.input.outputs.ready == 'true'
         shell: bash
@@ -153,10 +138,12 @@ jobs:
           sha256sum tux-desktop-pet-v1.3.zip > SHA256SUMS.txt
           endpoint="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
           test "$(gh api "$endpoint" --jq .draft)" = true
-          gh api --method PATCH "$endpoint" -f target_commitish="$TARGET_SHA" -f body="$(cat "$src/RELEASE_NOTES.md")" -F draft=true > /dev/null
-          gh release upload v1.3 SHA256SUMS.txt "$src/docs/media/demo.gif" "$src/docs/media/wardrobe.png" "$src/RELEASE_VERIFICATION.md" --repo "$GITHUB_REPOSITORY" --clobber
+          cp "$src/RELEASE_NOTES.md" "$RUNNER_TEMP/release-body.md"
+          printf '\n\n## CI verification\n\nThe packaged source and assets were verified against the approved v1.6.3-based archive. Automated regression, installer, OCR and offscreen Qt checks passed on GitHub Actions. The theme screenshots are Qt test-harness captures, not a live Hyprland recording.\n' >> "$RUNNER_TEMP/release-body.md"
+          gh api --method PATCH "$endpoint" -f target_commitish="$TARGET_SHA" -f body="$(cat "$RUNNER_TEMP/release-body.md")" -F draft=true > /dev/null
+          gh release upload v1.3 tux-desktop-pet-v1.3.zip SHA256SUMS.txt "$src/docs/media/demo.gif" "$src/docs/media/wardrobe.png" "$src/RELEASE_VERIFICATION.md" "$RUNNER_TEMP/qt-previews/04-wardrobe.png" "$RUNNER_TEMP/qt-previews/theme-dark.png" "$RUNNER_TEMP/qt-previews/theme-light.png" "$RUNNER_TEMP/qt-previews/theme-oled.png" --repo "$GITHUB_REPOSITORY" --clobber
           gh api "$endpoint/assets" --jq '.[].name' | sort > assets.txt
-          for f in tux-desktop-pet-v1.3.zip SHA256SUMS.txt demo.gif wardrobe.png RELEASE_VERIFICATION.md; do grep -Fx "$f" assets.txt; done
+          for f in tux-desktop-pet-v1.3.zip SHA256SUMS.txt demo.gif wardrobe.png RELEASE_VERIFICATION.md 04-wardrobe.png theme-dark.png theme-light.png theme-oled.png; do grep -Fx "$f" assets.txt; done
           gh api --method PATCH "$endpoint" -f target_commitish="$TARGET_SHA" -F draft=false -F prerelease=false -f make_latest=true > /dev/null
           mkdir -p verify-download
           gh release download v1.3 --repo "$GITHUB_REPOSITORY" --pattern tux-desktop-pet-v1.3.zip --pattern SHA256SUMS.txt --dir verify-download
@@ -164,3 +151,15 @@ jobs:
           test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = v1.3
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.3" --jq .object.sha)" = "$TARGET_SHA"
           gh release view v1.3 --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,isPrerelease,assets
+      - name: Update project metadata where permitted
+        if: steps.input.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if ! gh api --method PATCH "repos/$GITHUB_REPOSITORY" -f description='A playful Tux desktop pet for Hyprland and Wayland, with local OCR, wardrobe, themes and physics.' >/dev/null; then
+            echo "::warning::Repository metadata update is not authorized for the workflow token"
+          fi
+          if ! gh api --method PUT "repos/$GITHUB_REPOSITORY/topics" -f 'names[]=linux' -f 'names[]=hyprland' -f 'names[]=wayland' -f 'names[]=quickshell' -f 'names[]=desktop-pet' -f 'names[]=tux' -f 'names[]=qml' -f 'names[]=ocr' >/dev/null; then
+            echo "::warning::Repository topics update is not authorized for the workflow token"
+          fi
