@@ -1,5 +1,7 @@
 # Installation and maintenance
 
+[Home / Главная](../README.md) · [Installation](INSTALLATION.md) · [Configuration](CONFIGURATION.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Development](DEVELOPMENT.md) · [Performance](PERFORMANCE.md)
+
 ## Requirements
 
 A Hyprland Wayland session; Bash, Python 3, Quickshell (`qs` or `quickshell`), `hyprctl`, `grim`, and Tesseract with English/Russian dictionaries for the default OCR configuration. Optional: `playerctl` for music, `canberra-gtk-play` for sound, Git for source checkout. Qt/QML modules are supplied by the Quickshell installation; the panel uses Qt Quick and Qt Quick Controls. Other compositors are not supported by the current implementation.
@@ -10,7 +12,7 @@ A Hyprland Wayland session; Bash, Python 3, Quickshell (`qs` or `quickshell`), `
 
 ## Install and run
 
-Download `tux-desktop-pet-v1.3.1.zip` and `SHA256SUMS-full.txt` from the release assets. In the download directory:
+Download the [full ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.1/tux-desktop-pet-v1.3.1.zip) and [SHA256SUMS-full.txt](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.1/SHA256SUMS-full.txt). In the download directory:
 
 ```bash
 sha256sum -c SHA256SUMS-full.txt
@@ -80,7 +82,7 @@ The uninstaller removes tracked installation files, keeping settings and diction
 
 ## Установка и запуск
 
-Скачайте `tux-desktop-pet-v1.3.1.zip` и `SHA256SUMS-full.txt` из файлов релиза. В каталоге загрузки:
+Скачайте [полный ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.1/tux-desktop-pet-v1.3.1.zip) и [SHA256SUMS-full.txt](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.1/SHA256SUMS-full.txt). В каталоге загрузки:
 
 ```bash
 sha256sum -c SHA256SUMS-full.txt

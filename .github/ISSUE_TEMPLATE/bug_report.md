@@ -1,18 +1,28 @@
 ---
 name: Bug report
-about: Report a reproducible problem
+about: Report a reproducible problem with Tux Desktop Pet
+title: ''
+labels: ''
+assignees: ''
 ---
 
-**Version / distribution / Hyprland / Quickshell:**
+**Version and environment**
 
-**Monitor setup:**
+- Tux version (`start.sh --version`):
+- Linux distribution:
+- Hyprland / Quickshell versions:
+- Monitor resolution and scaling:
 
-**Steps to reproduce:**
+**Steps to reproduce**
 
-**Expected behaviour:**
+1.
+2.
+3.
 
-**Actual behaviour:**
+**Expected behaviour**
 
-**Relevant logs (redact private data):**
+**Actual behaviour**
 
-For security issues, follow SECURITY.md instead of posting details publicly.
+**Relevant logs or screenshots**
+
+Remove private screen content, tokens and personal data before posting. For security issues, use [private reporting](https://github.com/trinadcatyi/tux-desktop-pet/security/advisories/new) or follow SECURITY.md without disclosing exploit details publicly.

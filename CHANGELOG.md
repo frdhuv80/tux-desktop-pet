@@ -18,11 +18,11 @@
 - Retire obsolete release workflows and extend read-only regression CI.
 - Original sprites, accessory catalog, themes and physics parameters unchanged.
 
-Distribution: full offline ZIP and a separate small code-only patch. Arch and Nix container checks passed; live Hyprland and GPU measurements remain unverified. See ASSET_CREDITS.md for the artwork provenance.
+Distribution: full offline ZIP and a separate small code-only patch. Arch and Nix container checks passed; live Hyprland and GPU measurements remain unverified. See [artwork credits](ASSET_CREDITS.md).
 
 ## v1.3 — Massive Update
 
-Based on the user-approved development build 1.6.3 Fit & Runtime. The public version number intentionally advances from stable v1.2.1 to v1.3; internal preview numbering is not the public release sequence.
+Based on the internal 1.6.3 Fit & Runtime build. Internal preview numbering is separate from public release versions.
 
 - Black Liquid Glass, OLED and Paper themes; wardrobe navigation, search, previews, onboarding and appearance options.
 - 40 accessories across four mutually exclusive slots; up to 12 saved outfits. Per-pose atlas mapping and individual attachment calibration, including deeper headwear placement and Climb/Sleep adjustments.
@@ -31,7 +31,7 @@ Based on the user-approved development build 1.6.3 Fit & Runtime. The public ver
 - Improved startup, shortcut registration, Unicode/space-containing paths, configuration preservation, uninstall and runtime diagnostics.
 - Updated bilingual documentation and integrity-checked offline installer.
 
-Known limitations: no live compositor or GPU verification in the release preparation environment; snowball projectiles and Delete-to-remove-ball are absent in the supplied build. Original sprite redistribution provenance remains unresolved. See ASSET_CREDITS.md and PRIVACY.md.
+Known limitations: no live compositor or GPU verification in the release preparation environment; snowball projectiles and Delete-to-remove-ball are absent in the supplied build. Original sprite redistribution provenance remains unresolved. See [artwork credits](ASSET_CREDITS.md) and [privacy](PRIVACY.md).
 
 ## Earlier releases
 

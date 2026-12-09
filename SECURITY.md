@@ -6,4 +6,4 @@ Report vulnerabilities privately via [GitHub private vulnerability reporting](ht
 
 Verify release checksums and, when available, GitHub artifact attestations. Neither proves the absence of vulnerabilities. Review source and third-party dependencies before running software from an unfamiliar source. Do not run the installer as root.
 
-See [PRIVACY.md](PRIVACY.md) for screenshot capture and optional network use.
+The [VirusTotal report](https://www.virustotal.com/gui/file/ff633f5a4873176f53de7f400a9350030527105459ba2d4b479dca286b797a7c) records 0/64 detections for the full v1.3.1 ZIP, not other builds. Match the SHA-256 before comparing results. See [Privacy](PRIVACY.md) and [Installation](docs/INSTALLATION.md).

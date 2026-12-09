@@ -1,5 +1,13 @@
 # Configuration
 
+[Home / Главная](../README.md) · [Installation](INSTALLATION.md) · [Configuration](CONFIGURATION.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Development](DEVELOPMENT.md) · [Performance](PERFORMANCE.md)
+
+## Tux Studio
+
+Open with **Super + Alt + A**. Wardrobe combines four independent slots; selecting an equipped accessory again removes it. Behaviour controls music, laptop work, cursor interaction, companion, game recognition, terminal and battery reactions, sound and performance. Displays selects the monitor and optional idle following. Appearance offers Black Liquid Glass, OLED and Paper; Performance, Balanced and Ultra Glass effects; gold, ice, mint, rose and violet accents. Ultra Glass applies to Black Glass.
+
+## Shortcuts and autostart
+
 Hyprlang (`hyprland.conf`):
 
 ```ini
@@ -20,7 +28,7 @@ hl.on("hyprland.start", function()
 end)
 ```
 
-Use only one autostart entry. Reload your Hyprland configuration after editing bindings.
+The launcher registers A/B/F in the current session when possible without replacing unrelated bindings. Remove duplicate or outdated Tux entries. Use only one autostart entry. Reload your Hyprland configuration after editing bindings.
 
 Outfits and preferences are saved locally in `${XDG_CONFIG_HOME:-$HOME/.config}/tux-desktop-pet/life.json`.
 
@@ -49,6 +57,12 @@ tuxrun() {
 
 # Настройки
 
+## Tux Studio
+
+Откройте сочетанием **Super + Alt + A**. Wardrobe объединяет четыре независимых слота; повторное нажатие снимает выбранный аксессуар. Behaviour управляет музыкой, работой за ноутбуком, курсором, компаньоном, игровыми реакциями, терминалом, батареей, звуками и производительностью. Displays выбирает монитор и следование в состоянии покоя. Appearance содержит Black Liquid Glass, OLED и Paper; эффекты Performance, Balanced и Ultra Glass; золотой, голубой, мятный, розовый и фиолетовый акценты. Ultra Glass применяется к Black Glass.
+
+## Сочетания и автозапуск
+
 Hyprlang (`hyprland.conf`):
 
 ```ini
@@ -69,7 +83,7 @@ hl.on("hyprland.start", function()
 end)
 ```
 
-Используйте только одну запись автозапуска. Перезагрузите конфигурацию Hyprland после редактирования сочетаний.
+Скрипт запуска регистрирует A/B/F в текущем сеансе, если возможно, не заменяя чужие сочетания. Удалите устаревшие и дублирующие записи Tux. Используйте только одну запись автозапуска. Перезагрузите конфигурацию Hyprland после редактирования сочетаний.
 
 Образы и настройки сохраняются локально в `${XDG_CONFIG_HOME:-$HOME/.config}/tux-desktop-pet/life.json`.
 
