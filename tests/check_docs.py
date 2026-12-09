@@ -24,7 +24,7 @@ def gh(path):
 releases={tag:gh("repos/"+REPO+"/releases/tags/"+tag) for tag in ("v1.3","v1.3.1")}
 assets={tag:{a["name"]:a for a in r["assets"]} for tag,r in releases.items()}
 assert assets["v1.3.1"]["tux-desktop-pet-v1.3.1.zip"]["digest"]=="sha256:"+SHA
-assert gh("repos/"+REPO+"/releases/latest")["tag_name"]=="v1.3.1"
+assert gh("repos/"+REPO+"/releases/latest")["tag_name"] in ("v1.3.1","v1.3.2")
 paths=[*ROOT.glob("*.md"),*ROOT.glob("docs/*.md"),ROOT/"docs/history/README.md",ROOT/"art/README.md",ROOT/"docs/media/BRANDING.md",ROOT/".github/ISSUE_TEMPLATE/bug_report.md"]
 pattern=re.compile(r'\]\(([^\s)]+)\)|(?:src|href)="([^"]+)"')
 checked=set()

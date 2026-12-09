@@ -1,6 +1,7 @@
 name: Repository regression checks
 on:
   push:
+    paths-ignore: ['.github/workflows/prepare-v132.yml']
     branches: ['main', 'cleanup/repository-polish', 'fix/post-release-audit', 'fix/wardrobe-and-regrab']
   workflow_dispatch:
 permissions:
@@ -128,7 +129,7 @@ jobs:
       - name: Arch package install and headless app install
         if: matrix.distro == 'arch'
         run: |
-          docker run --rm -v "$PWD:/src:ro" archlinux:base bash -lc 'set -e; pacman -Syu --noconfirm python quickshell grim tesseract tesseract-data-eng tesseract-data-rus playerctl hyprland; command -v qs || command -v quickshell; tesseract --list-langs; tesseract --list-langs | grep -qx eng; tesseract --list-langs | grep -qx rus; bash /src/install.sh /tmp/tux; bash /tmp/tux/start.sh --version | grep -F 1.3.1; bash /tmp/tux/uninstall.sh /tmp/tux'
+          docker run --rm -v "$PWD:/src:ro" archlinux:base bash -lc 'set -e; pacman -Syu --noconfirm python quickshell grim tesseract tesseract-data-eng tesseract-data-rus playerctl hyprland; command -v qs || command -v quickshell; tesseract --list-langs; tesseract --list-langs | grep -qx eng; tesseract --list-langs | grep -qx rus; bash /src/install.sh /tmp/tux; bash /tmp/tux/start.sh --version | grep -F 1.3.2; bash /tmp/tux/uninstall.sh /tmp/tux'
       - name: Nix dependency environment and headless app install
         if: matrix.distro == 'nix'
         run: |

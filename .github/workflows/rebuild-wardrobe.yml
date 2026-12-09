@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- art/atlas-*.png art/icon-*.png art/wardrobe-*.png art/wardrobe-*.svg art/wardrobe-v5.txt anatomy_landmarks.json wardrobe_catalog.json wardrobe_atlas.json wardrobe.js wardrobe.sha256
+          git add -- anatomy_debug.js art/atlas-*.png art/icon-*.png art/wardrobe-*.png art/wardrobe-*.svg art/wardrobe-v5.txt anatomy_landmarks.json wardrobe_catalog.json wardrobe_atlas.json wardrobe.js wardrobe.sha256
           git diff --cached --quiet && exit 0
           git commit -m "Regenerate and verify fitted wardrobe for all 599 poses"
           git push origin HEAD:refs/heads/fix/wardrobe-and-regrab

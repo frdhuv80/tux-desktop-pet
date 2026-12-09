@@ -1,13 +1,14 @@
 # Changelog
 
-## Unreleased — wardrobe and interaction fixes
+## v1.3.2 — Wardrobe & Interaction Fixes
 
 - Recalibrated all 40 accessories for the existing pose set, including Climb shoulder and neck occlusion.
 - More consistent hat, lens, neckwear and headphone proportions; refined material shading.
 - Immediate airborne re-grab and full first pointer velocity sample; ground click-to-pet behaviour retained.
 - Original character frames and movement engine retained.
+- Rebuilt the anatomy inspector index from the current atlas data.
 
-## Unreleased — repository cleanup
+### Repository cleanup
 
 - Shorter bilingual README; detailed guides and historical reports moved to `docs/`.
 - Retired unused weather settings and old fitted PNGs; legacy saved weather keys are ignored.
