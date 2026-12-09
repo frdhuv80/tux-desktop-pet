@@ -64,7 +64,9 @@ jobs:
       - name: License gate and code-only audit artifact
         run: |
           mkdir -p "$RUNNER_TEMP/code-only"
+          git fetch --no-tags --depth=1 origin 46845d5d3eaa66d84927c5c5ccbc8223200b4863
           git diff 46845d5d3eaa66d84927c5c5ccbc8223200b4863 HEAD -- . > "$RUNNER_TEMP/code-only/v1.3.1.patch"
+          test -s "$RUNNER_TEMP/code-only/v1.3.1.patch"
           printf '%s\n' "Candidate only. Sprite redistribution unverified. No asset archive or release produced." > "$RUNNER_TEMP/code-only/NOTICE.txt"
       - uses: actions/upload-artifact@v6
         with:
