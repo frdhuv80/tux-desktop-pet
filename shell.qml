@@ -165,7 +165,7 @@ ShellRoot {
      } catch(e) { console.warn("TUX life:",e) }
  }
  property real profileLoadedAt: 0
- Component.onCompleted: { profileLoadedAt=Date.now(); console.log("Tux Desktop Pet 1.3.4 Weather & Instant Menu started") }
+ Component.onCompleted: { profileLoadedAt=Date.now(); console.log("Tux Desktop Pet 1.3.5 Window Fix started") }
  Process {
      id: lifePoll
      command: ["python3",win.lifePath]
