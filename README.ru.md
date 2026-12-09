@@ -11,6 +11,7 @@
   <a href="https://github.com/trinadcatyi/tux-desktop-pet/actions/workflows/post-release-audit.yml?query=branch%3Acleanup%2Frepository-polish"><img src="https://img.shields.io/github/actions/workflow/status/trinadcatyi/tux-desktop-pet/post-release-audit.yml?branch=cleanup%2Frepository-polish&amp;style=flat-square" alt="Regression CI"></a>
   <a href="https://www.virustotal.com/gui/file/ff633f5a4873176f53de7f400a9350030527105459ba2d4b479dca286b797a7c"><img src="https://img.shields.io/badge/VirusTotal-0%2F64-brightgreen?style=flat-square" alt="VirusTotal 0/64"></a>
 </p>
+<p align="center"><sub>VirusTotal: 0/64 только для полного ZIP v1.3.1 (SHA-256 указан в отчёте).</sub></p>
 <p align="center">
   <strong><a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.1/tux-desktop-pet-v1.3.1.zip">Скачать v1.3.1 ↓</a></strong>
   &nbsp;·&nbsp; <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.1">Все файлы релиза</a>
@@ -18,9 +19,9 @@
   &nbsp;·&nbsp; <a href="README.ru.md">Русский</a>
 </p>
 <p align="center">
-  <img src="docs/media/demo.gif" alt="Демонстрация анимаций Tux" width="680">
+  <img src="docs/media/demo.gif" alt="Демонстрация анимаций Tux" width="420">
 </p>
-<p align="center"><sub>Демонстрация из кадров и атласов приложения, не запись рабочего стола. VirusTotal: 0/64 для полного ZIP v1.3.1 с SHA-256 из отчёта.</sub></p>
+<p align="center"><sub>Демонстрация из кадров и атласов приложения, не запись рабочего стола.</sub></p>
 
 ## Знакомьтесь: Tux
 

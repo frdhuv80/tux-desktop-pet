@@ -60,7 +60,7 @@ with sync_playwright() as pw:
             body=body.replace(BASE+"/releases/download/v1.3/"+name,(OUT/name).as_uri())
         for name in ("tux.png","demo.gif","wardrobe.png"):
             body=body.replace('src="docs/media/'+name+'"','src="'+(ROOT/"docs/media"/name).as_uri()+'"')
-        document='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'\nhtml,body{margin:0;background:var(--bgColor-default,#fff)} .markdown-body{box-sizing:border-box;max-width:900px;margin:0 auto;padding:32px} @media(max-width:600px){.markdown-body{padding:16px}} </style></head><body class="markdown-body"><article>'+body+'</article></body></html>'
+        document='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'\nhtml{margin:0;background:#fff} @media(prefers-color-scheme:dark){html{background:#0d1117}} body{margin:0} .markdown-body{box-sizing:border-box;max-width:900px;margin:0 auto;padding:32px} @media(max-width:600px){.markdown-body{padding:16px}} </style></head><body class="markdown-body"><article>'+body+'</article></body></html>'
         p=OUT/(lang+".html");p.write_text(document)
         for mode in ("light","dark"):
             for width in (1024,390):
