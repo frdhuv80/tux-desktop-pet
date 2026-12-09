@@ -17,9 +17,17 @@ with tempfile.TemporaryDirectory(prefix='tux-install-') as temp:
     assert 'CUSTOM TEST PHRASE' in (dest/'outcomes.txt').read_text() and (dest/'outcomes.txt.dist').exists()
     assert json.loads(run(sys.executable,str(dest/'life.py')))['settings']['outfit']=={'head':'crown'}
     assert json.loads(run(sys.executable,str(dest/'life.py')))['settings']['ui_theme']=='oled'
-    assert (dest/'WardrobeDebug.qml').is_file() and (dest/'RUNTIME_UPDATE.md').is_file()
+    assert (dest/'WardrobeDebug.qml').is_file() and (dest/'anatomy_debug.js').is_file()
+    for name in ('RUNTIME_UPDATE.md','fit_outfits.py','wardrobe_art.py','anatomy_landmarks.json','art/worn-crown.png','art/rain.png','art/wardrobe-crown.svg','art/crown.png'):
+        assert not (dest/name).exists(),name
+    for name in ('art/LICENSE','art/battery.png','art/charge.png','art/music.png'):
+        assert (dest/name).is_file(),name
     for n in ('start.sh','install.sh','uninstall.sh'):assert os.access(dest/n,os.X_OK)
     link=t/'symlink';link.symlink_to(dest,target_is_directory=True);assert 'symlink' in subprocess.run(['bash',str(ROOT/'install.sh'),str(link)],env=env,text=True,capture_output=True).stderr
+    manifest=dest/'.tux-install-manifest.json';owned=manifest.read_text();manifest.write_text(json.dumps(['local-note.txt']))
+    run('bash',str(dest/'uninstall.sh'),str(dest),expect=1)
+    assert (dest/'local-note.txt').read_text()=='keep' and (dest/'shell.qml').exists()
+    manifest.write_text(owned)
     run('bash',str(dest/'uninstall.sh'),str(dest))
     assert not (dest/'shell.qml').exists() and (dest/'local-note.txt').read_text()=='keep' and (dest/'outcomes.txt').exists()
     assert (cfg/'tux-desktop-pet/life.json').exists()

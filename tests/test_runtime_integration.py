@@ -66,6 +66,15 @@ else:sys.exit(1)
     finally:
         proc.terminate();proc.communicate(timeout=10)
     assert proc.returncode==0
+    # Disabled automatic OCR must not invoke grim, even in a supported focused game.
+    run(sys.executable,'life.py','patch','{"ocr":false}')
+    before=sum(json.loads(line)[0]=='grim' for line in log.read_text().splitlines())
+    proc=subprocess.Popen([sys.executable,'gamewatch.py'],cwd=ROOT,env={**env,'TUX_TEST_IMAGE':str(png)},stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+    try:time.sleep(3)
+    finally:proc.terminate();proc.communicate(timeout=10)
+    assert proc.returncode==0
+    assert sum(json.loads(line)[0]=='grim' for line in log.read_text().splitlines())==before
+    print('PASS OCR disabled: no new grim captures across several worker cycles')
     # Inspect the actual battery helper with synthetic sysfs inputs.
     sys.path.insert(0,str(ROOT));import life
     bat=t/'power'/'BAT0';bat.mkdir(parents=True);(bat/'type').write_text('Battery');(bat/'capacity').write_text('12');(bat/'status').write_text('Discharging');assert life.battery_info(t/'power')=={'level':12,'charging':False}

@@ -29,8 +29,9 @@ source=Path(sys.argv[1]).resolve()
 requested=Path(sys.argv[2]).expanduser().absolute()
 if requested.is_symlink():sys.exit("Refusing symlinked install destination")
 destination=requested.resolve()
-files = ('install.sh', 'uninstall.sh', 'start.sh', 'shell.qml', 'motion.js', 'WardrobePanel.qml', 'shell.nix', 'gamewatch.py',
-         'toy.py', 'life.py', 'fit_outfits.py', 'make_work.py', 'motion_art.py', 'attachment.py', 'extra_attachments.py', 'outcomes.txt', 'games.json', 'README.md', 'README.ru.md', 'SECURITY.md', 'PRIVACY.md', 'ASSET_CREDITS.md', 'LICENSE', 'frames.sha256', 'AUDIT.md', 'wardrobe_art.py', 'wardrobe_catalog.json', 'wardrobe_atlas.json', 'wardrobe.js', 'WardrobeOverlay.qml', 'wardrobe.sha256', 'WARDROBE_UPDATE.md', 'anatomy.py', 'anatomy_landmarks.json', 'anatomy_debug.js', 'WardrobeDebug.qml', 'wardrobe_audit.py', 'ANATOMY_UPDATE.md', 'RUNTIME_UPDATE.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'RELEASE_NOTES.md')
+files = ["install.sh","uninstall.sh","start.sh","shell.qml","motion.js","WardrobePanel.qml","shell.nix","gamewatch.py","toy.py","life.py","outcomes.txt","games.json","SECURITY.md","PRIVACY.md","ASSET_CREDITS.md","LICENSE","frames.sha256","wardrobe_catalog.json","wardrobe_atlas.json","wardrobe.js","WardrobeOverlay.qml","wardrobe.sha256","anatomy_debug.js","WardrobeDebug.qml","CHANGELOG.md"]
+obsolete_root = set(["fit_outfits.py","make_work.py","motion_art.py","attachment.py","extra_attachments.py","README.md","README.ru.md","AUDIT.md","wardrobe_art.py","WARDROBE_UPDATE.md","anatomy.py","anatomy_landmarks.json","wardrobe_audit.py","ANATOMY_UPDATE.md","RUNTIME_UPDATE.md","CONTRIBUTING.md","RELEASE_NOTES.md"])
+obsolete_art = set(["attachment-v3.txt","attachment-v4.txt","bowtie.png","cap.png","crown.png","glasses.png","hat.png","headphones.png","rain.png","scarf.png","snow.png","sun.png","worn-bowtie.png","worn-cap.png","worn-crown.png","worn-glasses.png","worn-hat.png","worn-headphones.png","worn-scarf.png"])
 configs = ('outcomes.txt', 'games.json')
 release_url = 'https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.2/tux-desktop-pet.zip'
 release_size = 5169173
@@ -43,7 +44,15 @@ try:
         for name in files:
             shutil.copyfile(source / name, stage / name)
         art = stage / 'art'
-        shutil.copytree(source / 'art', art, ignore=shutil.ignore_patterns('layer-*.png'))
+        art.mkdir()
+        # Prepared runtime only; source art and generators stay in the checkout.
+        import re
+        for p in (source/'art').iterdir():
+            if p.name in ('LICENSE','README.md','wardrobe-v5.txt','battery.png','charge.png','music.png') or re.fullmatch(r'(?:atlas|icon)-[a-z0-9_-]+\.png',p.name) or re.fullmatch(r'(?:work|dance)-[0-9]{2}\.png',p.name):
+                if p.is_symlink() or not p.is_file():raise ValueError('Unexpected art path: '+p.name)
+                shutil.copyfile(p,art/p.name)
+        for name in ('LICENSE','README.md','wardrobe-v5.txt','battery.png','charge.png','music.png',*[f'work-{n:02}.png' for n in range(36)],*[f'dance-{n:02}.png' for n in range(48)]):
+            if not (art/name).is_file():raise ValueError('Missing prepared runtime asset: '+name)
         frames = stage / 'frames'
         frames.mkdir()
         if (source / 'frames').is_dir():
@@ -71,19 +80,6 @@ try:
                 raise ValueError('Отсутствует кадр / Missing frame: ' + name)
             if hashlib.sha256((frames / name).read_bytes()).hexdigest() != digest:
                 raise ValueError('Повреждён кадр / Damaged frame: ' + name)
-        # Release ZIPs already carry the prepared PNGs. Clones generate them once.
-        if not all((art / ('worn-' + k + '.png')).is_file() for k in ('glasses','headphones','hat','cap','crown','scarf','bowtie')):
-            import subprocess
-            try:
-                subprocess.run([sys.executable, str(stage / 'fit_outfits.py')], check=True)
-            except subprocess.CalledProcessError:
-                raise ValueError('Install Pillow (python-pillow) to prepare wardrobe assets from source')
-        if not all((art / f'work-{n:02}.png').is_file() for n in range(36)):
-            import subprocess
-            try:
-                subprocess.run([sys.executable, str(stage / 'make_work.py')], check=True)
-            except subprocess.CalledProcessError:
-                raise ValueError('Install Pillow (python-pillow) to prepare typing sprites from source')
         # A v1.6 package carries all padded overlays. Verify the entire set before installing.
         import re
         catalog=json.loads((stage/'wardrobe_catalog.json').read_text())
@@ -144,7 +140,8 @@ try:
         # Never remove user configuration or untracked files.
         installed_set=set(installed)
         for rel in previous:
-            if isinstance(rel,str) and rel not in installed_set and re.fullmatch(r'art/(?:layer|atlas)-[a-z0-9_-]+\.png',rel):
+            if not isinstance(rel,str) or rel in installed_set:continue
+            if rel in obsolete_root or rel in {'art/'+name for name in obsolete_art} or re.fullmatch(r'art/(?:layer|atlas|wardrobe)-[a-z0-9_-]+\.(?:png|svg)',rel):
                 old=destination/rel
                 if old.is_file() and not old.is_symlink():old.unlink()
         manifest=destination/'.tux-install-manifest.json'
