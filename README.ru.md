@@ -5,9 +5,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-576d83?style=flat-square" alt="MIT code license"></a>
   <a href="docs/INSTALLATION.md"><img src="https://img.shields.io/badge/Hyprland-Wayland-576d83?style=flat-square" alt="Hyprland / Wayland"></a>
   <a href="https://github.com/trinadcatyi/tux-desktop-pet/actions/workflows/post-release-audit.yml?query=branch%3Acleanup%2Frepository-polish"><img src="https://img.shields.io/github/actions/workflow/status/trinadcatyi/tux-desktop-pet/post-release-audit.yml?branch=cleanup%2Frepository-polish&amp;style=flat-square" alt="Regression CI"></a>
-  <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.5"><img src="https://img.shields.io/badge/VirusTotal-v1.3.5%20scan%20pending-lightgrey?style=flat-square" alt="VirusTotal v1.3.5 scan pending"></a>
+  <a href="https://www.virustotal.com/gui/file/8d523b026b0c3394d0dc195f807f5674a2a3e17e89278c19d30a1965aede81b0"><img src="https://img.shields.io/badge/VirusTotal-v1.3.5%20%7C%200%20detections-brightgreen?style=flat-square" alt="VirusTotal v1.3.5: 0 detections"></a>
 </p>
-<p align="center"><sub>Проверка VirusTotal v1.3.5 ожидается. Предыдущая версия v1.3.4: 0 обнаружений по отчёту автора. <a href="https://www.virustotal.com/gui/file/200dd2b10c65e96d51ca9f9b88d2b3a586b2f1e088e2f59a69544081ad2ed0ea">Отчёт v1.3.4</a></sub></p>
+<p align="center"><sub>VirusTotal: 0 обнаружений по результату проверки публичного ZIP v1.3.5, предоставленному автором. <a href="https://www.virustotal.com/gui/file/8d523b026b0c3394d0dc195f807f5674a2a3e17e89278c19d30a1965aede81b0">Отчёт</a> · SHA-256: <code>8d523b026b0c3394d0dc195f807f5674a2a3e17e89278c19d30a1965aede81b0</code></sub></p>
 <p align="center">
   <strong><a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.5/tux-desktop-pet-v1.3.5.zip">Скачать v1.3.5 ↓</a></strong>
   &nbsp;·&nbsp; <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.5">Все файлы релиза</a>
