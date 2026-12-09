@@ -53,18 +53,25 @@ Mix headwear, eyewear, neckwear and audio accessories. Search the collection, pr
 
 Requires Hyprland / Wayland, Quickshell, Bash, Python 3, grim and Tesseract. See [installation requirements](docs/INSTALLATION.md) for Arch Linux and NixOS.
 
-Download the [full ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.2/tux-desktop-pet-v1.3.2.zip) and [SHA256SUMS-full.txt](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.2/SHA256SUMS-full.txt) into the same folder. Open a terminal there:
+Paste the entire command into your terminal (Bash, Zsh or Fish). It downloads the full release ZIP and checks its SHA-256 before installing. Requires curl and sha256sum; stop any running Tux instance before upgrading.
 
 ```bash
+bash -ec '
+base="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.2"
+work="$(mktemp -d)"
+cd "$work"
+curl -fLO "$base/tux-desktop-pet-v1.3.2.zip"
+curl -fLO "$base/SHA256SUMS-full.txt"
 sha256sum -c SHA256SUMS-full.txt
-python3 -m zipfile -e tux-desktop-pet-v1.3.2.zip tux-extracted
-cd tux-extracted/tux-desktop-pet
+python3 -m zipfile -e tux-desktop-pet-v1.3.2.zip extracted
+cd extracted/tux-desktop-pet
 bash install.sh
-bash ~/.local/share/tux-desktop-pet/start.sh --version
-bash ~/.local/share/tux-desktop-pet/start.sh
+bash "$HOME/.local/share/tux-desktop-pet/start.sh" --version
+bash "$HOME/.local/share/tux-desktop-pet/start.sh"
+'
 ```
 
-Installs offline without sudo when dependencies are available. Use the full release ZIP rather than GitHub's automatic source ZIP. For an upgrade, stop Tux first; existing outfits, settings and dictionaries are retained.
+After downloading, installation runs without sudo and does not require network access if dependencies are available. Use the full release ZIP rather than GitHub's automatic source ZIP. Existing outfits, settings and dictionaries are retained. This installs to the default location; do not use it over a private Creator’s Edition if you want to keep that edition unchanged.
 
 <details>
 <summary>Historical v1.3 → v1.3.1 patch</summary>
