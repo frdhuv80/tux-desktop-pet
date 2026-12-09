@@ -257,6 +257,10 @@ def placements(p,row,root):
         # Profile cap uses its own asymmetrical visor; symmetric hats use
         # a mild foreshortening, without reducing their contact height.
         hh=w*im.height/im.width
+        # Low-profile caps: keep the anatomical seat and visor direction.
+        if kind in ('cap','baseball'):
+            w*=.84
+            hh*=.68
         if kind=='royal':hh*=.88
         if kind=='wizard':hh*=.72
         if kind=='top':hh*=.84
