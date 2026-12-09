@@ -2,7 +2,7 @@ name: Publish Tux v1.3 Massive Update
 on:
   push:
     branches: ['release/v1.3-massive-update']
-    paths: ['.github/workflows/publish-massive-update.yml', 'tux-v1.3.zip.part-*']
+    paths: ['.github/workflows/publish-massive-update.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,26 +12,41 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Check for all three verified archive parts
+      - name: Create or reuse a draft and receive one complete ZIP
         id: input
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          for part in 01 02 03; do
-            if [[ ! -f tux-v1.3.zip.part-$part ]]; then
-              echo "::notice::Waiting for all three archive parts; no release changes made"
-              echo "ready=false" >> "$GITHUB_OUTPUT"
+          endpoint="repos/$GITHUB_REPOSITORY/releases"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.3" >/dev/null 2>&1; then
+            echo "::error::Tag v1.3 already exists; refusing to modify a release"
+            exit 1
+          fi
+          id=$(gh api --paginate "$endpoint" --jq '.[] | select(.tag_name=="v1.3" and .draft==true) | .id' | head -n1)
+          if [[ -z "$id" ]]; then
+            id=$(gh api --method POST "$endpoint" -f tag_name=v1.3 -f target_commitish=main -f name='Tux Desktop Pet v1.3 — Massive Update' -F draft=true -F prerelease=false -f body='Upload tux-desktop-pet-v1.3.zip to this draft and save it as a draft. Do not publish manually. The release workflow verifies the exact package, runs regressions and publishes only after all required checks pass.' --jq .id)
+          fi
+          gh api "$endpoint/$id" --jq .html_url
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          for attempt in $(seq 1 180); do
+            asset=$(gh api "$endpoint/$id/assets" --jq '.[] | select(.name=="tux-desktop-pet-v1.3.zip" and .state=="uploaded") | .id' | head -n1)
+            if [[ -n "$asset" ]]; then
+              gh api "repos/$GITHUB_REPOSITORY/releases/assets/$asset" -H 'Accept: application/octet-stream' > "$RUNNER_TEMP/tux-desktop-pet-v1.3.zip"
+              echo "9c6ec98bcf739d4a1b5ae060debaaf26b04d3152b43b44e59112e5c6f3041a8c  $RUNNER_TEMP/tux-desktop-pet-v1.3.zip" | sha256sum -c -
+              echo "ready=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
+            sleep 20
           done
-          cat tux-v1.3.zip.part-01 tux-v1.3.zip.part-02 tux-v1.3.zip.part-03 > "$RUNNER_TEMP/tux-desktop-pet.zip"
-          echo "a5479714838672681fc77a912e1a21c1eea07cf92d2d8c69f83c6368ecb265b5  $RUNNER_TEMP/tux-desktop-pet.zip" | sha256sum -c -
-          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "::error::No completed ZIP upload after 60 minutes. Keep the draft and rerun this job after uploading."
+          exit 1
       - name: Verify and extract exact approved release
         if: steps.input.outputs.ready == 'true'
         shell: bash
@@ -40,7 +55,7 @@ jobs:
           python3 - "$RUNNER_TEMP" <<'PY'
           import pathlib, stat, sys, zipfile
           t = pathlib.Path(sys.argv[1])
-          with zipfile.ZipFile(t/'tux-desktop-pet.zip') as z:
+          with zipfile.ZipFile(t/'tux-desktop-pet-v1.3.zip') as z:
               assert z.testzip() is None
               files = [i for i in z.infolist() if not i.is_dir()]
               assert len(files) == 3883, len(files)
@@ -56,7 +71,9 @@ jobs:
         if: steps.input.outputs.ready == 'true'
         run: |
           sudo apt-get update
-          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus python3-pil python3-cairosvg fonts-dejavu-core
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus python3-pil python3-cairosvg fonts-dejavu-core python3-venv libegl1 libgl1 libxkbcommon0 libdbus-1-3
+          python3 -m venv --system-site-packages "$RUNNER_TEMP/qt-env"
+          "$RUNNER_TEMP/qt-env/bin/python" -m pip install 'PySide6==6.8.3'
       - name: Run regression suite (simulated compositor)
         if: steps.input.outputs.ready == 'true'
         shell: bash
@@ -70,8 +87,9 @@ jobs:
           python3 -B tests/test_audit.py
           python3 -B tests/test_attachment_registration.py
           for f in tests/test_motion.js tests/test_wardrobe.js tests/test_anatomy_debug.js; do node "$f"; done
-          python3 -B tests/test_install_update.py "$RUNNER_TEMP/tux-desktop-pet.zip"
+          python3 -B tests/test_install_update.py "$RUNNER_TEMP/tux-desktop-pet-v1.3.zip"
           python3 -B tests/test_runtime_integration.py
+          "$RUNNER_TEMP/qt-env/bin/python" -B tests/test_ui_qt.py "$RUNNER_TEMP/qt-previews"
       - name: Commit exact release source tree to main
         if: steps.input.outputs.ready == 'true'
         id: source
@@ -89,7 +107,7 @@ jobs:
           git fetch origin main
           head=$(git rev-parse origin/main)
           git worktree add --detach "$RUNNER_TEMP/main-tree" "$head"
-          python3 -m zipfile -e "$RUNNER_TEMP/tux-desktop-pet.zip" "$RUNNER_TEMP/clean-source"
+          python3 -m zipfile -e "$RUNNER_TEMP/tux-desktop-pet-v1.3.zip" "$RUNNER_TEMP/clean-source"
           cd "$RUNNER_TEMP/main-tree"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -100,7 +118,7 @@ jobs:
           cp -a "$RUNNER_TEMP/clean-source/tux-desktop-pet/." .
           chmod +x install.sh start.sh uninstall.sh
           git add -f -- .
-          python3 - "$RUNNER_TEMP/tux-desktop-pet.zip" <<'PY'
+          python3 - "$RUNNER_TEMP/tux-desktop-pet-v1.3.zip" <<'PY'
           import pathlib, subprocess, sys, zipfile
           with zipfile.ZipFile(sys.argv[1]) as z:
               names = {i.filename.removeprefix('tux-desktop-pet/'): i for i in z.infolist() if not i.is_dir()}
@@ -121,20 +139,28 @@ jobs:
             git push origin HEAD:refs/heads/main
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - name: Publish unchanged ZIP and release media
+      - name: Attach media and publish the verified draft
         if: steps.input.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET_SHA: ${{ steps.source.outputs.sha }}
+          RELEASE_ID: ${{ steps.input.outputs.id }}
         shell: bash
         run: |
           set -euo pipefail
           src="$RUNNER_TEMP/clean-source/tux-desktop-pet"
           cd "$RUNNER_TEMP"
-          sha256sum tux-desktop-pet.zip > SHA256SUMS.txt
-          gh release create v1.3 tux-desktop-pet.zip SHA256SUMS.txt "$src/docs/media/demo.gif" "$src/docs/media/wardrobe.png" "$src/RELEASE_VERIFICATION.md" --repo "$GITHUB_REPOSITORY" --target "$TARGET_SHA" --latest --title 'Tux Desktop Pet v1.3 — Massive Update' --notes-file "$src/RELEASE_NOTES.md"
+          sha256sum tux-desktop-pet-v1.3.zip > SHA256SUMS.txt
+          endpoint="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
+          test "$(gh api "$endpoint" --jq .draft)" = true
+          gh api --method PATCH "$endpoint" -f target_commitish="$TARGET_SHA" -f body="$(cat "$src/RELEASE_NOTES.md")" -F draft=true > /dev/null
+          gh release upload v1.3 SHA256SUMS.txt "$src/docs/media/demo.gif" "$src/docs/media/wardrobe.png" "$src/RELEASE_VERIFICATION.md" --repo "$GITHUB_REPOSITORY" --clobber
+          gh api "$endpoint/assets" --jq '.[].name' | sort > assets.txt
+          for f in tux-desktop-pet-v1.3.zip SHA256SUMS.txt demo.gif wardrobe.png RELEASE_VERIFICATION.md; do grep -Fx "$f" assets.txt; done
+          gh api --method PATCH "$endpoint" -f target_commitish="$TARGET_SHA" -F draft=false -F prerelease=false -f make_latest=true > /dev/null
           mkdir -p verify-download
-          gh release download v1.3 --repo "$GITHUB_REPOSITORY" --pattern tux-desktop-pet.zip --dir verify-download
-          echo 'a5479714838672681fc77a912e1a21c1eea07cf92d2d8c69f83c6368ecb265b5  verify-download/tux-desktop-pet.zip' | sha256sum -c -
+          gh release download v1.3 --repo "$GITHUB_REPOSITORY" --pattern tux-desktop-pet-v1.3.zip --pattern SHA256SUMS.txt --dir verify-download
+          (cd verify-download && sha256sum -c SHA256SUMS.txt)
           test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = v1.3
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.3" --jq .object.sha)" = "$TARGET_SHA"
           gh release view v1.3 --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,isPrerelease,assets
