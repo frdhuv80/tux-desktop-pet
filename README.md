@@ -1,14 +1,14 @@
 <p align="center"><img src="docs/media/tux.png" alt="Tux" width="112"></p>
 
-# Tux Desktop Pet · v1.3
+# Tux Desktop Pet · v1.3.1 candidate
 
-**Massive Update** — a little Linux penguin with a wardrobe, playful physics and a personality of its own.
+**Bug Fix & Stability Update** — a little Linux penguin with a wardrobe, playful physics and a personality of its own.
 
 [English](README.md) · [Русский](README.ru.md) · [Releases](https://github.com/trinadcatyi/tux-desktop-pet/releases) · [Issues](https://github.com/trinadcatyi/tux-desktop-pet/issues)
 
 ![GitHub release](https://img.shields.io/github/v/release/trinadcatyi/tux-desktop-pet) ![License](https://img.shields.io/github/license/trinadcatyi/tux-desktop-pet) ![Platform](https://img.shields.io/badge/platform-Hyprland%20%2F%20Wayland-1698a5)
 
-[Download v1.3](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3) · [Changelog](CHANGELOG.md)
+[Current stable v1.3](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3) · [Changelog](CHANGELOG.md)
 
 ![Animation sampler from the packaged sprites](docs/media/demo.gif)
 
@@ -35,6 +35,8 @@ A Hyprland Wayland session; Bash, Python 3, Quickshell (`qs` or `quickshell`), `
 **NixOS:** the included `shell.nix` provides Python, Quickshell, grim, Tesseract dictionaries and playerctl through `nix-shell` when the launcher detects missing dependencies. Run within Hyprland. The Nix environment has not been tested in this release preparation environment.
 
 ## Install and run
+
+**Candidate notice:** v1.3.1 is not published. The ZIP instructions below apply to stable v1.3. To test this candidate from source, use `git checkout fix/post-release-audit` instead of the stable tag.
 
 Download `tux-desktop-pet-v1.3.zip` and `SHA256SUMS.txt` from the release assets. In the download directory:
 
@@ -71,7 +73,7 @@ The complete source checkout must include the generated atlases and frames. Lega
 | Super + Alt + F | Spawn fish at cursor |
 | Left drag and release toy | Throw the toy |
 
-Delete-to-remove-ball is not implemented in this build. The launcher attempts to register A/B/F in the current session without replacing unrelated bindings. For persistent configuration, add one matching format only (remove any duplicate or outdated Tux entries first).
+The candidate implements Delete while hovering over a loose ball, subject to compositor keyboard focus (live Hyprland verification pending). The last spawned toy replaces the previous one. The launcher attempts to register A/B/F in the current session without replacing unrelated bindings. For persistent configuration, add one matching format only (remove any duplicate or outdated Tux entries first).
 
 Hyprlang (`hyprland.conf`):
 
@@ -193,4 +195,4 @@ OCR uses local subprocesses; no telemetry implementation was found in the review
 
 Project code: [MIT](LICENSE). Legacy Fluent artwork has separate MIT attribution; original animation sprite provenance/redistribution terms remain unverified. See [Asset credits](ASSET_CREDITS.md). This is an outstanding publication check, not a claim that all third-party art is cleared.
 
-Live Hyprland/Quickshell, Arch/NixOS package installation and GPU/FPS were not independently reproduced in the packaging environment. Snowball projectiles are not present. See [Changelog](CHANGELOG.md) and [Contributing](CONTRIBUTING.md).
+Live Hyprland/Quickshell, Arch/NixOS package installation and GPU/FPS were not independently reproduced in the packaging environment. See [Changelog](CHANGELOG.md) and [Contributing](CONTRIBUTING.md).

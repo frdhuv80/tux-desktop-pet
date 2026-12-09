@@ -1,14 +1,14 @@
 <p align="center"><img src="docs/media/tux.png" alt="Tux" width="112"></p>
 
-# Tux Desktop Pet · v1.3
+# Tux Desktop Pet · v1.3.1 — кандидат
 
-**Massive Update** — маленький пингвин Linux с гардеробом, мультяшной физикой и собственным характером.
+**Bug Fix & Stability Update** — маленький пингвин Linux с гардеробом, мультяшной физикой и собственным характером.
 
 [English](README.md) · [Русский](README.ru.md) · [Релизы](https://github.com/trinadcatyi/tux-desktop-pet/releases) · [Ошибки](https://github.com/trinadcatyi/tux-desktop-pet/issues)
 
 ![GitHub release](https://img.shields.io/github/v/release/trinadcatyi/tux-desktop-pet) ![License](https://img.shields.io/github/license/trinadcatyi/tux-desktop-pet) ![Platform](https://img.shields.io/badge/platform-Hyprland%20%2F%20Wayland-1698a5)
 
-[Скачать v1.3](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3) · [История изменений](CHANGELOG.md)
+[Текущая стабильная v1.3](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3) · [История изменений](CHANGELOG.md)
 
 ![Демонстрация кадров приложения](docs/media/demo.gif)
 
@@ -35,6 +35,8 @@
 **NixOS:** при обнаружении недостающих зависимостей скрипт запуска использует `nix-shell` и включённый `shell.nix` с Python, Quickshell, grim, Tesseract и словарями, playerctl. Запускайте внутри Hyprland. Реальная установка на NixOS в текущей среде не проверялась.
 
 ## Установка и запуск
+
+**Статус:** v1.3.1 ещё не опубликована. Инструкция для ZIP ниже относится к стабильной v1.3. Для проверки кандидата из исходников используйте `git checkout fix/post-release-audit` вместо стабильного тега.
 
 Скачайте `tux-desktop-pet-v1.3.zip` и `SHA256SUMS.txt` из файлов релиза. В каталоге загрузки:
 
@@ -71,7 +73,7 @@ bash install.sh
 | Рыбка | Super + Alt + F |
 | Бросить игрушку | ЛКМ, перетащить и отпустить |
 
-Удаление мяча клавишей Delete в данной сборке не реализовано. Скрипт запуска пытается зарегистрировать A/B/F в текущем сеансе, не перезаписывая чужие сочетания. Для постоянных настроек добавьте один подходящий формат и удалите дублирующие или устаревшие записи Tux.
+В кандидате реализована обработка Delete при наведении на свободный мяч; требуется проверка доставки клавиши в реальном Hyprland. Новая игрушка заменяет предыдущую. Скрипт запуска пытается зарегистрировать A/B/F в текущем сеансе, не перезаписывая чужие сочетания. Для постоянных настроек добавьте один подходящий формат и удалите дублирующие или устаревшие записи Tux.
 
 Hyprlang (`hyprland.conf`):
 

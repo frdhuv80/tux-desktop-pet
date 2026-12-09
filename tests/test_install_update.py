@@ -13,7 +13,7 @@ with tempfile.TemporaryDirectory(prefix='tux-install-') as temp:
     (dest/'local-note.txt').write_text('keep')
     run(sys.executable,str(dest/'life.py'),'patch',json.dumps({'outfit':{'head':'crown'},'ui_theme':'oled'}))
     run('bash',str(ROOT/'install.sh'),str(dest));run('bash',str(ROOT/'install.sh'),str(dest))
-    assert '1.3' in run(str(dest/'start.sh'),'--version')
+    assert '1.3.1' in run(str(dest/'start.sh'),'--version')
     assert 'CUSTOM TEST PHRASE' in (dest/'outcomes.txt').read_text() and (dest/'outcomes.txt.dist').exists()
     assert json.loads(run(sys.executable,str(dest/'life.py')))['settings']['outfit']=={'head':'crown'}
     assert json.loads(run(sys.executable,str(dest/'life.py')))['settings']['ui_theme']=='oled'
@@ -23,4 +23,4 @@ with tempfile.TemporaryDirectory(prefix='tux-install-') as temp:
     run('bash',str(dest/'uninstall.sh'),str(dest))
     assert not (dest/'shell.qml').exists() and (dest/'local-note.txt').read_text()=='keep' and (dest/'outcomes.txt').exists()
     assert (cfg/'tux-desktop-pet/life.json').exists()
-print('PASS installed supplied baseline -> 1.3 -> reinstall, executable permissions, Unicode/spaces, user preferences/dictionaries, symlink rejection, safe uninstall')
+print('PASS installed supplied baseline -> 1.3.1 -> reinstall, executable permissions, Unicode/spaces, user preferences/dictionaries, symlink rejection, safe uninstall')

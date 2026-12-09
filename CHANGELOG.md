@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.3.1 — Bug Fix & Stability Update (unreleased)
+
+- Reject invalid zero/negative-height window platforms.
+- Prevent ball pickup during dragging, preserve catching a raised fish, reset stale pursuit on toy replacement, ignore obsolete drag callbacks.
+- Add a scoped Delete handler for a hovered loose ball; live compositor key routing remains unverified.
+- Detect duplicate, conflicting and stale A/B/F bindings without overwriting other applications' shortcuts.
+- Retire obsolete release workflows and extend read-only regression CI.
+- Original sprites, accessory catalog, themes and physics parameters unchanged.
+
+Publication gate: original sprite redistribution rights must be established before producing a new distributable asset archive. Live compositor and distro checks are separate from headless tests.
+
 ## v1.3 — Massive Update
 
 Based on the user-approved development build 1.6.3 Fit & Runtime. The public version number intentionally advances from stable v1.2.1 to v1.3; internal preview numbering is not the public release sequence.

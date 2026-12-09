@@ -34,7 +34,7 @@ else:sys.exit(1)
         r=subprocess.run(args,cwd=ROOT,env={**env,**(extra or {})},capture_output=True,text=True,timeout=30)
         assert r.returncode==expect,(args,r.returncode,r.stdout,r.stderr);return r.stdout
     def launch(*args,**kw):return run('bash','start.sh',*args,**kw)
-    assert '1.3' in launch('--version');launch('--toy',expect=2);launch('--toy','bad',expect=2)
+    assert '1.3.1' in launch('--version');launch('--toy',expect=2);launch('--toy','bad',expect=2)
     launch('--demo');launch('--status');launch('--stop');launch('--restart');launch('--wardrobe-debug');launch('--wardrobe');launch('--wardrobe',extra={'TUX_IPC_FAIL':'1'})
     assert json.loads((runtime/'tux-wardrobe.json').read_text())['id'].isdigit()
     assert {x['key'] for x in json.loads(binds.read_text())}=={'A','B','F'}
