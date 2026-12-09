@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.3.3 — Caps Fix
+
+- Reduced the black cap, white cap and varsity baseball cap width by 16% and height by 32%.
+- Rebuilt their overlays for all 599 poses while preserving anatomical attachment and mirroring.
+- Other accessories, original character frames and movement remain unchanged.
+
 ## v1.3.2 — Wardrobe & Interaction Fixes
 
 - Recalibrated all 40 accessories for the existing pose set, including Climb shoulder and neck occlusion.
