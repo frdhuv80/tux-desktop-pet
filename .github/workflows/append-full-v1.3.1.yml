@@ -1,0 +1,103 @@
+name: Add full v1.3.1 package to existing release
+on:
+  push:
+    branches: ['release/v1.3.1-full']
+permissions:
+  contents: read
+concurrency:
+  group: v1.3.1-full-package
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build full package from verified stable assets and tested patch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/base" "$RUNNER_TEMP/patch" dist
+          gh release download v1.3 --repo "$GITHUB_REPOSITORY" --pattern tux-desktop-pet-v1.3.zip --dir "$RUNNER_TEMP/base"
+          echo "d336b39735e72bbc8ec4e41f5828fb075cb1c4dcde1d477e6a65f83c44db5ee9  $RUNNER_TEMP/base/tux-desktop-pet-v1.3.zip" | sha256sum -c -
+          gh release download v1.3.1 --repo "$GITHUB_REPOSITORY" --pattern tux-desktop-pet-v1.3.1-patch.zip --pattern SHA256SUMS.txt --dir "$RUNNER_TEMP/patch"
+          (cd "$RUNNER_TEMP/patch" && sha256sum -c SHA256SUMS.txt)
+          echo "99fc8193d989c81621e371f1140f96776e25f58091d54abdd2ea49f5d66dd365  $RUNNER_TEMP/patch/tux-desktop-pet-v1.3.1-patch.zip" | sha256sum -c -
+          python3 - <<'PY'
+          import os, pathlib, zipfile, hashlib
+          t=pathlib.Path(os.environ['RUNNER_TEMP'])
+          runtime={'shell.qml','WardrobePanel.qml','life.py','toy.py','start.sh'}
+          docs={'README.md','README.ru.md','CHANGELOG.md','RELEASE_NOTES.md','ASSET_CREDITS.md'}
+          changed=runtime|docs
+          with zipfile.ZipFile(t/'patch/tux-desktop-pet-v1.3.1-patch.zip') as patch:
+              for n in runtime: assert patch.read('payload/'+n)==pathlib.Path(n).read_bytes(),n
+          out=pathlib.Path('dist/tux-desktop-pet-v1.3.1.zip')
+          with zipfile.ZipFile(t/'base/tux-desktop-pet-v1.3.zip') as old, zipfile.ZipFile(out,'w') as new:
+              assert old.testzip() is None
+              seen=set()
+              for i in old.infolist():
+                  n=i.filename.removeprefix('tux-desktop-pet/')
+                  if n in changed:
+                      new.writestr(i,pathlib.Path(n).read_bytes());seen.add(n)
+                  else: new.writestr(i,old.read(i))
+              assert seen==changed,seen
+          with zipfile.ZipFile(out) as z, zipfile.ZipFile(t/'base/tux-desktop-pet-v1.3.zip') as old:
+              assert z.testzip() is None
+              assert z.namelist()==old.namelist()
+              for n in z.namelist():
+                  if n.removeprefix('tux-desktop-pet/') not in changed:
+                      assert hashlib.sha256(z.read(n)).digest()==hashlib.sha256(old.read(n)).digest(),n
+              z.extractall(t/'full')
+          print('PASS exact tested runtime, unchanged graphics and all other baseline entries')
+          PY
+          (cd dist && sha256sum tux-desktop-pet-v1.3.1.zip > SHA256SUMS-full.txt)
+          cp RELEASE_NOTES.md dist/
+          printf '\nFull package source snapshot: %s\n' '6274cb679a76d92c6a23b25a2b3784ef807367d0' >> dist/RELEASE_NOTES.md
+      - name: Verify full ZIP fresh install and upgrade
+        run: |
+          set -euo pipefail
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/config" XDG_RUNTIME_DIR="$RUNNER_TEMP/runtime"
+          mkdir -p "$XDG_CONFIG_HOME" "$XDG_RUNTIME_DIR"
+          unzip -q "$RUNNER_TEMP/base/tux-desktop-pet-v1.3.zip" -d "$RUNNER_TEMP/base"
+          full="$RUNNER_TEMP/full/tux-desktop-pet"
+          bash "$full/install.sh" "$RUNNER_TEMP/fresh"
+          bash "$RUNNER_TEMP/fresh/start.sh" --version | grep -F '1.3.1'
+          bash "$RUNNER_TEMP/fresh/uninstall.sh" "$RUNNER_TEMP/fresh"
+          dest="$RUNNER_TEMP/upgrade"
+          bash "$RUNNER_TEMP/base/tux-desktop-pet/install.sh" "$dest"
+          python3 "$dest/life.py" patch '{"outfit":{"head":"crown"},"ui_theme":"oled"}'
+          printf '\nCUSTOM FULL CHECK\n' >> "$dest/outcomes.txt"
+          bash "$full/install.sh" "$dest"
+          bash "$dest/start.sh" --version | grep -F '1.3.1'
+          grep -F 'CUSTOM FULL CHECK' "$dest/outcomes.txt"
+          python3 "$dest/life.py" | python3 -c 'import json,sys;s=json.load(sys.stdin)["settings"];assert s["outfit"]=={"head":"crown"} and s["ui_theme"]=="oled"'
+          echo 'PASS full ZIP fresh installation and upgrade, retained outfits and custom dictionary'
+      - uses: actions/upload-artifact@v6
+        with:
+          name: verified-full
+          path: dist/
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: verified-full
+          path: dist
+      - name: Append full ZIP without replacing patch or tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum -c SHA256SUMS-full.txt)
+          gh release view v1.3.1 --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease
+          gh release upload v1.3.1 dist/tux-desktop-pet-v1.3.1.zip dist/SHA256SUMS-full.txt --repo "$GITHUB_REPOSITORY"
+          mkdir verify
+          gh release download v1.3.1 --repo "$GITHUB_REPOSITORY" --pattern '*.zip' --pattern 'SHA256SUMS*.txt' --dir verify
+          (cd verify && sha256sum -c SHA256SUMS-full.txt && sha256sum -c SHA256SUMS.txt)
+          echo "99fc8193d989c81621e371f1140f96776e25f58091d54abdd2ea49f5d66dd365  verify/tux-desktop-pet-v1.3.1-patch.zip" | sha256sum -c -
+          gh release edit v1.3.1 --repo "$GITHUB_REPOSITORY" --notes-file dist/RELEASE_NOTES.md --latest
