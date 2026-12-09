@@ -350,7 +350,7 @@ ShellRoot {
  if(toyY<15){toyY=15;toyVy=Math.abs(toyVy)*bounce}
  var ground=toyFloor;for(var i=0;i<platforms.length;i++){var w=platforms[i];var top=w.y-14;if(toyX>w.x&&toyX<w.x+w.w&&oldToyY<=top+.5&&toyY>=top&&toyVy>=0)ground=Math.min(ground,top)}
  if(toyY>=ground){toyY=ground;toyVy=toyVy>75?-toyVy*bounce:0;toyVx*=Math.exp(-5*dt)}}
- if(toyHeld){reach="";return false}
+ if(toyHeld&&toyKind==="ball"){reach="";return false}
  if(rage>0||held||happy>0||eat>0)return false;
  quiet=0;if(mode==="sleep"){state("wake");return true}if(mode==="wake"&&age<2.1)return true;
  var dest=carrying?cursorX:toyX;var destY=carrying?cursorY:toyY;
@@ -371,7 +371,7 @@ ShellRoot {
  if(carrying && platformId && destY>py+120){platformId="";huntFlight=false;huntDrop=1.1;vx=Math.max(-220,Math.min(220,centerDx*3));vy=100;state("fall");return false;}
  if(Math.hypot(dest-huntAnchorX,destY-huntAnchorY)>100){huntAttempts=0;huntAnchorX=dest;huntAnchorY=destY;}
  if(carrying&&grounded()&&Math.abs(centerDx)<45&&Math.abs(dy)<85){carrying=false;toyKind="";petting();return true;}
- if(!carrying&&!toyHeld&&pickupDelay<=0&&(Math.hypot(dx,dy)<32||(grounded()&&Math.abs(centerDx)<=48&&dy>=-32&&dy<=48))){toyHeld=false;vx*=.3;if(toyKind==="fish"){toyKind="";eat=3.2;mood=Math.min(10,mood+2)}else{carrying=true;carryTime=0;toyAge=0}return false}
+ if(!carrying&&(!toyHeld||toyKind==="fish")&&pickupDelay<=0&&(Math.hypot(dx,dy)<32||(grounded()&&Math.abs(centerDx)<=48&&dy>=-32&&dy<=48))){toyHeld=false;vx*=.3;if(toyKind==="fish"){toyKind="";eat=3.2;mood=Math.min(10,mood+2)}else{carrying=true;carryTime=0;toyAge=0}return false}
  if(carrying&&grounded()&&Math.hypot(dx,dy)<45){carrying=false;toyKind="";petting();return true}
  if(huntFlight){if(grounded()&&mode!=="jump"&&mode!=="fly"&&mode!=="fall")huntFlight=false;else return false}
  if(!carrying && dy < -100 && (dy < -300 || huntAttempts>=3 || mode==="climb")){
