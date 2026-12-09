@@ -21,10 +21,10 @@ BASE="https://github.com/"+REPO
 SHA="ff633f5a4873176f53de7f400a9350030527105459ba2d4b479dca286b797a7c"
 def gh(path):
     return json.loads(subprocess.check_output(["gh","api",path],text=True))
-releases={tag:gh("repos/"+REPO+"/releases/tags/"+tag) for tag in ("v1.3","v1.3.1","v1.3.2")}
+releases={tag:gh("repos/"+REPO+"/releases/tags/"+tag) for tag in ("v1.3","v1.3.1","v1.3.2","v1.3.3","v1.3.4")}
 assets={tag:{a["name"]:a for a in r["assets"]} for tag,r in releases.items()}
 assert assets["v1.3.1"]["tux-desktop-pet-v1.3.1.zip"]["digest"]=="sha256:"+SHA
-assert gh("repos/"+REPO+"/releases/latest")["tag_name"] in ("v1.3.1","v1.3.2")
+assert gh("repos/"+REPO+"/releases/latest")["tag_name"] in ("v1.3.1","v1.3.2","v1.3.3","v1.3.4")
 paths=[*ROOT.glob("*.md"),*ROOT.glob("docs/*.md"),ROOT/"docs/history/README.md",ROOT/"art/README.md",ROOT/"docs/media/BRANDING.md",ROOT/".github/ISSUE_TEMPLATE/bug_report.md"]
 pattern=re.compile(r'\]\(([^\s)]+)\)|(?:src|href)="([^"]+)"')
 checked=set()
@@ -48,7 +48,8 @@ def commands(s):return re.findall(r"```bash\n([\s\S]*?)\n```",s)
 assert commands(en)==commands(ru) and len(commands(en))==3
 for s in (en,ru):
     assert s.count("<details>")==s.count("</details>")==2
-    assert SHA in s and "0/64" in s
+    assert "v1.3.4" in s and "Weather Update" in s
+    assert "sha256sum -c SHA256SUMS-full.txt" in s
     assert all(name in s for name in ("Black Liquid Glass","OLED","Paper","Super + Alt + A","Super + Alt + B","Super + Alt + F"))
 print("PASS bilingual install/update/uninstall commands and core controls")
 assert re.findall(r'<a href="([^"]+)"><img src="([^"]+)" alt="([^"]+)"></a>',en)==re.findall(r'<a href="([^"]+)"><img src="([^"]+)" alt="([^"]+)"></a>',ru)

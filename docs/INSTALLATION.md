@@ -12,20 +12,27 @@ A Hyprland Wayland session; Bash, Python 3, Quickshell (`qs` or `quickshell`), `
 
 ## Install and run
 
-Download the [full ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.2/tux-desktop-pet-v1.3.2.zip) and [SHA256SUMS-full.txt](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.2/SHA256SUMS-full.txt). In the download directory:
+Paste this command into Bash, Zsh or Fish. Stop any running Tux first when upgrading; curl and sha256sum are required.
 
 ```bash
+bash -ec '
+base="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.4"
+work="$(mktemp -d)"
+cd "$work"
+curl -fL --retry 3 -O "$base/tux-desktop-pet-v1.3.4.zip"
+curl -fL --retry 3 -O "$base/SHA256SUMS-full.txt"
 sha256sum -c SHA256SUMS-full.txt
-python3 -m zipfile -e tux-desktop-pet-v1.3.2.zip tux-extracted
-cd tux-extracted/tux-desktop-pet
+python3 -m zipfile -e tux-desktop-pet-v1.3.4.zip extracted
+cd extracted/tux-desktop-pet
 bash install.sh
-bash ~/.local/share/tux-desktop-pet/start.sh --version
-bash ~/.local/share/tux-desktop-pet/start.sh
+bash "$HOME/.local/share/tux-desktop-pet/start.sh" --version
+bash "$HOME/.local/share/tux-desktop-pet/start.sh"
+'
 ```
 
 The full package installs offline to `~/.local/share/tux-desktop-pet/` without sudo. To use a different directory, pass it to `install.sh`; adjust all launcher paths accordingly. The installer validates both sprite and wardrobe manifests before writing.
 
-**Small patch for existing v1.3 users:** download `tux-desktop-pet-v1.3.1-patch.zip` and `SHA256SUMS.txt` from the historical v1.3.1 release (not v1.3.2). Keep your existing local v1.3 ZIP. Stop Tux first (skip the first command if already stopped).
+**Small patch for existing v1.3 users:** download `tux-desktop-pet-v1.3.1-patch.zip` and `SHA256SUMS.txt` from the historical v1.3.1 release (not v1.3.4). Keep your existing local v1.3 ZIP. Stop Tux first (skip the first command if already stopped).
 
 ```bash
 bash ~/.local/share/tux-desktop-pet/start.sh --stop
@@ -82,20 +89,27 @@ The uninstaller removes tracked installation files, keeping settings and diction
 
 ## Установка и запуск
 
-Скачайте [полный ZIP](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.2/tux-desktop-pet-v1.3.2.zip) и [SHA256SUMS-full.txt](https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.2/SHA256SUMS-full.txt). В каталоге загрузки:
+Вставьте команду в Bash, Zsh или Fish. Перед обновлением остановите Tux; требуются curl и sha256sum.
 
 ```bash
+bash -ec '
+base="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.4"
+work="$(mktemp -d)"
+cd "$work"
+curl -fL --retry 3 -O "$base/tux-desktop-pet-v1.3.4.zip"
+curl -fL --retry 3 -O "$base/SHA256SUMS-full.txt"
 sha256sum -c SHA256SUMS-full.txt
-python3 -m zipfile -e tux-desktop-pet-v1.3.2.zip tux-extracted
-cd tux-extracted/tux-desktop-pet
+python3 -m zipfile -e tux-desktop-pet-v1.3.4.zip extracted
+cd extracted/tux-desktop-pet
 bash install.sh
-bash ~/.local/share/tux-desktop-pet/start.sh --version
-bash ~/.local/share/tux-desktop-pet/start.sh
+bash "$HOME/.local/share/tux-desktop-pet/start.sh" --version
+bash "$HOME/.local/share/tux-desktop-pet/start.sh"
+'
 ```
 
 Полный пакет устанавливается офлайн, без sudo, в `~/.local/share/tux-desktop-pet/`. Можно передать другой каталог в `install.sh`, изменив пути запуска. Установщик проверяет контрольные суммы кадров и гардероба до записи файлов.
 
-**Обновление с v1.3 небольшим патчем:** скачайте `tux-desktop-pet-v1.3.1-patch.zip` и `SHA256SUMS.txt` из предыдущего релиза v1.3.1 (не v1.3.2). Понадобится ранее полученный локальный ZIP v1.3. Остановите Tux перед обновлением (если уже остановлен, пропустите первую команду).
+**Обновление с v1.3 небольшим патчем:** скачайте `tux-desktop-pet-v1.3.1-patch.zip` и `SHA256SUMS.txt` из предыдущего релиза v1.3.1 (не v1.3.4). Понадобится ранее полученный локальный ZIP v1.3. Остановите Tux перед обновлением (если уже остановлен, пропустите первую команду).
 
 ```bash
 bash ~/.local/share/tux-desktop-pet/start.sh --stop

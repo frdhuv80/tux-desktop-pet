@@ -5,12 +5,12 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-576d83?style=flat-square" alt="MIT code license"></a>
   <a href="docs/INSTALLATION.md"><img src="https://img.shields.io/badge/Hyprland-Wayland-576d83?style=flat-square" alt="Hyprland / Wayland"></a>
   <a href="https://github.com/trinadcatyi/tux-desktop-pet/actions/workflows/post-release-audit.yml?query=branch%3Acleanup%2Frepository-polish"><img src="https://img.shields.io/github/actions/workflow/status/trinadcatyi/tux-desktop-pet/post-release-audit.yml?branch=cleanup%2Frepository-polish&amp;style=flat-square" alt="Regression CI"></a>
-  <a href="https://www.virustotal.com/gui/file/03e0dd9e3441c46db5961bdc9cf93db096afb29a9e1f6614579dc02a714e9cd7"><img src="https://img.shields.io/badge/VirusTotal-v1.3.2%20%7C%200%2F62-brightgreen?style=flat-square" alt="VirusTotal v1.3.2 0/62"></a>
+  <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.4"><img src="https://img.shields.io/badge/VirusTotal-v1.3.4%20scan%20pending-lightgrey?style=flat-square" alt="VirusTotal v1.3.4 scan pending"></a>
 </p>
-<p align="center"><sub>VirusTotal: 0/62 for the previous v1.3.2 ZIP only; v1.3.3 scan pending.</sub></p>
+<p align="center"><sub>VirusTotal: v1.3.4 scan pending. <a href="https://www.virustotal.com/gui/file/c65fe5dbf0d5819c14ddf3013340b7981fd7b9b9cb205a74615e92692cd31dea">Previous v1.3.3 report</a> applies only to that archive.</sub></p>
 <p align="center">
-  <strong><a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.3/tux-desktop-pet-v1.3.3.zip">Download v1.3.3 ↓</a></strong>
-  &nbsp;·&nbsp; <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.3">Release assets</a>
+  <strong><a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.4/tux-desktop-pet-v1.3.4.zip">Download v1.3.4 ↓</a></strong>
+  &nbsp;·&nbsp; <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.4">Release assets</a>
   &nbsp;·&nbsp; <a href="README.md">English</a>
   &nbsp;·&nbsp; <a href="README.ru.md">Русский</a>
 </p>
@@ -49,6 +49,17 @@ Mix headwear, eyewear, neckwear and audio accessories. Search the collection, pr
 <p align="center"><strong>Black Liquid Glass · OLED · Paper</strong></p>
 <p align="center"><sub>Translucent dark, true black and warm light. Tap a preview to enlarge. Rendered panel previews, not a live Hyprland recording.</sub></p>
 
+## What's new in v1.3.4 — Weather Update
+
+Choose **Off, Snow, Rain or Sun** in Tux Studio → Appearance.
+
+- **Snow:** drifting flakes, fluffy snow on the floor and eligible window tops, gradual melting.
+- **Rain:** angled drops, wet window edges, shallow puddles, expanding ripples and upward splashes.
+- **Sun:** warm halo, slowly rotating rays and a sandy floor.
+- **Instant Menu:** asynchronously preloaded wardrobe, immediate hide on close and independent shortcut-event handling.
+- **Graphics:** Performance, Balanced and Ultra adjust particle density. Weather is local, with no weather API or location access.
+- The 40 public accessories, smaller caps and original movement remain intact.
+
 ## Install
 
 Requires Hyprland / Wayland, Quickshell, Bash, Python 3, grim and Tesseract. See [installation requirements](docs/INSTALLATION.md) for Arch Linux and NixOS.
@@ -57,13 +68,13 @@ Paste the entire command into your terminal (Bash, Zsh or Fish). It downloads th
 
 ```bash
 bash -ec '
-base="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.3"
+base="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.4"
 work="$(mktemp -d)"
 cd "$work"
-curl -fLO "$base/tux-desktop-pet-v1.3.3.zip"
-curl -fLO "$base/SHA256SUMS-full.txt"
+curl -fL --retry 3 -O "$base/tux-desktop-pet-v1.3.4.zip"
+curl -fL --retry 3 -O "$base/SHA256SUMS-full.txt"
 sha256sum -c SHA256SUMS-full.txt
-python3 -m zipfile -e tux-desktop-pet-v1.3.3.zip extracted
+python3 -m zipfile -e tux-desktop-pet-v1.3.4.zip extracted
 cd extracted/tux-desktop-pet
 bash install.sh
 bash "$HOME/.local/share/tux-desktop-pet/start.sh" --version
@@ -71,7 +82,7 @@ bash "$HOME/.local/share/tux-desktop-pet/start.sh"
 '
 ```
 
-After downloading, installation runs without sudo and does not require network access if dependencies are available. Use the full release ZIP rather than GitHub's automatic source ZIP. Existing outfits, settings and dictionaries are retained. This installs to the default location; use a custom destination if you want to preserve a separate installation.
+After downloading, installation runs without sudo and does not require network access if dependencies are available. Use the full release ZIP rather than GitHub's automatic source ZIP. Existing outfits, settings and dictionaries are retained. This installs to the default location; use a custom destination to preserve a separate installation.
 
 <details>
 <summary>Historical v1.3 → v1.3.1 patch</summary>
@@ -125,6 +136,6 @@ Game recognition uses local screen capture and Tesseract, with no telemetry or s
 
 [Installation](docs/INSTALLATION.md) · [Configuration](docs/CONFIGURATION.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Development](docs/DEVELOPMENT.md) · [Performance](docs/PERFORMANCE.md)
 
-[Changelog](CHANGELOG.md) · [Releases](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.3) · [History](docs/history/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Changelog](CHANGELOG.md) · [Releases](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.4) · [History](docs/history/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 Source code: [MIT](LICENSE). Artwork: [credits and licensing](ASSET_CREDITS.md).

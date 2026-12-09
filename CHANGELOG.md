@@ -1,10 +1,14 @@
-## v1.3.4 — Weather & Instant Menu
-
-- Add local snow, rain and sun effects, with accumulation and splashes.
-- Preload wardrobe and remove close delay.
-- Preserve cap sizing and existing motion.
-
 # Changelog
+
+## v1.3.4 — Weather Update
+
+- Local desktop weather: snow, rain, sun and off, selectable in Tux Studio.
+- Fluffy snow accumulates on eligible window tops and along the bottom edge, then melts when switched off.
+- Rain creates puddle ripples, upward spray and wet window edges; sunshine adds animated rays and the original sand texture.
+- Performance, Balanced and Ultra settings control the particle budget; static sunshine needs no weather simulation timer.
+- Asynchronously preload the wardrobe, hide immediately when closing and watch fallback shortcut events independently of life polling.
+- Weather preferences persist locally. Installer and uninstaller include the weather module and assets.
+- Preserve the 40 public accessories, Caps Fix, original sprites and motion.
 
 ## v1.3.3 — Caps Fix
 
