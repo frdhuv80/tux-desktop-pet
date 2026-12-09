@@ -8,6 +8,7 @@ Rectangle {
     id: panel
     required property var controller
     property string page: "Wardrobe"
+    onPageChanged: if (scroll) scroll.contentY=0
     property string category: "All"
     property string searchQuery: ""
     property string presetName: ""
@@ -206,9 +207,9 @@ Rectangle {
         }
         HoverHandler { id:glint; enabled:panel.ultra }
         contentItem:RowLayout {
-            id:buttonRow;spacing:7
+            id:buttonRow;spacing:7;clip:true
             Glyph {visible:control.glyph!=="";kind:control.glyph;tint:control.primary?panel.accentInk:control.selected?panel.accent:panel.muted;Layout.preferredWidth:16;Layout.preferredHeight:16}
-            Label {visible:control.text!=="";text:control.text;color:control.primary?panel.accentInk:control.selected?panel.accent:panel.ink;font.pixelSize:12;font.weight:control.selected||control.primary?Font.DemiBold:Font.Normal;Layout.alignment:Qt.AlignVCenter}
+            Label {visible:control.text!=="";text:control.text;color:control.primary?panel.accentInk:control.selected?panel.accent:panel.ink;font.pixelSize:12;font.weight:control.selected||control.primary?Font.DemiBold:Font.Normal;Layout.alignment:Qt.AlignVCenter;Layout.fillWidth:true;Layout.minimumWidth:0;elide:Text.ElideRight}
         }
     }
     component Preview: Item {
@@ -284,7 +285,7 @@ Rectangle {
             Layout.fillWidth:true;Layout.preferredHeight:58;Layout.leftMargin:16;Layout.rightMargin:12;spacing:10
             Image{source:panel.reactionTicks>8?"frames/blink"+(12-panel.reactionTicks)%4+".png":"frames/idle0.png";Layout.preferredWidth:32;Layout.preferredHeight:32;fillMode:Image.PreserveAspectFit;smooth:true}
             Label{text:"Tux Desktop Pet";font.pixelSize:15;font.weight:Font.DemiBold}
-            Label{text:"STUDIO / 1.3";color:panel.muted;font.pixelSize:11;visible:panel.width>390}
+            Label{text:"STUDIO / 1.3.1";color:panel.muted;font.pixelSize:11;visible:panel.width>390}
             Item{Layout.fillWidth:true}
             Label{text:panel.reactionTicks>0?panel.reactionText:"SUPER  ALT  A";color:panel.reactionTicks>0?panel.accent:panel.muted;font.pixelSize:11;visible:panel.width>600}
             Button{objectName:"helpButton";glyph:"help";tip:"Quick guide";quiet:true;implicitWidth:34;Accessible.name:"Quick guide";onClicked:panel.openGuide()}
@@ -352,9 +353,10 @@ Rectangle {
                     Layout.fillWidth:true;Layout.minimumWidth:0
                     columns:panel.compact?1:2;columnSpacing:18;rowSpacing:18
                     ColumnLayout {
-                        Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:panel.compact?body.width:(body.width-18)*.43;Layout.maximumWidth:panel.compact?body.width:(body.width-18)*.43;spacing:8
+                        Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:panel.compact?body.width:(body.width-18)*.43;Layout.maximumWidth:panel.compact?body.width:(body.width-18)*.43;Layout.alignment:Qt.AlignTop;spacing:8
                         Rectangle {
                             id:stage
+                            objectName:"fittingStage"
                             Layout.fillWidth:true;Layout.preferredHeight:panel.compact?172:280
                             color:panel.well;radius:16;clip:true
                             Rectangle {
@@ -388,8 +390,9 @@ Rectangle {
                                 model:[{key:"head",name:"Head"},{key:"face",name:"Face"},{key:"neck",name:"Neck"},{key:"audio",name:"Audio"}]
                                 Button{
                                     required property var modelData
-                                    Layout.fillWidth:true;Layout.minimumWidth:0
-                                    text:modelData.name+": "+panel.itemName(panel.prefs.outfit[modelData.key])
+                                    objectName:"equipped-"+modelData.key
+                                    Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:1
+                                    text:modelData.name+": "+panel.itemName(panel.prefs.outfit[modelData.key]);tip:text
                                     glyph:panel.prefs.outfit[modelData.key]?"close":""
                                     quiet:true;enabled:!!panel.prefs.outfit[modelData.key]
                                     onClicked:panel.selectItem(panel.prefs.outfit[modelData.key])
@@ -442,6 +445,7 @@ Rectangle {
                         }
                         GridLayout{
                             id:inventory
+                            objectName:"inventoryGrid"
                             Layout.fillWidth:true;Layout.minimumWidth:0
                             columns:Math.max(2,Math.min(3,Math.floor(width/95)))
                             columnSpacing:8;rowSpacing:8

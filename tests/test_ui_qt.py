@@ -44,8 +44,20 @@ with tempfile.TemporaryDirectory(prefix='tux-qt-') as d:
     def shot(name):
         QTest.qWait(200);im=view.grabWindow();assert not im.isNull();assert im.save(str(out/(name+'.png')))
     shot('01-welcome');click('nextGuide');shot('02-outfit-guide');click('nextGuide');shot('03-privacy-guide');click('nextGuide');assert settings()['onboarding_seen']
+    def fitting_visible_at_top():
+        scroll=find('contentScroll')
+        stage=find('fittingStage')
+        inventory=find('inventoryGrid')
+        sp=scroll.mapToScene(QPointF(0,0));p=stage.mapToScene(QPointF(0,0))
+        assert sp.y()<=p.y()<sp.y()+scroll.height(),(p,sp)
+        assert p.y()<inventory.mapToScene(QPointF(0,0)).y()
+    fitting_visible_at_top()
     for item in ('crown','glasses','scarf','headphones'):click('item-'+item)
     assert settings()['outfit']=={'head':'crown','face':'glasses','neck':'scarf','audio':'headphones'}
+    click('tab-Behaviour');click('tab-Wardrobe');fitting_visible_at_top()
+    for key in ('head','face','neck','audio'):
+        item=find('equipped-'+key)
+        assert item.width()>0
     shot('04-wardrobe')
     for mode in ('Walk','Jump','Fall','Climb','Sleep','Dance','Work'):
         click('preview-'+mode);assert panel().property('previewMode')==mode
@@ -70,4 +82,4 @@ with tempfile.TemporaryDirectory(prefix='tux-qt-') as d:
     click('closeButton');view.close()
 errors=[s for s in messages if any(k in s for k in ('ReferenceError','TypeError','Binding loop','Cannot assign','Unable to assign','Cannot anchor','Cannot open:','Error loading','QML Image: Cannot open','is not a type','Required property'))]
 assert not errors,errors
-print('PASS actual QML panel interaction and rendered previews')
+print('PASS actual QML panel interaction, fitting alignment, navigation reset and rendered previews')
