@@ -96,9 +96,37 @@ end)
 
 Use only one autostart entry. Reload your Hyprland configuration after editing bindings.
 
-## Wardrobe & desktop life
+## Wardrobe & settings
 
-Open the wardrobe with middle click or A. Select one item per slot; select it again to remove it. Search the catalogue, preview movements, save up to 12 named outfits and switch between them. Appearance contains the theme and effect controls. Behaviour contains optional music, cursor, companion, OCR, terminal, battery, work and sound features. Displays includes monitor following. Preferences are stored in `${XDG_CONFIG_HOME:-$HOME/.config}/tux-desktop-pet/life.json`.
+Open **Tux Studio** with a middle click on Tux or `Super + Alt + A`. Four tabs keep the wardrobe and preferences in one place.
+
+### Wardrobe
+
+<p align="center"><img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/04-wardrobe.png" alt="Tux Studio wardrobe preview" width="760"></p>
+
+- **40 accessories:** 18 headwear, 8 eyewear, 9 neckwear and 5 audio items.
+- Combine one item from each of the four slots. Equipping another item replaces only its own slot; click an equipped item again to remove it.
+- Search and filter the inventory, try outfits in the animated fitting room, and save up to 12 named looks.
+- Preview movement, climbing, sleeping and other animations without leaving the panel.
+
+### Settings
+
+| Tab | Controls |
+|---|---|
+| **Behaviour** | Music, laptop work, cursor interaction, second penguin, game recognition, terminal and battery reactions, sounds, performance mode and weather. |
+| **Displays** | Current monitor and optional following across displays while idle. |
+| **Appearance** | Three themes, three effect levels and five accent colours. |
+
+| Black Liquid Glass | OLED | Paper |
+| :---: | :---: | :---: |
+| <img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-dark.png" alt="Black Glass preview" width="270"> | <img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-oled.png" alt="OLED preview" width="270"> | <img src="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3/theme-light.png" alt="Paper preview" width="270"> |
+| Translucent dark surface | Opaque true black | Warm light surface |
+
+Choose **Performance**, **Balanced** or **Ultra Glass** effects and a gold, ice, mint, rose or violet accent. Ultra Glass effects apply to the Black Glass theme.
+
+*Panel previews are from the release assets, not a live Hyprland recording.*
+
+Outfits and preferences are saved locally in `${XDG_CONFIG_HOME:-$HOME/.config}/tux-desktop-pet/life.json`.
 
 ## OCR & terminal reactions
 
