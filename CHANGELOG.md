@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.3.5 — Window Fix
+
+- Ignore covered windows when a fullscreen or maximized window obscures them, preventing invisible platforms, floating wet edges and snow accumulation on hidden windows.
+- Preserve ordinary window platforms, the existing weather modes, wardrobe and movement.
+- Add regression coverage for fullscreen, maximized, scaled monitors and workspace transitions.
+
 ## v1.3.4 — Weather Update
 
 - Local desktop weather: snow, rain, sun and off, selectable in Tux Studio.
