@@ -148,7 +148,7 @@ ShellRoot {
      } catch(e) { console.warn("TUX life:",e) }
  }
  property real profileLoadedAt: 0
- Component.onCompleted: { profileLoadedAt=Date.now(); console.log("Tux Desktop Pet 1.3.1 Bug Fix & Stability Update candidate started") }
+ Component.onCompleted: { profileLoadedAt=Date.now(); console.log("Tux Desktop Pet 1.3.1 Bug Fix & Stability Update started") }
  Process {
      id: lifePoll
      command: ["python3",win.lifePath]

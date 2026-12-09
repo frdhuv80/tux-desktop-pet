@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/media/tux.png" alt="Tux" width="112"></p>
 
-# Tux Desktop Pet · v1.3.1 candidate
+# Tux Desktop Pet · v1.3.1
 
 **Bug Fix & Stability Update** — a little Linux penguin with a wardrobe, playful physics and a personality of its own.
 
@@ -8,7 +8,7 @@
 
 ![GitHub release](https://img.shields.io/github/v/release/trinadcatyi/tux-desktop-pet) ![License](https://img.shields.io/github/license/trinadcatyi/tux-desktop-pet) ![Platform](https://img.shields.io/badge/platform-Hyprland%20%2F%20Wayland-1698a5)
 
-[Current stable v1.3](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3) · [Changelog](CHANGELOG.md)
+[Download v1.3.1](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.1) · [Changelog](CHANGELOG.md)
 
 ![Animation sampler from the packaged sprites](docs/media/demo.gif)
 
@@ -30,19 +30,17 @@ The media previews above are included in the source/download package; the instal
 
 A Hyprland Wayland session; Bash, Python 3, Quickshell (`qs` or `quickshell`), `hyprctl`, `grim`, and Tesseract with English/Russian dictionaries for the default OCR configuration. Optional: `playerctl` for music, `canberra-gtk-play` for sound, Git for source checkout. Qt/QML modules are supplied by the Quickshell installation; the panel uses Qt Quick and Qt Quick Controls. Other compositors are not supported by the current implementation.
 
-**Arch Linux:** install the required tools from your configured repositories. Package availability varies; see the [Arch package search](https://archlinux.org/packages/) for Quickshell and Tesseract. The project itself is not published on AUR. Typical package names: `python`, `quickshell`, `grim`, `tesseract`, `tesseract-data-eng`, `tesseract-data-rus`, `playerctl`. Package installation was not exercised in the release environment.
+**Arch Linux:** install the required tools from your configured repositories. Package availability varies; see the [Arch package search](https://archlinux.org/packages/) for Quickshell and Tesseract. The project itself is not published on AUR. Typical package names: `python`, `quickshell`, `grim`, `tesseract`, `tesseract-data-eng`, `tesseract-data-rus`, `playerctl`. Dependency installation and app install/uninstall passed in an Arch container.
 
-**NixOS:** the included `shell.nix` provides Python, Quickshell, grim, Tesseract dictionaries and playerctl through `nix-shell` when the launcher detects missing dependencies. Run within Hyprland. The Nix environment has not been tested in this release preparation environment.
+**NixOS:** the included `shell.nix` provides Python, Quickshell, grim, Tesseract dictionaries and playerctl through `nix-shell` when the launcher detects missing dependencies. Run within Hyprland. Dependency setup and app install/uninstall passed in a Nix container.
 
 ## Install and run
 
-**Candidate notice:** v1.3.1 is not published. The ZIP instructions below apply to stable v1.3. To test this candidate from source, use `git checkout fix/post-release-audit` instead of the stable tag.
-
-Download `tux-desktop-pet-v1.3.zip` and `SHA256SUMS.txt` from the release assets. In the download directory:
+Download `tux-desktop-pet-v1.3.1.zip` and `SHA256SUMS-full.txt` from the release assets. In the download directory:
 
 ```bash
-sha256sum -c SHA256SUMS.txt
-python3 -m zipfile -e tux-desktop-pet-v1.3.zip tux-extracted
+sha256sum -c SHA256SUMS-full.txt
+python3 -m zipfile -e tux-desktop-pet-v1.3.1.zip tux-extracted
 cd tux-extracted/tux-desktop-pet
 bash install.sh
 bash ~/.local/share/tux-desktop-pet/start.sh --version
@@ -51,16 +49,18 @@ bash ~/.local/share/tux-desktop-pet/start.sh
 
 The full package installs offline to `~/.local/share/tux-desktop-pet/` without sudo. To use a different directory, pass it to `install.sh`; adjust all launcher paths accordingly. The installer validates both sprite and wardrobe manifests before writing.
 
-**Source installation:**
+**Small patch for existing v1.3 users:** download `tux-desktop-pet-v1.3.1-patch.zip` and `SHA256SUMS.txt` from the same release. Keep your existing local v1.3 ZIP. Stop Tux first (skip the first command if already stopped).
 
 ```bash
-git clone https://github.com/trinadcatyi/tux-desktop-pet.git
-cd tux-desktop-pet
-git checkout v1.3
-bash install.sh
+bash ~/.local/share/tux-desktop-pet/start.sh --stop
+sha256sum -c SHA256SUMS.txt
+python3 -m zipfile -e tux-desktop-pet-v1.3.1-patch.zip tux-1.3.1-patch
+bash tux-1.3.1-patch/update.sh "$PWD/tux-desktop-pet-v1.3.zip"
+bash ~/.local/share/tux-desktop-pet/start.sh --version
+bash ~/.local/share/tux-desktop-pet/start.sh
 ```
 
-The complete source checkout must include the generated atlases and frames. Legacy partial source trees are not equivalent to this package.
+For a fresh installation, use the full ZIP above, not the automatic GitHub Source code ZIP: the existing tag is preserved as the original patch-source snapshot. For an upgrade with the full ZIP, stop Tux first. Settings and custom dictionaries are retained.
 
 ## Controls
 
@@ -73,7 +73,7 @@ The complete source checkout must include the generated atlases and frames. Lega
 | Super + Alt + F | Spawn fish at cursor |
 | Left drag and release toy | Throw the toy |
 
-The candidate implements Delete while hovering over a loose ball, subject to compositor keyboard focus (live Hyprland verification pending). The last spawned toy replaces the previous one. The launcher attempts to register A/B/F in the current session without replacing unrelated bindings. For persistent configuration, add one matching format only (remove any duplicate or outdated Tux entries first).
+The update implements Delete while hovering over a loose ball, subject to compositor keyboard focus (live Hyprland verification pending). The last spawned toy replaces the previous one. The launcher attempts to register A/B/F in the current session without replacing unrelated bindings. For persistent configuration, add one matching format only (remove any duplicate or outdated Tux entries first).
 
 Hyprlang (`hyprland.conf`):
 
@@ -193,6 +193,6 @@ The uninstaller removes tracked installation files, keeping settings and diction
 
 OCR uses local subprocesses; no telemetry implementation was found in the reviewed runtime source. The installer may fetch verified legacy frames if missing. See [Privacy](PRIVACY.md) and [Security](SECURITY.md).
 
-Project code: [MIT](LICENSE). Legacy Fluent artwork has separate MIT attribution; original animation sprite provenance/redistribution terms remain unverified. See [Asset credits](ASSET_CREDITS.md). This is an outstanding publication check, not a claim that all third-party art is cleared.
+Project code: [MIT](LICENSE). Legacy Fluent artwork has separate MIT attribution; original animation sprite provenance/redistribution terms remain unverified. See [Asset credits](ASSET_CREDITS.md). The maintainer confirms ChatGPT generation using a Reddit visual reference; independent legal clearance is not claimed.
 
-Live Hyprland/Quickshell, Arch/NixOS package installation and GPU/FPS were not independently reproduced in the packaging environment. See [Changelog](CHANGELOG.md) and [Contributing](CONTRIBUTING.md).
+Live Hyprland/Quickshell and GPU/FPS were not independently reproduced; Arch and Nix container installation passed. See [Changelog](CHANGELOG.md) and [Contributing](CONTRIBUTING.md).

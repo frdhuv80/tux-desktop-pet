@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.3.1 — Bug Fix & Stability Update (unreleased)
+## v1.3.1 — Bug Fix & Stability Update
 
 - Reject invalid zero/negative-height window platforms.
 - Prevent ball pickup during dragging, preserve catching a raised fish, reset stale pursuit on toy replacement, ignore obsolete drag callbacks.
@@ -10,7 +10,7 @@
 - Retire obsolete release workflows and extend read-only regression CI.
 - Original sprites, accessory catalog, themes and physics parameters unchanged.
 
-Publication gate: original sprite redistribution rights must be established before producing a new distributable asset archive. Live compositor and distro checks are separate from headless tests.
+Distribution: full offline ZIP and a separate small code-only patch. Arch and Nix container checks passed; live Hyprland and GPU measurements remain unverified. See ASSET_CREDITS.md for the maintainer-reported artwork provenance.
 
 ## v1.3 — Massive Update
 

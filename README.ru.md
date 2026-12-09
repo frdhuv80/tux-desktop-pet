@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/media/tux.png" alt="Tux" width="112"></p>
 
-# Tux Desktop Pet · v1.3.1 — кандидат
+# Tux Desktop Pet · v1.3.1
 
 **Bug Fix & Stability Update** — маленький пингвин Linux с гардеробом, мультяшной физикой и собственным характером.
 
@@ -8,7 +8,7 @@
 
 ![GitHub release](https://img.shields.io/github/v/release/trinadcatyi/tux-desktop-pet) ![License](https://img.shields.io/github/license/trinadcatyi/tux-desktop-pet) ![Platform](https://img.shields.io/badge/platform-Hyprland%20%2F%20Wayland-1698a5)
 
-[Текущая стабильная v1.3](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3) · [История изменений](CHANGELOG.md)
+[Скачать v1.3.1](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.1) · [История изменений](CHANGELOG.md)
 
 ![Демонстрация кадров приложения](docs/media/demo.gif)
 
@@ -30,19 +30,17 @@
 
 Сеанс Hyprland Wayland, Bash, Python 3, Quickshell (`qs` или `quickshell`), `hyprctl`, `grim`, Tesseract с английским и русским словарями для стандартного OCR. Дополнительно: `playerctl` для музыки, `canberra-gtk-play` для звуков, Git для клонирования. Qt Quick и Qt Quick Controls требуются для панели, устанавливаются вместе с соответствующей средой Quickshell. Другие композиторы текущим кодом не поддерживаются.
 
-**Arch Linux:** установите зависимости из настроенных репозиториев. Наличие пакетов зависит от системы; см. [поиск пакетов Arch](https://archlinux.org/packages/). Типовые имена: `python`, `quickshell`, `grim`, `tesseract`, `tesseract-data-eng`, `tesseract-data-rus`, `playerctl`. Сам Tux не опубликован в AUR. Установка пакетов Arch в среде подготовки релиза не проверялась.
+**Arch Linux:** установите зависимости из настроенных репозиториев. Наличие пакетов зависит от системы; см. [поиск пакетов Arch](https://archlinux.org/packages/). Типовые имена: `python`, `quickshell`, `grim`, `tesseract`, `tesseract-data-eng`, `tesseract-data-rus`, `playerctl`. Сам Tux не опубликован в AUR. Установка зависимостей и приложения проверена в контейнере Arch.
 
-**NixOS:** при обнаружении недостающих зависимостей скрипт запуска использует `nix-shell` и включённый `shell.nix` с Python, Quickshell, grim, Tesseract и словарями, playerctl. Запускайте внутри Hyprland. Реальная установка на NixOS в текущей среде не проверялась.
+**NixOS:** при обнаружении недостающих зависимостей скрипт запуска использует `nix-shell` и включённый `shell.nix` с Python, Quickshell, grim, Tesseract и словарями, playerctl. Запускайте внутри Hyprland. Установка зависимостей и приложения проверена в контейнере Nix.
 
 ## Установка и запуск
 
-**Статус:** v1.3.1 ещё не опубликована. Инструкция для ZIP ниже относится к стабильной v1.3. Для проверки кандидата из исходников используйте `git checkout fix/post-release-audit` вместо стабильного тега.
-
-Скачайте `tux-desktop-pet-v1.3.zip` и `SHA256SUMS.txt` из файлов релиза. В каталоге загрузки:
+Скачайте `tux-desktop-pet-v1.3.1.zip` и `SHA256SUMS-full.txt` из файлов релиза. В каталоге загрузки:
 
 ```bash
-sha256sum -c SHA256SUMS.txt
-python3 -m zipfile -e tux-desktop-pet-v1.3.zip tux-extracted
+sha256sum -c SHA256SUMS-full.txt
+python3 -m zipfile -e tux-desktop-pet-v1.3.1.zip tux-extracted
 cd tux-extracted/tux-desktop-pet
 bash install.sh
 bash ~/.local/share/tux-desktop-pet/start.sh --version
@@ -51,16 +49,18 @@ bash ~/.local/share/tux-desktop-pet/start.sh
 
 Полный пакет устанавливается офлайн, без sudo, в `~/.local/share/tux-desktop-pet/`. Можно передать другой каталог в `install.sh`, изменив пути запуска. Установщик проверяет контрольные суммы кадров и гардероба до записи файлов.
 
-**Из исходников:**
+**Обновление с v1.3 небольшим патчем:** скачайте `tux-desktop-pet-v1.3.1-patch.zip` и `SHA256SUMS.txt` из того же релиза. Понадобится ранее полученный локальный ZIP v1.3. Остановите Tux перед обновлением (если уже остановлен, пропустите первую команду).
 
 ```bash
-git clone https://github.com/trinadcatyi/tux-desktop-pet.git
-cd tux-desktop-pet
-git checkout v1.3
-bash install.sh
+bash ~/.local/share/tux-desktop-pet/start.sh --stop
+sha256sum -c SHA256SUMS.txt
+python3 -m zipfile -e tux-desktop-pet-v1.3.1-patch.zip tux-1.3.1-patch
+bash tux-1.3.1-patch/update.sh "$PWD/tux-desktop-pet-v1.3.zip"
+bash ~/.local/share/tux-desktop-pet/start.sh --version
+bash ~/.local/share/tux-desktop-pet/start.sh
 ```
 
-В полном дереве исходников должны присутствовать подготовленные кадры и атласы. Старые неполные клоны не эквивалентны этому пакету.
+Для новой установки используйте полный ZIP выше, а не автоматически созданный GitHub Source code ZIP: тег сохранён как исходный снимок патча. При обновлении полным ZIP сначала остановите Tux. Настройки и пользовательские словари сохраняются.
 
 ## Управление
 
@@ -73,7 +73,7 @@ bash install.sh
 | Рыбка | Super + Alt + F |
 | Бросить игрушку | ЛКМ, перетащить и отпустить |
 
-В кандидате реализована обработка Delete при наведении на свободный мяч; требуется проверка доставки клавиши в реальном Hyprland. Новая игрушка заменяет предыдущую. Скрипт запуска пытается зарегистрировать A/B/F в текущем сеансе, не перезаписывая чужие сочетания. Для постоянных настроек добавьте один подходящий формат и удалите дублирующие или устаревшие записи Tux.
+В обновлении реализована обработка Delete при наведении на свободный мяч; требуется проверка доставки клавиши в реальном Hyprland. Новая игрушка заменяет предыдущую. Скрипт запуска пытается зарегистрировать A/B/F в текущем сеансе, не перезаписывая чужие сочетания. Для постоянных настроек добавьте один подходящий формат и удалите дублирующие или устаревшие записи Tux.
 
 Hyprlang (`hyprland.conf`):
 
@@ -191,6 +191,6 @@ bash ~/.local/share/tux-desktop-pet/uninstall.sh
 
 OCR работает локально; в проверенном коде не обнаружена реализация телеметрии. При отсутствии оригинальных кадров установщик может загрузить проверенный старый архив. См. [конфиденциальность](PRIVACY.md) и [безопасность](SECURITY.md).
 
-Код проекта: [MIT](LICENSE). Для старых ассетов Fluent действует отдельная атрибуция MIT; происхождение и права распространения оригинальных спрайтов ещё не подтверждены. См. [атрибуцию](ASSET_CREDITS.md). Это нерешённая проверка перед публикацией, а не подтверждение прав на все ассеты.
+Код проекта: [MIT](LICENSE). Для старых ассетов Fluent действует отдельная атрибуция MIT; происхождение и права распространения оригинальных спрайтов ещё не подтверждены. См. [атрибуцию](ASSET_CREDITS.md). По словам автора проекта, кадры созданы в ChatGPT с визуальным референсом из Reddit; независимое юридическое подтверждение прав не заявляется.
 
-Живой Hyprland/Quickshell, установка пакетов Arch/NixOS, GPU и FPS в среде подготовки релиза не проверены независимо. Снежков в сборке нет. См. [историю изменений](CHANGELOG.md) и [участие в проекте](CONTRIBUTING.md).
+Живой Hyprland/Quickshell, GPU и FPS не проверены независимо; установка в контейнерах Arch и Nix прошла успешно. См. [историю изменений](CHANGELOG.md) и [участие в проекте](CONTRIBUTING.md).
