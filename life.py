@@ -188,36 +188,8 @@ def menu_event():
         return ''
 
 def weather_mode(settings):
-    mode=settings['weather']
-    if mode!='auto':
-        return mode
-    try:
-        lat,lon=float(settings['weather_lat']),float(settings['weather_lon'])
-        if not (-90<=lat<=90 and -180<=lon<=180):return 'none'
-    except (ValueError,TypeError):
-        return 'none'
-    cache=CONFIG/'weather-cache.json'
-    try:
-        data=read_json(cache)
-        if data['coords']==[lat,lon] and 0<=time.time()-data['time']<1800 and data.get('mode') in ('none','cold','rain','sun'):
-            return data['mode']
-    except (OSError,ValueError,TypeError,KeyError):
-        pass
-    # Cache failures as well, to avoid repeated requests. No location lookup.
-    mode='none'
-    try:
-        query=urllib.parse.urlencode(dict(latitude=lat,longitude=lon,current='temperature_2m,weather_code'))
-        with urllib.request.urlopen('https://api.open-meteo.com/v1/forecast?'+query,timeout=3) as response:
-            current=json.loads(response.read(65536))['current']
-        code=int(current['weather_code'])
-        mode='cold' if current['temperature_2m']<=5 or code in (71,73,75,77,85,86) else 'rain' if code>=51 else 'sun' if code<=1 else 'none'
-    except (OSError,ValueError,TypeError,KeyError):
-        pass
-    try:
-        atomic_json(cache,dict(coords=[lat,lon],time=time.time(),mode=mode))
-    except OSError:
-        pass
-    return mode
+    # Temporarily disabled, including legacy saved Auto settings.
+    return 'none'
 
 WORK_CLASSES=frozenset((
     'kitty','alacritty','foot','footclient','wezterm','org.wezfurlong.wezterm',

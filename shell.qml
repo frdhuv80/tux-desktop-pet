@@ -82,7 +82,6 @@ ShellRoot {
  property var pendingSettings: ({})
  readonly property bool saving:lifeSet.running || Object.keys(pendingSettings).length>0
  property string wardrobeEvent: ""
- property string actualWeather: "none"
  property string monitorName: ""
  property real companionX: 0
  property bool companionLeft: false
@@ -127,7 +126,6 @@ ShellRoot {
      try {
          var d=JSON.parse(line)
          if(!lifeSet.running && Object.keys(pendingSettings).length===0 && pollEpoch===settingsEpoch)lifeSettings=d.settings
-         actualWeather=d.weather_mode||"none"
          workFocused=!!d.working
          if(workFocused && workEpoch<0)workEpoch=Date.now()
          if(workFocused && workEpoch>=0 && workSlot((Date.now()-workEpoch)/1000) && mode==="sleep" && grounded() && !held && rage<=0 && !lifeSettings.performance && lifeSettings.work){quiet=0;state("wake")}
@@ -623,7 +621,6 @@ ShellRoot {
  Image {visible:!win.workVisible&&win.dancing&&win.passiveLife();source:"art/music.png";width:25;height:25;x:95;y:6;fillMode:Image.PreserveAspectFit}
  Image {visible:win.batteryLevel>=0&&win.batteryLevel<=15&&!win.batteryCharging&&win.lifeSettings.battery&&win.reaction==="";source:"art/battery.png";width:24;height:24;x:89;y:4;fillMode:Image.PreserveAspectFit}
  Image {visible:win.batteryLevel>=0&&win.batteryCharging&&win.lifeSettings.battery&&win.reaction==="";source:"art/charge.png";width:24;height:24;x:93;y:5;fillMode:Image.PreserveAspectFit}
- Image {visible:win.actualWeather!=="none"&&win.reaction===""&&win.mode==="idle";source:visible?"art/"+(win.actualWeather==="cold"?"snow":win.actualWeather)+".png":"";width:28;height:28;x:88;y:0;fillMode:Image.PreserveAspectFit}
  Item {id:hitbox;anchors.fill:parent
  MouseArea {id:petMouse;objectName:"petMouse";anchors.fill:parent;preventStealing:true;cursorShape:win.held?Qt.ClosedHandCursor:Qt.OpenHandCursor;acceptedButtons:Qt.LeftButton|Qt.RightButton|Qt.MiddleButton
  property real lx:0;property real ly:0;property real ox:0;property real oy:0;property real stamp:0;property int samples:0;property real travel:0;property bool clickPending:false

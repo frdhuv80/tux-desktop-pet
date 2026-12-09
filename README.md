@@ -18,7 +18,7 @@
 
 - Walks, runs, climbs and jumps on your desktop; sleeps, tumbles, laughs and shoots lasers.
 - Fetches a ball, catches a fish, responds to the cursor and petting. Reacts to supported game result banners with local OCR.
-- Types on a laptop with Work Together and dances while music is playing. Optional battery, terminal, weather and companion reactions.
+- Types on a laptop with Work Together and dances while music is playing. Optional battery, terminal and companion reactions.
 - Black Liquid Glass, OLED and Paper themes, with three effect levels, five accent colours and a searchable wardrobe.
 - 40 accessories in four independent slots (18 head, 8 face, 9 neck, 5 audio), with up to 12 saved outfits and animation previews.
 
@@ -112,7 +112,7 @@ Open **Tux Studio** with `Super + Alt + A`. Four tabs keep the wardrobe and pref
 
 | Tab | Controls |
 |---|---|
-| **Behaviour** | Music, laptop work, cursor interaction, second penguin, game recognition, terminal and battery reactions, sounds, performance mode and weather. |
+| **Behaviour** | Music, laptop work, cursor interaction, second penguin, game recognition, terminal and battery reactions, sounds, performance mode. |
 | **Displays** | Current monitor and optional following across displays while idle. |
 | **Appearance** | Three themes, three effect levels and five accent colours. |
 
@@ -189,7 +189,7 @@ The uninstaller removes tracked installation files, keeping settings and diction
 
 ## Privacy, licensing & status
 
-OCR uses local subprocesses; no telemetry implementation was found in the reviewed runtime source. Optional weather sends manually supplied coordinates to Open-Meteo; it is off by default. The installer may fetch verified legacy frames if missing. See [Privacy](PRIVACY.md) and [Security](SECURITY.md).
+OCR uses local subprocesses; no telemetry implementation was found in the reviewed runtime source. The installer may fetch verified legacy frames if missing. See [Privacy](PRIVACY.md) and [Security](SECURITY.md).
 
 Project code: [MIT](LICENSE). Legacy Fluent artwork has separate MIT attribution; original animation sprite provenance/redistribution terms remain unverified. See [Asset credits](ASSET_CREDITS.md). This is an outstanding publication check, not a claim that all third-party art is cleared.
 

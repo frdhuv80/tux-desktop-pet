@@ -502,12 +502,6 @@ Rectangle {
                         }
                       }
                     }
-                    Label{text:"Weather";font.weight:Font.DemiBold}
-                    Label{text:"Auto uses only coordinates you explicitly configure. No location lookup.";color:panel.muted;wrapMode:Text.Wrap;Layout.fillWidth:true;font.pixelSize:12}
-                    Flow{
-                        Layout.fillWidth:true;spacing:5
-                        Repeater{model:["none","rain","cold","sun","auto"];Button{required property string modelData;text:modelData==="none"?"Off":modelData.charAt(0).toUpperCase()+modelData.slice(1);selected:panel.prefs.weather===modelData;objectName:"weather-"+modelData;onClicked:panel.setting("weather",modelData)}}
-                    }
                 }
                 ColumnLayout{
                     visible:panel.page==="Displays";Layout.fillWidth:true;spacing:8
