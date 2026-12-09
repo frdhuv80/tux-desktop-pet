@@ -1,0 +1,51 @@
+name: Package public bugfix candidate
+on:
+  push:
+    branches: ['fix/wardrobe-and-regrab']
+    paths: ['.github/workflows/package-public-candidate.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: fd3aaea750cc5de20f439e3053153ef55b48afa6
+          persist-credentials: false
+      - name: Verify and package exact public source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "fd3aaea750cc5de20f439e3053153ef55b48afa6"
+          mkdir -p "$RUNNER_TEMP/package" "$RUNNER_TEMP/extracted" "$RUNNER_TEMP/config" "$RUNNER_TEMP/runtime"
+          git archive --format=zip --prefix=tux-desktop-pet/ HEAD > "$RUNNER_TEMP/package/tux-desktop-pet-wardrobe-fix.zip"
+          unzip -tq "$RUNNER_TEMP/package/tux-desktop-pet-wardrobe-fix.zip"
+          unzip -q "$RUNNER_TEMP/package/tux-desktop-pet-wardrobe-fix.zip" -d "$RUNNER_TEMP/extracted"
+          cd "$RUNNER_TEMP/extracted/tux-desktop-pet"
+          python3 - <<'PY'
+          import pathlib,json,re
+          root=pathlib.Path('.')
+          paths=[p for p in root.rglob('*') if p.is_file()]
+          assert not any(re.search(r'cloak|cape|creators.edition',str(p),re.I) for p in paths)
+          assert len(json.loads((root/'wardrobe_catalog.json').read_text()))==40
+          assert len(list((root/'art').glob('atlas-*.png')))==3320
+          assert len(json.loads((root/'wardrobe_atlas.json').read_text()))==599
+          print('PASS 40 public items, 3320 atlases, 599 poses, no private accessory paths')
+          PY
+          (cd frames && sha256sum -c ../frames.sha256 >/dev/null)
+          (cd art && sha256sum -c ../wardrobe.sha256 >/dev/null)
+          node tests/test_air_catch.js
+          node tests/test_wardrobe.js
+          node tests/test_motion.js
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/config" XDG_RUNTIME_DIR="$RUNNER_TEMP/runtime"
+          bash install.sh "$RUNNER_TEMP/installed"
+          bash "$RUNNER_TEMP/installed/start.sh" --version
+          bash "$RUNNER_TEMP/installed/uninstall.sh" "$RUNNER_TEMP/installed"
+          cd "$RUNNER_TEMP/package"
+          sha256sum tux-desktop-pet-wardrobe-fix.zip | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@v6
+        with:
+          name: public-wardrobe-fix
+          path: ${{ runner.temp }}/package/
+          retention-days: 7
