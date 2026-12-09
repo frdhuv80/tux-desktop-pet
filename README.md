@@ -195,6 +195,6 @@ The uninstaller removes tracked installation files, keeping settings and diction
 
 OCR uses local subprocesses; no telemetry implementation was found in the reviewed runtime source. The installer may fetch verified legacy frames if missing. See [Privacy](PRIVACY.md) and [Security](SECURITY.md).
 
-Project code: [MIT](LICENSE). Legacy Fluent artwork has separate MIT attribution; the rights associated with the original artwork's visual reference have not been independently verified. See [Asset credits](ASSET_CREDITS.md). The original frames were generated with ChatGPT specifically for this project, using an image from Reddit as a visual reference. The reference image's license has not been independently verified.
+Project code: [MIT](LICENSE). Artwork credits and licensing: [ASSET_CREDITS.md](ASSET_CREDITS.md).
 
 Live Hyprland/Quickshell and GPU/FPS were not independently reproduced; Arch and Nix container installation passed. See [Changelog](CHANGELOG.md) and [Contributing](CONTRIBUTING.md).
