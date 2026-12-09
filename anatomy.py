@@ -30,10 +30,10 @@ class Anatomy:
 # skull center x,y; width; clockwise tilt; near then far visible eye;
 # anatomical neck, not the beak; facing relative to unmirrored artwork.
 MANUAL={
- 'climb0':(20,28,30,0,((12,29),),(15,46),-1),
- 'climb1':(40,28,34,12,((34,29),),(28,48),-1),
- 'climb2':(32,29,33,9,((23,29),),(23,48),-1),
- 'climb3':(26,28,31,7,((17,28),),(17,47),-1),
+ 'climb0':(20,28,30,0,((12,29),),(22,44),-1),
+ 'climb1':(40,28,34,12,((34,29),),(37,44),-1),
+ 'climb2':(32,29,33,9,((23,29),),(30,45),-1),
+ 'climb3':(26,28,31,7,((17,28),),(25,45),-1),
  'fall0':(58,35,31,0,((54,38),(44,36)),(53,53),-1),
  'fall1':(53,39,40,-7,((52,44),(38,42)),(53,61),-1),
  'fall2':(55,49,40,-48,((72,49),),(66,69),1),
@@ -146,6 +146,7 @@ def calibrate(base,name):
     # Use the upper skull line in local space, not the global bounding box.
     seat=seat_from_eyes((x,y),w,actual,a)
     ears=tuple(offset((x,y),(side*w*.46,w*.07),a) for side in ((-1,1) if f==0 else (-f,)))
+    neck=offset(neck,(0,1.9),a)
     body=offset(neck,(0,w*.52),a)
     nw=max(14,min(32,w*.79))
     return Anatomy((x,y),w,seat,actual,neck,nw,a,f,ears,body,sizes,source+('+visible-eye' if found else ''))

@@ -1,7 +1,7 @@
 name: Repository regression checks
 on:
   push:
-    branches: ['main', 'cleanup/repository-polish', 'fix/post-release-audit']
+    branches: ['main', 'cleanup/repository-polish', 'fix/post-release-audit', 'fix/wardrobe-and-regrab']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,8 +32,11 @@ jobs:
           echo "ff633f5a4873176f53de7f400a9350030527105459ba2d4b479dca286b797a7c  $RUNNER_TEMP/release/tux-desktop-pet-v1.3.1.zip" | sha256sum -c -
           unzip -q "$RUNNER_TEMP/release/tux-desktop-pet-v1.3.1.zip" -d "$RUNNER_TEMP/release"
           python - <<'PY'
-          import os, pathlib, hashlib
+          import os, pathlib, hashlib, json, re
           old=pathlib.Path(os.environ['RUNNER_TEMP'])/'release/tux-desktop-pet'
+          keys={x['key'] for x in json.loads(pathlib.Path('wardrobe_catalog.json').read_text())}
+          assert len(keys)==40
+          generated=lambda p: p.parent==pathlib.Path('art') and any(p.name.startswith('atlas-'+k+'-') or p.name in ('icon-'+k+'.png','wardrobe-'+k+'.png','wardrobe-'+k+'.svg') for k in keys)
           removed={'rain.png','snow.png','sun.png',*('worn-'+x+'.png' for x in ('bowtie','cap','crown','glasses','hat','headphones','scarf'))}
           for folder in ('frames','art'):
               for p in (old/folder).rglob('*'):
@@ -41,9 +44,11 @@ jobs:
                   target=pathlib.Path(p.relative_to(old))
                   if folder=='art' and p.name in removed:
                       assert not target.exists(),target
+                  elif generated(target):
+                      assert target.is_file(),target
                   elif target.as_posix()!='art/README.md':
                       assert hashlib.sha256(p.read_bytes()).digest()==hashlib.sha256(target.read_bytes()).digest(),str(p)
-          print('PASS all original frames and retained art byte-identical; only 10 obsolete PNGs removed')
+          print('PASS original frames and non-wardrobe art byte-identical; generated wardrobe audited separately')
           PY
       - name: Core regression and real OCR
         run: |
@@ -53,6 +58,7 @@ jobs:
           python -m unittest discover -s tests -p test_platform_geometry.py
           python -m unittest discover -s tests -p test_shortcut_conflicts.py
           python tests/test_audit.py
+          node tests/test_air_catch.js
           node tests/test_motion.js
           node tests/test_wardrobe.js
           node tests/test_toy_state.js

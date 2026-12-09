@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — wardrobe and interaction fixes
+
+- Recalibrated all 40 accessories for the existing pose set, including Climb shoulder and neck occlusion.
+- More consistent hat, lens, neckwear and headphone proportions; refined material shading.
+- Immediate airborne re-grab and full first pointer velocity sample; ground click-to-pet behaviour retained.
+- Original character frames and movement engine retained.
+
 ## Unreleased — repository cleanup
 
 - Shorter bilingual README; detailed guides and historical reports moved to `docs/`.

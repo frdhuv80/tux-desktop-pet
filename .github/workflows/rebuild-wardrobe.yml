@@ -1,0 +1,44 @@
+name: Rebuild wardrobe candidate
+on:
+  push:
+    branches: ['fix/wardrobe-and-regrab']
+    paths: ['wardrobe_art.py', 'anatomy.py', '.github/workflows/rebuild-wardrobe.yml']
+permissions:
+  contents: write
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install pillow cairosvg
+      - name: Regenerate and verify public wardrobe
+        run: |
+          set -euo pipefail
+          python wardrobe_art.py
+          node tests/test_air_catch.js
+          node tests/test_wardrobe.js
+          python tests/test_attachment_registration.py
+          python wardrobe_audit.py --output "$RUNNER_TEMP/wardrobe-audit"
+          sha256sum -c frames.sha256
+          (cd art && sha256sum -c ../wardrobe.sha256 > /dev/null)
+          python - <<'PY'
+          import json, pathlib
+          p=pathlib.Path('.')
+          c=json.loads((p/'wardrobe_catalog.json').read_text())
+          assert len(c)==40 and {x['slot'] for x in c}=={'Head','Face','Neck','Audio'}
+          assert len(list((p/'art').glob('atlas-*.png')))==3320
+          assert len(json.loads((p/'wardrobe_atlas.json').read_text()))==599
+          PY
+      - name: Commit generated public wardrobe only
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- art/atlas-*.png art/icon-*.png art/wardrobe-*.png art/wardrobe-*.svg art/wardrobe-v5.txt anatomy_landmarks.json wardrobe_catalog.json wardrobe_atlas.json wardrobe.js wardrobe.sha256
+          git diff --cached --quiet && exit 0
+          git commit -m "Regenerate and verify fitted wardrobe for all 599 poses"
+          git push origin HEAD:refs/heads/fix/wardrobe-and-regrab

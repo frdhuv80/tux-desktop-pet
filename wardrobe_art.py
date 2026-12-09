@@ -88,7 +88,7 @@ HEAD_CLEARANCE = {'crown':.055,'royal':.065,'cap':.025,'baseball':.025,
 
 def hat_target(p,kind):
     if kind=='hood':return offset(p.head,(0,-p.head_width*.18),p.tilt)
-    return offset(head_seat(p),(0,-p.head_width*HEAD_CLEARANCE[kind]),p.tilt)
+    return offset(head_seat(p),(0,p.head_width*(.055-HEAD_CLEARANCE[kind])),p.tilt)
 
 
 def P(d,f='url(#cloth)',c='',w=1):
@@ -97,7 +97,7 @@ def L(d,c='#fff',w=1.3,opacity=.5):return f'<g opacity="{opacity}">'+P(d,'none',
 def E(x,y,rx,ry,f,c='',w=1):return f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="{f}" stroke="{c or "none"}" stroke-width="{w}"/>'
 def svg(body,d,m,h):
     def grad(k,stops):return f'<linearGradient id="{k}" x1="0%" y1="0%" x2="25%" y2="100%">'+''.join(f'<stop offset="{n}%" stop-color="{c}"/>' for n,c in stops)+'</linearGradient>'
-    defs=grad('cloth',[(0,h),(27,m),(80,d),(100,m)])+grad('metal',[(0,h),(20,m),(42,d),(53,h),(76,m),(100,d)])+grad('black',[(0,'#59616b'),(38,'#2b3037'),(100,'#0b0e13')])+grad('fur',[(0,'#fffdf4'),(58,'#dfddd3'),(100,'#a1a3a0')])+grad('gem',[(0,'#ffd9ed'),(32,'#da476e'),(100,'#651332')])+grad('smoke',[(0,'#687a8b'),(36,'#283744'),(100,'#11191e')])+'''<linearGradient id="lens" x2="25%" y2="100%"><stop stop-color="#bddfea" stop-opacity=".24"/><stop offset="1" stop-color="#498fb0" stop-opacity=".06"/></linearGradient><linearGradient id="amber" x2="25%" y2="100%"><stop stop-color="#fff2b0" stop-opacity=".40"/><stop offset="1" stop-color="#df9b32" stop-opacity=".19"/></linearGradient>'''
+    defs=grad('cloth',[(0,m),(16,h),(37,m),(85,d),(100,d)])+grad('metal',[(0,h),(20,m),(42,d),(53,h),(76,m),(100,d)])+grad('black',[(0,'#59616b'),(38,'#2b3037'),(100,'#0b0e13')])+grad('fur',[(0,'#fffdf4'),(58,'#dfddd3'),(100,'#a1a3a0')])+grad('gem',[(0,'#ffd9ed'),(32,'#da476e'),(100,'#651332')])+grad('smoke',[(0,'#687a8b'),(36,'#283744'),(100,'#11191e')])+'''<linearGradient id="lens" x2="25%" y2="100%"><stop stop-color="#bddfea" stop-opacity=".24"/><stop offset="1" stop-color="#498fb0" stop-opacity=".06"/></linearGradient><linearGradient id="amber" x2="25%" y2="100%"><stop stop-color="#fff2b0" stop-opacity=".40"/><stop offset="1" stop-color="#df9b32" stop-opacity=".19"/></linearGradient>'''
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><defs>{defs}</defs>{body}</svg>'
 
 def head(k,d,m,h):
@@ -143,11 +143,11 @@ def head(k,d,m,h):
 def face(k,d,m,h):
     shapes={'round':'M12 50 A38 38 0 1 0 88 50 A38 38 0 1 0 12 50Z','monocle':'M12 50 A38 38 0 1 0 88 50 A38 38 0 1 0 12 50Z','aviator':'M10 22 Q51 9 90 22 L87 46 Q77 85 52 89 Q18 90 11 52Z','rectangle':'M9 27 Q12 20 21 20 H79 Q91 20 91 29 V71 Q91 80 79 80 H21 Q9 80 9 71Z','gaming':'M7 30 L17 19 H83 L93 30 86 68 70 81 H30 L14 68Z'}
     shape=shapes.get(k,'M9 31 Q9 16 27 17 H73 Q91 16 91 31 L88 65 Q85 83 66 85 H34 Q15 83 12 65Z');fill='url(#smoke)' if k in ('sun','aviator') else 'url(#amber)' if k=='gaming' else 'url(#lens)';w=4 if k in ('thin','aviator','monocle') else 7 if k in ('classic','round') else 9
-    return P(shape,fill,d,w+2)+P(shape,'none','url(#metal)',w)+L('M20 36 Q22 25 38 25',h,3,.85)+L('M64 73 L77 63',h,2,.35)
+    return P(shape,fill,d,w+2)+P(shape,'none','url(#metal)',w)+L('M20 36 Q22 25 38 25',h,2.2,.66)+L('M64 73 L77 63',h,1.5,.25)
 
 def neck(k,d,m,h):
     if k in ('scarf','knit','plaid'):
-        o=P('M53 30 Q69 27 78 45 L81 87 L68 83 61 90 54 55Z','url(#cloth)',d,1.8)+P('M5 18 Q50 36 95 18 L94 43 Q50 62 6 43Z','url(#cloth)',d,2)+P('M49 29 Q63 23 72 33 L71 51 Q60 56 49 49Z','url(#cloth)',d,1.4)+L('M9 22 Q50 39 91 22',h,2,.85)+L('M8 40 Q50 56 92 40',d,1.5,.85)+L('M61 56 L66 80',h,2,.4)
+        o=P('M53 30 Q69 27 78 45 L81 87 L68 83 61 90 54 55Z','url(#cloth)',d,1.8)+P('M5 18 Q50 36 95 18 L94 43 Q50 62 6 43Z','url(#cloth)',d,2)+P('M49 29 Q63 23 72 33 L71 51 Q60 56 49 49Z','url(#cloth)',d,1.4)+L('M9 22 Q50 39 91 22',h,1.5,.64)+L('M8 40 Q50 56 92 40',d,1.5,.85)+L('M61 56 L66 80',h,2,.4)
         for x in (58,64,70,76):o+=L(f'M{x} 81 l1 8',h,2,.85)
         if k=='knit':
             for x in range(12,93,8):o+=L(f'M{x} {23+int(11*(1-abs(x-50)/45))} l1 12',h,2,.5)
@@ -216,12 +216,32 @@ def paste_registered(out,im,box,contact,target,w,h,angle=0,flip=False):
     center=registered_center(box,contact,target,w,h,angle,flip)
     paste(out,im,*center,w,h,angle,flip)
 
+# Near flipper occludes throat garments during the reaching frames.
+CLIMB_FLIPPER={
+    1:[(0,17),(8,27),(13,39),(19,46),(27,48),(34,49),(39,53),(39,60),(34,64),(23,65),(12,61),(0,53)],
+    2:[(0,36),(8,42),(15,47),(23,49),(29,49),(34,53),(33,59),(27,64),(18,65),(8,62),(0,57)],
+    3:[(0,40),(8,46),(15,49),(21,49),(27,53),(27,59),(21,63),(12,64),(0,59)],
+}
+def climb_occlusion(name):
+    m=re.fullmatch(r'climb([0-7])',name or '')
+    if not m:return None
+    k=(0,1,2,3,2,1,0,1)[int(m[1])]
+    pts=CLIMB_FLIPPER.get(k)
+    if not pts:return None
+    a=Image.new('L',(SIZE*4,SIZE*4),255)
+    ImageDraw.Draw(a).polygon([((x+M)*4,(y+M)*4) for x,y in pts],fill=0)
+    return a.resize((SIZE,SIZE),Image.Resampling.LANCZOS)
+
 def masks(base):
     a=Image.new('L',(SIZE,SIZE));a.paste(base.getchannel('A'),(M,M));b=Image.new('L',(SIZE,SIZE),255);sm=Image.new('L',(128,128),255)
     sm.putdata([0 if A>120 and R>130 and G>65 and G>1.6*B and R>1.05*G else 255 for R,G,B,A in base.getdata()]);b.paste(sm,(M,M));return a,b
-def apply_masks(out,slot,mask):
+def apply_masks(out,slot,mask,name=None):
     if slot in ('neck','face'):
-        a=ImageChops.multiply(out.getchannel('A'),mask[1]);a=ImageChops.multiply(a,mask[0]) if slot=='neck' else a;out.putalpha(a)
+        a=ImageChops.multiply(out.getchannel('A'),mask[1]);a=ImageChops.multiply(a,mask[0]) if slot=='neck' else a
+        if slot=='neck':
+            wing=climb_occlusion(name)
+            if wing is not None:a=ImageChops.multiply(a,wing)
+        out.putalpha(a)
     return out
 
 def placements(p,row,root):
@@ -230,8 +250,9 @@ def placements(p,row,root):
     if slot=='head':
         # Scale by the contact span rather than the outer bounding rectangle.
         span=HEAD_CONTACT[kind][2]*2.56
-        w=w0*.91*(box[2]-box[0])/span
-        if kind=='hood':w=w0*1.38
+        w=w0*.97*(box[2]-box[0])/span
+        w=min(w,w0*(1.75 if kind in ('cowboy','panama','fedora','wizard','top') else 1.48))
+        if kind=='hood':w=w0*1.42
         if kind=='royal':w*=1.04
         # Profile cap uses its own asymmetrical visor; symmetric hats use
         # a mild foreshortening, without reducing their contact height.
@@ -253,20 +274,22 @@ def placements(p,row,root):
         if kind=='monocle':eyes=eyes[:1]
         for i,(x,y) in enumerate(eyes):
             z=max(.77,min(1.25,w0/32));far=bool(i and p.facing)
-            w=(5.3 if far else 12.4)*z;hh=(7.2 if far else 12.2)*z
+            w=(6.3 if far else 12.8)*z;hh=(7.8 if far else 12.5)*z
+            if isinstance(p,Anatomy):
+                ew,eh=p.eye_sizes[i]; w=max(w*.88,min(w*1.12,ew*1.12)); hh=max(hh*.88,min(hh*1.12,eh*1.04))
             if kind in ('rectangle','classic','thin'):hh*=.90
             if kind in ('sun','aviator','gaming'):w*=1.04
             yield contact,(x,y),w,hh,angle,False
     elif slot=='neck':
-        w=p.neck_width*scale;hh=w*im.height/im.width
+        w=p.neck_width*scale*(1.08 if kind in ('scarf','knit','plaid') else 1.03);hh=w*im.height/im.width
         if kind=='tie':hh=23*w0/32
         if kind=='chain':hh=w*.50
         yield contact,p.neck,w,hh,p.tilt,kind in ('scarf','knit','plaid') and p.facing>0
     else:
         ears=p.ears if isinstance(p,Anatomy) else tuple(offset(p.head,(side*w0*.46,w0*.07),p.tilt) for side in ((-1,1) if not p.facing else (-p.facing,)))
         for center in ears:
-            w=max(7.2,w0*.29)*(1.08 if kind in ('studio','gaming') else 1)
-            yield contact,center,w,w*1.44,p.tilt,False
+            w=max(8.0,w0*.33)*(1.04 if kind in ('studio','gaming') else 1)
+            yield contact,center,w,w*1.32,p.tilt,False
 
 def fit(p,row,root):
     key,name,slot,kind,scale,d,m,h=row;im,box=source(root,key);out=Image.new('RGBA',(SIZE*S,SIZE*S));cx,cy=p.head
@@ -282,7 +305,7 @@ def fit(p,row,root):
         r=p.head_width*.46;ey=p.head_width*.07;top=-p.head_width*.55
         steps=range(0,33) if not p.facing else range(0,27) if p.facing>0 else range(6,33)
         pts=[offset(p.head,(r*math.cos(math.pi+i*math.pi/32),ey+(ey-top)*math.sin(math.pi+i*math.pi/32)),p.tilt) for i in steps]
-        line(out,pts,d,4.5);line(out,pts,m,3);line(out,pts,h,.9)
+        line(out,pts,d,4.5);line(out,pts,m,3.1);line(out,pts,h,.65)
     for contact,target,w,hh,angle,flip in placements_:
         paste_registered(out,im,box,contact,target,w,hh,angle,flip)
     if slot=='face' and kind=='monocle':
@@ -319,7 +342,7 @@ def render_pose(args):
     p=Anatomy(**calibrated_map(root)[name]) if (root/'anatomy_landmarks.json').exists() else calibrate(base,name)
     layers=[]
     for row in (selection[0] if selection else CATALOG):
-        key,_,slot,*_=row;out=apply_masks(fit(p,row,root),slot,mask)
+        key,_,slot,*_=row;out=apply_masks(fit(p,row,root),slot,mask,name)
         b=out.getchannel('A').point(lambda v:255 if v>=32 else 0).getbbox()
         if not b or min(b[:2])<=0 or max(b[2:])>=SIZE:raise ValueError(f'Empty/clipped layer {key} {name}: {b}')
         layers.append(out)

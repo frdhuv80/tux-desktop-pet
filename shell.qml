@@ -631,17 +631,49 @@ ShellRoot {
  Item {id:hitbox;anchors.fill:parent
  MouseArea {id:petMouse;objectName:"petMouse";anchors.fill:parent;preventStealing:true;cursorShape:win.held?Qt.ClosedHandCursor:Qt.OpenHandCursor;acceptedButtons:Qt.LeftButton|Qt.RightButton|Qt.MiddleButton
  property real lx:0;property real ly:0;property real ox:0;property real oy:0;property real stamp:0;property int samples:0;property real travel:0;property bool clickPending:false
+ property bool airCatch:false
+ function beginGrip(){
+     clickPending=false;win.thrown=false;win.petWall=false;win.petPhase=0;win.happy=0;win.resumeMode="idle";win.platformId="";win.detachCooldown=1.2;win.held=true;win.quiet=0;win.vx=0;win.vy=0;win.state("fall")
+ }
  onPressed:m=>{
      if(m.button===Qt.MiddleButton){win.menuOpen=!win.menuOpen;return}
      if(m.button===Qt.RightButton){win.petting();return}
      if(win.rage>0){win.held=false;win.bite=.55;win.escapeLock=1;win.targetX=win.px<win.width/2?win.rightX-20:20;win.targetY=Math.max(20,win.py-240);win.vx=win.px<win.width/2?950:-950;win.vy=-420;return}
      if(win.escapeLock>0){m.accepted=false;return}
-     var p=mapToItem(pet.parent,m.x,m.y);lx=p.x;ly=p.y;ox=p.x-win.px;oy=p.y-win.py;stamp=Date.now();samples=0;travel=0;clickPending=true
+     var p=mapToItem(pet.parent,m.x,m.y);lx=p.x;ly=p.y;ox=p.x-win.px;oy=p.y-win.py;stamp=Date.now();samples=0;travel=0
+     airCatch=win.thrown||win.mode==="jump"||win.mode==="fly"||win.mode==="fall"||(!win.grounded()&&win.mode!=="climb"&&win.mode!=="push"&&!win.petWall)
+     if(airCatch)beginGrip();else clickPending=true
  }
- onPositionChanged:m=>{if(!(m.buttons&Qt.LeftButton))return;var p=mapToItem(pet.parent,m.x,m.y);if(clickPending){if(Math.hypot(p.x-lx,p.y-ly)<6)return;clickPending=false;win.thrown=false;win.petWall=false;win.petPhase=0;win.happy=0;win.resumeMode="idle";win.platformId="";win.detachCooldown=1.2;win.held=true;win.quiet=0;win.vx=0;win.vy=0;win.state("fall")}if(!win.held)return;var now=Date.now();var dt=Math.max(.012,(now-stamp)/1000);var dx=p.x-lx,dy=p.y-ly;if(Math.hypot(dx,dy)<1)return;travel+=Math.hypot(dx,dy);samples++;win.vx=.35*win.vx+.65*Math.max(-1900,Math.min(1900,dx/dt));win.vy=.35*win.vy+.65*Math.max(-1900,Math.min(1900,dy/dt));lx=p.x;ly=p.y;stamp=now;var nx=p.x-ox,ny=p.y-oy;var hit=(nx<=win.leftX&&win.vx< -350)||(nx>=win.rightX&&win.vx>350)||(ny<=0&&win.vy< -350)||(ny>=win.floorY&&win.vy>650);win.px=Math.max(win.leftX,Math.min(win.rightX,nx));win.py=Math.max(0,Math.min(win.floorY,ny));if(hit&&samples>=2&&travel>35){console.log("TUX wall impact",win.vx,win.vy);win.angry()}}
-
- onReleased:m=>{if(m.button!==Qt.LeftButton)return;if(clickPending){clickPending=false;win.petting();return}if(!win.held)return;win.held=false;win.detachCooldown=1.2;win.quiet=0;if(samples<2||travel<12||Date.now()-stamp>140){win.vx=0;win.vy=0}win.thrown=Math.hypot(win.vx,win.vy)>180;if(win.thrown){win.sulk=5;win.mood=Math.max(-10,win.mood-1);win.throwCount++;if(win.throwCount>=4)win.angry()}if(win.rage<=0&&!win.thrown&&win.grabNearbyWall())return;if(win.rage<=0)win.state(win.vy<0?"jump":"fall")}
- onCanceled:{clickPending=false;if(win.held){win.held=false;win.detachCooldown=1.2;win.state("fall")}}
+ onPositionChanged:m=>{
+     if(!(m.buttons&Qt.LeftButton))return
+     var p=mapToItem(pet.parent,m.x,m.y)
+     if(clickPending){if(Math.hypot(p.x-lx,p.y-ly)<6)return;beginGrip()}
+     if(!win.held)return
+     var now=Date.now(),dx=p.x-lx,dy=p.y-ly
+     if(Math.hypot(dx,dy)<1)return
+     var dt=Math.max(airCatch?.004:.012,(now-stamp)/1000)
+     travel+=Math.hypot(dx,dy);samples++
+     var svx=Math.max(-1900,Math.min(1900,dx/dt)),svy=Math.max(-1900,Math.min(1900,dy/dt))
+     var weight=airCatch&&samples===1?1:.65
+     win.vx=(1-weight)*win.vx+weight*svx;win.vy=(1-weight)*win.vy+weight*svy
+     lx=p.x;ly=p.y;stamp=now
+     var nx=p.x-ox,ny=p.y-oy;var hit=(nx<=win.leftX&&win.vx< -350)||(nx>=win.rightX&&win.vx>350)||(ny<=0&&win.vy< -350)||(ny>=win.floorY&&win.vy>650)
+     win.px=Math.max(win.leftX,Math.min(win.rightX,nx));win.py=Math.max(0,Math.min(win.floorY,ny))
+     if(hit&&samples>=2&&travel>35){console.log("TUX wall impact",win.vx,win.vy);win.angry()}
+ }
+ onReleased:m=>{
+     if(m.button!==Qt.LeftButton)return
+     if(clickPending){clickPending=false;airCatch=false;win.petting();return}
+     if(!win.held){airCatch=false;return}
+     win.held=false;win.detachCooldown=1.2;win.quiet=0
+     if(samples<(airCatch?1:2)||travel<12||Date.now()-stamp>140){win.vx=0;win.vy=0}
+     airCatch=false
+     win.thrown=Math.hypot(win.vx,win.vy)>180
+     if(win.thrown){win.sulk=5;win.mood=Math.max(-10,win.mood-1);win.throwCount++;if(win.throwCount>=4)win.angry()}
+     if(win.rage<=0&&!win.thrown&&win.grabNearbyWall())return
+     if(win.rage<=0)win.state(win.vy<0?"jump":"fall")
+ }
+ onCanceled:{clickPending=false;airCatch=false;if(win.held){win.held=false;win.detachCooldown=1.2;win.state("fall")}}
  }}
  }
  Item {id:toyHit;visible:win.toyKind!==""&&!win.carrying;width:visible?36:0;height:visible?36:0;x:win.toyX-18;y:win.toyY-18
