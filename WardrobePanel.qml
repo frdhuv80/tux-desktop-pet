@@ -285,7 +285,7 @@ Rectangle {
             Layout.fillWidth:true;Layout.preferredHeight:58;Layout.leftMargin:16;Layout.rightMargin:12;spacing:10
             Image{source:panel.reactionTicks>8?"frames/blink"+(12-panel.reactionTicks)%4+".png":"frames/idle0.png";Layout.preferredWidth:32;Layout.preferredHeight:32;fillMode:Image.PreserveAspectFit;smooth:true}
             Label{text:"Tux Desktop Pet";font.pixelSize:15;font.weight:Font.DemiBold}
-            Label{text:"STUDIO / 1.3.3";color:panel.muted;font.pixelSize:11;visible:panel.width>390}
+            Label{text:"STUDIO / 1.3.4";color:panel.muted;font.pixelSize:11;visible:panel.width>390}
             Item{Layout.fillWidth:true}
             Label{text:panel.reactionTicks>0?panel.reactionText:"SUPER  ALT  A";color:panel.reactionTicks>0?panel.accent:panel.muted;font.pixelSize:11;visible:panel.width>600}
             Button{objectName:"helpButton";glyph:"help";tip:"Quick guide";quiet:true;implicitWidth:34;Accessible.name:"Quick guide";onClicked:panel.openGuide()}
@@ -537,6 +537,13 @@ Rectangle {
                             }
                         }
                     }
+                    Label{text:"Weather";font.weight:Font.DemiBold}
+                    Flow { Layout.fillWidth:true; spacing:6
+                        Repeater {model:[{key:"none",name:"Off"},{key:"snow",name:"Snow"},{key:"rain",name:"Rain"},{key:"sun",name:"Sun"}]
+                            Button { required property var modelData; objectName:"weather-"+modelData.key; text:modelData.name; selected:(panel.prefs.desktop_weather||"none")===modelData.key; onClicked:panel.setting("desktop_weather",modelData.key) }
+                        }
+                    }
+                    Label{text:({none:"No weather on the desktop.",snow:"Snow falls over the desktop and settles on the tops of open windows.",rain:"Rain falls, splashes on window tops and the floor.",sun:"Sunshine from the top-right corner and a strip of sand along the bottom."})[panel.prefs.desktop_weather||"none"]; color:panel.muted; Layout.fillWidth:true; wrapMode:Text.Wrap; font.pixelSize:12}
                     Label{text:"Surface";font.weight:Font.DemiBold}
                     Label{text:"Saved locally. Applies to the entire control panel.";color:panel.muted;wrapMode:Text.Wrap;Layout.fillWidth:true}
                     Repeater{
