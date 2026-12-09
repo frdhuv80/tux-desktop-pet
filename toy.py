@@ -21,7 +21,7 @@ def client_platform(client,monitor,workspace):
     ws=client.get('workspace');at=client.get('at');size=client.get('size')
     if not isinstance(ws,dict) or ws.get('id')!=workspace or client.get('monitor')!=monitor.get('id'):return None
     if not all(isinstance(v,(list,tuple)) and len(v)>=2 and all(valid_number(n) for n in v[:2]) for v in (at,size)):return None
-    if size[0]<=0 or not isinstance(client.get('address'),str):return None
+    if size[0]<=0 or size[1]<=0 or not isinstance(client.get('address'),str):return None
     return dict(x=at[0]-monitor['x'],y=at[1]-monitor['y'],w=size[0],id=client['address'])
 def main():
     if len(sys.argv)>1 and sys.argv[1]!='--world':
