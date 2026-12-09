@@ -5,9 +5,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-576d83?style=flat-square" alt="MIT code license"></a>
   <a href="docs/INSTALLATION.md"><img src="https://img.shields.io/badge/Hyprland-Wayland-576d83?style=flat-square" alt="Hyprland / Wayland"></a>
   <a href="https://github.com/trinadcatyi/tux-desktop-pet/actions/workflows/post-release-audit.yml?query=branch%3Acleanup%2Frepository-polish"><img src="https://img.shields.io/github/actions/workflow/status/trinadcatyi/tux-desktop-pet/post-release-audit.yml?branch=cleanup%2Frepository-polish&amp;style=flat-square" alt="Regression CI"></a>
-  <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.4"><img src="https://img.shields.io/badge/VirusTotal-v1.3.4%20scan%20pending-lightgrey?style=flat-square" alt="VirusTotal v1.3.4 scan pending"></a>
+  <a href="https://www.virustotal.com/gui/file/200dd2b10c65e96d51ca9f9b88d2b3a586b2f1e088e2f59a69544081ad2ed0ea"><img src="https://img.shields.io/badge/VirusTotal-v1.3.4%20%7C%200%20detections-brightgreen?style=flat-square" alt="VirusTotal v1.3.4: 0 detections"></a>
 </p>
-<p align="center"><sub>VirusTotal: v1.3.4 scan pending. <a href="https://www.virustotal.com/gui/file/c65fe5dbf0d5819c14ddf3013340b7981fd7b9b9cb205a74615e92692cd31dea">Previous v1.3.3 report</a> applies only to that archive.</sub></p>
+<p align="center"><sub>VirusTotal: 0 detections reported by the author for the public v1.3.4 ZIP. <a href="https://www.virustotal.com/gui/file/200dd2b10c65e96d51ca9f9b88d2b3a586b2f1e088e2f59a69544081ad2ed0ea">Scan report</a> · SHA-256: <code>200dd2b10c65e96d51ca9f9b88d2b3a586b2f1e088e2f59a69544081ad2ed0ea</code></sub></p>
 <p align="center">
   <strong><a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/download/v1.3.4/tux-desktop-pet-v1.3.4.zip">Download v1.3.4 ↓</a></strong>
   &nbsp;·&nbsp; <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.4">Release assets</a>
