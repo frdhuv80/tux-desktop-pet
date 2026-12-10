@@ -137,6 +137,6 @@ bash ~/.local/share/tux-desktop-pet/uninstall.sh
 
 [Установка](docs/INSTALLATION.md) · [Настройки](docs/CONFIGURATION.md) · [Диагностика](docs/TROUBLESHOOTING.md) · [Разработка](docs/DEVELOPMENT.md) · [Производительность](docs/PERFORMANCE.md)
 
-[История изменений](CHANGELOG.md) · [Релизы](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.5) · [Архив отчётов](docs/history/README.md) · [Участие в проекте](CONTRIBUTING.md) · [Безопасность](SECURITY.md)
+[История изменений](CHANGELOG.md) · [Релизы](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.5) · [История релизов на русском](RELEASES.ru.md) · [Архив отчётов](docs/history/README.md) · [Участие в проекте](CONTRIBUTING.md) · [Безопасность](SECURITY.md)
 
 Исходный код: [MIT](LICENSE). Графика: [происхождение и лицензии](ASSET_CREDITS.md).
