@@ -2,7 +2,7 @@ name: Build public v1.3.5 README demo
 on:
   push:
     branches: ['docs/refresh-v135-demo']
-    paths: ['.github/workflows/refresh-v135-demo.yml']
+    paths: ['.github/workflows/refresh-v135-demo.yml', 'tests/render_readme_demo.py']
 permissions:
   contents: write
 jobs:
