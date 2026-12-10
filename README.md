@@ -137,6 +137,6 @@ Game recognition uses local screen capture and Tesseract, with no telemetry or s
 
 [Installation](docs/INSTALLATION.md) · [Configuration](docs/CONFIGURATION.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Development](docs/DEVELOPMENT.md) · [Performance](docs/PERFORMANCE.md)
 
-[Changelog](CHANGELOG.md) · [Releases](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.5) · [History](docs/history/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Changelog](CHANGELOG.md) · [Releases](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.5) · [Release history in Russian](RELEASES.ru.md) · [History](docs/history/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 Source code: [MIT](LICENSE). Artwork: [credits and licensing](ASSET_CREDITS.md).
