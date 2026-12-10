@@ -49,7 +49,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(snapshots[0])),{head:'cap',face:'glas
 assert.deepEqual(JSON.parse(JSON.stringify(snapshots[1])),{head:'cap_white',face:'glasses',neck:'scarf'});
 assert.deepEqual(JSON.parse(JSON.stringify(snapshots[2])),{head:'baseball',face:'glasses',neck:'scarf',audio:'headphones_white'});
 assert.ok(!snapshots[3].face && snapshots[3].head==='baseball' && snapshots[3].neck==='scarf' && snapshots[3].audio==='headphones_white');
-assert.equal(JSON.stringify(snapshots[2]),JSON.stringify(snapshots[4]));
+assert.deepEqual(JSON.parse(JSON.stringify(snapshots[2])),JSON.parse(JSON.stringify(snapshots[4])));
 const names=[...Array.from({length:8},(_,i)=>'idle'+i),...Array.from({length:7},(_,i)=>'walk'+i),...Array.from({length:8},(_,i)=>'climb'+i),'sleep4'];
 let tiles={};
 for(const name of names)for(const item of new Set(snapshots.flatMap(s=>Object.values(s)))){
