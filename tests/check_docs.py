@@ -56,8 +56,8 @@ for path in paths:
         u=urlsplit(link)
         if u.scheme in ("http","https"):
             if link.startswith(BASE+"/releases/download/"):
-                tag,name=unquote(u.path).split("/")[-2:]
-                assert tag in assets and name in assets[tag],(path,link)
+                link_tag,name=unquote(u.path).split("/")[-2:]
+                assert link_tag in assets and name in assets[link_tag],(path,link)
                 checked.add(link)
             continue
         if not u.path or u.scheme:continue
