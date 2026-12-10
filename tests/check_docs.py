@@ -110,7 +110,10 @@ for name,w,h in (("banner",1600,480),("social-preview",1280,640)):
         assert not node.findall(".//"+svg_ns+"script")
         assert bool(node.findall(".//"+svg_ns+"text"))==bool(source)
         print("BRANDING",p.name,p.stat().st_size,"bytes",w,h)
-with Image.open(media/"demo.gif") as gif:
+demo_refs=[re.findall(r'<img src="docs/media/(demo(?:-v[0-9.]+)?\.gif)"',s) for s in (en,ru)]
+assert len(demo_refs[0])==1 and demo_refs[0]==demo_refs[1],"README demo mismatch"
+demo_name=demo_refs[0][0]
+with Image.open(media/demo_name) as gif:
     assert gif.is_animated and gif.n_frames>1
     print("PASS original animated GIF",gif.size,gif.n_frames,"frames")
 print("PASS vector branding dimensions, original embedded sprite, source and font-independent outlines")
@@ -131,7 +134,7 @@ with sync_playwright() as pw:
         body=github_flavored_markdown_to_html(s,options=Options.CMARK_OPT_UNSAFE)
         for name in ("04-wardrobe.png","theme-dark.png","theme-oled.png","theme-light.png"):
             body=body.replace(BASE+"/releases/download/v1.3/"+name,(OUT/name).as_uri())
-        for name in ("banner.svg","demo.gif","wardrobe.png"):
+        for name in ("banner.svg",demo_name,"wardrobe.png"):
             body=body.replace('src="docs/media/'+name+'"','src="'+(ROOT/"docs/media"/name).as_uri()+'"')
         document='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'\nhtml{margin:0;background:#fff} @media(prefers-color-scheme:dark){html{background:#0d1117}} body{margin:0} .markdown-body{box-sizing:border-box;max-width:900px;margin:0 auto;padding:32px} @media(max-width:600px){.markdown-body{padding:16px}} </style></head><body class="markdown-body"><article>'+body+'</article></body></html>'
         p=OUT/(lang+".html");p.write_text(document)
@@ -140,7 +143,7 @@ with sync_playwright() as pw:
                 page=browser.new_page(viewport={"width":width,"height":900},color_scheme=mode)
                 page.goto(p.as_uri(),wait_until="domcontentloaded")
                 page.locator("img").evaluate_all("(imgs) => Promise.all(imgs.map(i => i.decode().catch(()=>{})))")
-                metrics=page.evaluate("""() => ({scroll:document.documentElement.scrollWidth, width:innerWidth, bad:[...document.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src), title:document.querySelector('h1').getBoundingClientRect().width, hero:[...document.querySelectorAll('img')].filter(i=>i.src.endsWith('/banner.svg')||i.src.endsWith('/demo.gif')).map(i=>{const r=i.getBoundingClientRect();return {width:r.width,height:r.height,center:r.left+r.width/2}})})""")
+                metrics=page.evaluate("""() => ({scroll:document.documentElement.scrollWidth, width:innerWidth, bad:[...document.images].filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src), title:document.querySelector('h1').getBoundingClientRect().width, hero:[...document.querySelectorAll('img')].filter(i=>i.src.endsWith('/banner.svg')||/\/demo(?:-v[0-9.]+)?\.gif$/.test(i.src)).map(i=>{const r=i.getBoundingClientRect();return {width:r.width,height:r.height,center:r.left+r.width/2}})})""")
                 # A network-blocked badge is reported, not silently treated as rendered.
                 local_bad=[u for u in metrics["bad"] if u.startswith("file:")]
                 assert not local_bad,local_bad
