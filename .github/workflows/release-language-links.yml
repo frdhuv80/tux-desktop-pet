@@ -1,0 +1,44 @@
+name: Release language links
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-language-links.yml'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'verify (read only) or sync (prepend missing language links)'
+        required: true
+        default: verify
+        type: choice
+        options:
+          - verify
+          - sync
+permissions:
+  contents: read
+concurrency:
+  group: release-language-links
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'verify'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify bilingual documentation and release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/release_language_links.py verify
+  sync:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'sync')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Add missing language links without modifying release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/release_language_links.py sync
