@@ -4,7 +4,7 @@
   <a href="https://github.com/trinadcatyi/tux-desktop-pet/releases/latest"><img src="https://img.shields.io/github/v/release/trinadcatyi/tux-desktop-pet?style=flat-square&amp;color=576d83" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-576d83?style=flat-square" alt="MIT code license"></a>
   <a href="docs/INSTALLATION.md"><img src="https://img.shields.io/badge/Hyprland-Wayland-576d83?style=flat-square" alt="Hyprland / Wayland"></a>
-  <a href="https://github.com/trinadcatyi/tux-desktop-pet/actions/workflows/post-release-audit.yml?query=branch%3Acleanup%2Frepository-polish"><img src="https://img.shields.io/github/actions/workflow/status/trinadcatyi/tux-desktop-pet/post-release-audit.yml?branch=cleanup%2Frepository-polish&amp;style=flat-square" alt="Regression CI"></a>
+  <a href="https://github.com/trinadcatyi/tux-desktop-pet/actions/workflows/post-release-audit.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/trinadcatyi/tux-desktop-pet/post-release-audit.yml?branch=main&amp;style=flat-square" alt="Regression CI"></a>
   <a href="https://www.virustotal.com/gui/file/8d523b026b0c3394d0dc195f807f5674a2a3e17e89278c19d30a1965aede81b0"><img src="https://img.shields.io/badge/VirusTotal-0%20%D0%BE%D0%B1%D0%BD%D0%B0%D1%80%D1%83%D0%B6%D0%B5%D0%BD%D0%B8%D0%B9-brightgreen?style=flat-square" alt="VirusTotal — 0 обнаружений"></a>
 </p>
 <p align="center">

@@ -1,6 +1,8 @@
 """Check active documentation and render GFM locally in Chromium (not GitHub UI)."""
 import base64
 import html
+import hashlib
+import tempfile
 import xml.etree.ElementTree as ET
 import json
 import os
@@ -21,10 +23,29 @@ BASE="https://github.com/"+REPO
 SHA="ff633f5a4873176f53de7f400a9350030527105459ba2d4b479dca286b797a7c"
 def gh(path):
     return json.loads(subprocess.check_output(["gh","api",path],text=True))
-releases={tag:gh("repos/"+REPO+"/releases/tags/"+tag) for tag in ("v1.3","v1.3.1","v1.3.2","v1.3.3","v1.3.4")}
+pages=json.loads(subprocess.check_output(["gh","api","--paginate","--slurp","repos/"+REPO+"/releases?per_page=100"],text=True))
+releases={r["tag_name"]:r for page in pages for r in page if not r["draft"]}
 assets={tag:{a["name"]:a for a in r["assets"]} for tag,r in releases.items()}
-assert assets["v1.3.1"]["tux-desktop-pet-v1.3.1.zip"]["digest"]=="sha256:"+SHA
-assert gh("repos/"+REPO+"/releases/latest")["tag_name"] in ("v1.3.1","v1.3.2","v1.3.3","v1.3.4")
+assert assets["v1.3.1"]["tux-desktop-pet-v1.3.1.zip"]["digest"]=="sha256:"+SHA,"Historical art baseline changed"
+latest=gh("repos/"+REPO+"/releases/latest")
+tag=latest["tag_name"]
+assert tag in releases and not latest["draft"] and not latest["prerelease"],latest
+assert re.fullmatch(r"v[0-9]+(?:\.[0-9]+)+",tag),tag
+full=[a for a in latest["assets"] if a["name"].endswith(".zip") and not a["name"].endswith("-patch.zip")]
+assert len(full)==1,"Expected exactly one full ZIP for "+tag
+archive=full[0]
+zipname=archive["name"]
+checksum=assets[tag].get("SHA256SUMS-full.txt") or assets[tag].get("SHA256SUMS.txt")
+assert checksum,"Stable release has no published checksum"
+digest=archive["digest"]
+assert re.fullmatch(r"sha256:[0-9a-f]{64}",digest or ""),digest
+with tempfile.TemporaryDirectory() as temporary:
+    subprocess.run(["gh","release","download",tag,"--repo",REPO,"--pattern",checksum["name"],"--dir",temporary],check=True)
+    raw=(Path(temporary)/checksum["name"]).read_bytes()
+    assert "sha256:"+hashlib.sha256(raw).hexdigest()==checksum["digest"],"Checksum asset digest mismatch"
+    rows=[line.split(maxsplit=1) for line in raw.decode().splitlines() if line.strip()]
+    assert [row[0] for row in rows if len(row)==2 and row[1].lstrip("* ")==zipname]==[digest.split(":",1)[1]],"Published checksum does not match ZIP digest"
+print("PASS latest stable",tag,zipname,digest)
 paths=[*ROOT.glob("*.md"),*ROOT.glob("docs/*.md"),ROOT/"docs/history/README.md",ROOT/"art/README.md",ROOT/"docs/media/BRANDING.md",ROOT/".github/ISSUE_TEMPLATE/bug_report.md"]
 pattern=re.compile(r'\]\(([^\s)]+)\)|(?:src|href)="([^"]+)"')
 checked=set()
@@ -36,23 +57,43 @@ for path in paths:
         if u.scheme in ("http","https"):
             if link.startswith(BASE+"/releases/download/"):
                 tag,name=unquote(u.path).split("/")[-2:]
-                assert name in assets[tag],(path,link)
+                assert tag in assets and name in assets[tag],(path,link)
                 checked.add(link)
             continue
         if not u.path or u.scheme:continue
         assert (path.parent/unquote(u.path)).exists(),(path,link)
         checked.add(str((path.parent/unquote(u.path)).resolve()))
-print("PASS",len(checked),"distinct local paths/release asset links; exact VirusTotal archive SHA-256 matches")
+print("PASS",len(checked),"distinct local paths/release asset links")
 en=(ROOT/"README.md").read_text();ru=(ROOT/"README.ru.md").read_text()
 def commands(s):return re.findall(r"```bash\n([\s\S]*?)\n```",s)
 assert commands(en)==commands(ru) and len(commands(en))==3
 for s in (en,ru):
     assert s.count("<details>")==s.count("</details>")==2
-    assert "v1.3.4" in s and "Weather Update" in s
-    assert "sha256sum -c SHA256SUMS-full.txt" in s
+    assert re.search(r"^## (?:What's new in|Что нового в) "+re.escape(tag)+r" — .+$",s,re.M), "Stale release heading"
+    assert f'<strong><a href="{archive["browser_download_url"]}">' in s,"Stale primary download"
+    assert latest["html_url"] in s,"Missing latest release link"
+    install=commands(s)[0]
+    assert f'base="{BASE}/releases/download/{tag}"' in install,"Wrong installer base"
+    assert f'curl -fL --retry 3 -O "$base/{zipname}"' in install,"Wrong ZIP download"
+    assert f'curl -fL --retry 3 -O "$base/{checksum["name"]}"' in install,"Wrong checksum download"
+    assert f'sha256sum -c {checksum["name"]}' in install,"Checksum verification missing"
+    assert f'python3 -m zipfile -e {zipname} extracted' in install,"Wrong extraction target"
+    subprocess.run(["bash","-n","-c",install],check=True)
+    assert "](RELEASES.ru.md)" in s,"Missing Russian release history"
+    vt=re.findall(r'<a href="https://www\.virustotal\.com/gui/file/([0-9a-f]{64})"',s)
+    if vt:
+        assert vt==[digest.split(":",1)[1]],"VirusTotal link is not for the latest ZIP"
+    else:
+        assert re.search(r'VirusTotal[^\n]*scan%20pending',s),"Missing or stale VirusTotal badge"
     assert all(name in s for name in ("Black Liquid Glass","OLED","Paper","Super + Alt + A","Super + Alt + B","Super + Alt + F"))
 print("PASS bilingual install/update/uninstall commands and core controls")
-assert re.findall(r'<a href="([^"]+)"><img src="([^"]+)" alt="([^"]+)"></a>',en)==re.findall(r'<a href="([^"]+)"><img src="([^"]+)" alt="([^"]+)"></a>',ru)
+def shared_badges(s):
+    return [b for b in re.findall(r'<a href="([^"]+)"><img src="([^"]+)" alt="([^"]+)"></a>',s) if "VirusTotal" not in b[1]]
+assert shared_badges(en)==shared_badges(ru),"Nonlocalized badges differ"
+assert bool(re.search(r'https://www\.virustotal\.com/gui/file/',en))==bool(re.search(r'https://www\.virustotal\.com/gui/file/',ru))
+guide=(ROOT/"docs/INSTALLATION.md").read_text()
+assert commands(guide)[0]==commands(en)[0] and commands(guide).count(commands(en)[0])==2,"Installation guide differs from README"
+print("PASS latest downloads, checksum asset, bilingual commands, localized VirusTotal and shared badges")
 sprite=(ROOT/"frames/idle0.png").read_bytes()
 media=ROOT/"docs/media"
 svg_ns="{http://www.w3.org/2000/svg}"
