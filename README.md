@@ -14,9 +14,9 @@
   &nbsp;·&nbsp; <a href="README.ru.md">Русский</a>
 </p>
 <p align="center">
-  <img src="docs/media/demo.gif" alt="Tux animation demo" width="448">
+  <img src="docs/media/demo-v1.3.5.gif" alt="Tux animation demo" width="448">
 </p>
-<p align="center"><sub>Demo composed from packaged sprites and atlases, not a desktop recording.</sub></p>
+<p align="center"><sub>v1.3.5 public sprite and atlas preview: updated caps, independent accessory slots and fitting in motion. Not a desktop recording.</sub></p>
 
 ## Meet Tux
 
