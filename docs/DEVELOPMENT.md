@@ -32,3 +32,17 @@ Future release process: commit the complete source tree first, create the archiv
 Для генерации используйте отдельное Python-окружение с Pillow и CairoSVG; для тестов — PySide6, Node, Tesseract eng/rus и DejaVu. Команды выше запускаются из корня репозитория. Проверяйте изменения контрольных сумм и пиксельное совпадение при регенерации. Полный перечень тестов — в [CI](../.github/workflows/post-release-audit.yml).
 
 Для будущих релизов создавайте архив из проверенного коммита, фиксируйте SHA-256, тестируйте архив, публикуйте тег на том же коммите и повторно скачивайте опубликованные файлы для проверки. Не перемещайте существующие теги. Историческое различие тега и полной сборки v1.3.1 описано в [Release Notes](history/RELEASE_NOTES.md).
+
+## Bilingual release notes / Двуязычные описания релизов
+
+For every future public release:
+
+1. Prepare the full English notes for GitHub Releases and a faithful Russian translation in [RELEASES.ru.md](../RELEASES.ru.md), including installation commands, checks and known limitations. Keep the newest version first and add its table-of-contents entry.
+2. Use a stable explicit anchor: `<a name="release-v1-3-6"></a>` for `v1.3.6` (replace dots in the tag with hyphens; preserve the prerelease suffix). Put the anchor directly before the version heading. Never change existing anchors.
+3. Begin the English release body with `[English](https://github.com/trinadcatyi/tux-desktop-pet/releases/tag/v1.3.6) | [Русский](https://github.com/trinadcatyi/tux-desktop-pet/blob/main/RELEASES.ru.md#release-v1-3-6)`. In the Russian section, link directly to the original ZIP, release page, matching checksum file (if present) and English release. For patch packages, link the corresponding checksum separately.
+4. Commit both descriptions before packaging; preserve the existing build, test, archive and checksum workflow. After uploading the draft, check that its English header, Russian section, links and assets agree; publish only after the usual integrity checks.
+5. After publishing, run the [release language links workflow](../.github/workflows/release-language-links.yml) in `verify` mode, or run `python3 .github/scripts/release_language_links.py verify` from the repository root with an authenticated GitHub CLI. It checks existing published releases without writing to them. The optional `sync` mode only prepends the navigation line to release bodies, preserving the original text; it does not replace assets, retag, or edit application code. Immutable or explicitly protected releases are left unchanged and reported; the Russian document remains their navigation entry point.
+
+Для каждого следующего публичного релиза подготовьте полное английское описание и точный русский перевод в [RELEASES.ru.md](../RELEASES.ru.md). Добавьте новую версию первой в оглавление и документ; используйте постоянный якорь по схеме выше. В начале английского описания разместите строку English | Русский, а в русском разделе — ссылки на оригинальный ZIP, страницу релиза, соответствующий файл SHA-256 (если есть) и английское описание. Ссылки на патч и его сумму указывайте отдельно.
+
+Зафиксируйте описания до упаковки. Не меняйте существующие правила сборки, тестирования и контроля целостности. Перед публикацией проверьте черновик и двусторонние ссылки; после публикации запустите workflow в режиме `verify` или команду выше. Режим `sync` предназначен только для добавления языковой навигации к уже опубликованным описаниям; защищённые релизы не обходятся. Теги, архивы, контрольные суммы и статистика скачиваний не меняются.
